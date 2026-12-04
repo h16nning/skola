@@ -1,8 +1,5 @@
 <script lang="ts">
 	import { liveQuery } from 'dexie';
-	import { fade } from 'svelte/transition';
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import {
 		chooseAnswer,
 		editCard,
@@ -15,37 +12,22 @@
 		unretireCard
 	} from '#lib/actions.ts';
 	import ExtendForm from '#lib/components/ExtendForm.svelte';
-	import Markdown from '#lib/components/Markdown.svelte';
 	import Menu from '#lib/components/Menu.svelte';
 	import MarkdownInput from '#lib/components/MarkdownInput.svelte';
 	import SplitForm from '#lib/components/SplitForm.svelte';
+	import AnswerComparison from '#lib/components/review/AnswerComparison.svelte';
+	import BetterCardHint from '#lib/components/review/BetterCardHint.svelte';
+	import ReviewActions from '#lib/components/review/ReviewActions.svelte';
+	import ReviewPrompt from '#lib/components/review/ReviewPrompt.svelte';
+	import RoundStatus from '#lib/components/review/RoundStatus.svelte';
+	import WrittenIn from '#lib/components/review/WrittenIn.svelte';
 	import { getChosenAnswer, isStruggling, lastMistake } from '#lib/core/project.ts';
 	import type { Card } from '#lib/core/types.ts';
 	import { availableAt, COOLDOWN_MINUTES as cooldown } from '#lib/core/scheduler.ts';
 	import { recalledInterval } from '#lib/core/exams.ts';
-	import KeyStar from '#lib/components/KeyStar.svelte';
-	import {
-		allExams,
-		allTags,
-		getCard,
-		pinnedTags,
-		searchCards,
-		todaysQueue
-	} from '#lib/db/queries.ts';
-	import { embedCards } from '#lib/embedding.ts';
+	import { allExams, allTags, getCard, pinnedTags, todaysQueue } from '#lib/db/queries.ts';
 	import { haptics } from '#lib/haptics.ts';
-	import {
-		checkAnswer,
-		planCheck,
-		planLine,
-		diagnose,
-		readCard,
-		type Cause,
-		type Check
-	} from '#lib/model.ts';
-	import { toPlainText } from '#lib/markdown.ts';
 	import { isBig } from '#lib/hints.ts';
-	import { closestTo } from '#lib/similarity.ts';
 	import { cardMenu } from '#lib/card-menu.svelte.ts';
 	import { formatInterval } from '#lib/format.ts';
 	import { isModEnter, isTyping, submitOnModEnter } from '#lib/keys.ts';
@@ -91,8 +73,6 @@
 	let notice = $state('');
 	let answerInput = $state<HTMLTextAreaElement>();
 	let editingPrompt = $state(false);
-	let promptDraft = $state('');
-	let promptInput = $state<HTMLTextAreaElement>();
 	// Cards finished this round, latest last, so ⌘Z can bring them back one by one.
 	type Finished = {
 		id: string;
@@ -113,97 +93,14 @@
 			: ''
 	);
 	const chosen = $derived(card && getChosenAnswer(card));
-	const previousMistake = $derived(card && lastMistake(card));
 	const needsNote = $derived(step === 'graded' && missed && !noted);
 	// A card missed on several days is offered for rewording instead of more practice.
 	const struggling = $derived(step === 'graded' && missed && !!card && isStruggling(card));
 	const typed = $derived(answer.trim());
-	// What the model makes of the typed answer, where there is one: said in a line, and never
-	// a grade. Only strings are read here, so grading, which changes the step and may refold
-	// the card, neither asks again nor brings the line back in afresh.
-	const revealed = $derived(step !== 'recall');
-	const cardPrompt = $derived(card?.prompt ?? '');
 	const reference = $derived(chosen?.text ?? '');
 	// A miss is when to offer a better card: one that keeps slipping, or one asking for too much.
 	const tooBig = $derived(step === 'graded' && missed && !!reference && isBig(reference));
 	const suggest = $derived(struggling || tooBig);
-	const plan = $derived(revealed && reference && typed ? planCheck(reference, typed) : null);
-	let check = $state<Check | null>(null);
-	$effect(() => {
-		check = null;
-		if (!plan || 'line' in plan) return;
-		let stale = false;
-		void checkAnswer(cardPrompt, plan.reference, plan.typed).then((result) => {
-			if (!stale) check = result;
-		});
-		return () => {
-			stale = true;
-		};
-	});
-	const checkSays = $derived(plan ? planLine(plan, check) : '');
-
-	// Why a struggling card keeps slipping, judged from the answers it was missed with and the
-	// card it is closest to, which is often the one it gets mixed up with.
-	let cause = $state<Cause | null>(null);
-	let confusedWith = $state<Card | null>(null);
-	$effect(() => {
-		cause = null;
-		confusedWith = null;
-		if (!struggling || !card || !chosen) return;
-		const [target, reference] = [card, chosen.text];
-		let stale = false;
-		void (async () => {
-			// Cards folded before answers kept their grade count every answer but the right one.
-			const misses = target.answers
-				.filter(
-					(a) =>
-						a.text &&
-						(a.recalled === false || (a.recalled === undefined && a.id !== target.answerId))
-				)
-				.map((a) => toPlainText(a.text) + (a.mistake ? ` (noted: ${toPlainText(a.mistake)})` : ''));
-			if (!misses.length) return;
-			const others = (await searchCards()).filter((c) => c.id !== target.id);
-			const vectors = await embedCards([target, ...others]);
-			const other = closestTo(target, others, { minScore: 0.2 }, vectors)?.card;
-			const otherText = other
-				? `${toPlainText(other.prompt)} — ${toPlainText(getChosenAnswer(other)?.text ?? '')}`
-				: '';
-			const result = await diagnose(
-				toPlainText(target.prompt),
-				toPlainText(reference),
-				misses,
-				otherText
-			);
-			if (stale) return;
-			cause = result;
-			confusedWith = result === 'confused' ? (other ?? null) : null;
-		})();
-		return () => {
-			stale = true;
-		};
-	});
-
-	// Old cards whose answer is a figure that dates (a guideline, a dose) say when they were
-	// written, so an outdated answer is not learned as current.
-	const DATES_AFTER_DAYS = 180;
-	let writtenIn = $state('');
-	const createdAt = $derived(card?.createdAt ?? 0);
-	$effect(() => {
-		writtenIn = '';
-		if (!reference || Date.now() - createdAt < DATES_AFTER_DAYS * 86_400_000) return;
-		const written = createdAt;
-		let stale = false;
-		void readCard(toPlainText(cardPrompt), toPlainText(reference)).then((reading) => {
-			if (stale || !reading?.changes) return;
-			writtenIn = new Date(written).toLocaleDateString(undefined, {
-				month: 'long',
-				year: 'numeric'
-			});
-		});
-		return () => {
-			stale = true;
-		};
-	});
 
 	const canUseMine = $derived(
 		step === 'compare' && !!chosen && typed !== '' && typed !== chosen.text.trim()
@@ -356,6 +253,11 @@
 		}
 	}
 
+	function reveal() {
+		haptics.tick();
+		step = 'compare';
+	}
+
 	function grade(recalled: boolean) {
 		if (!card || step !== 'compare' || (recalled && !typed)) return;
 		const cardId = card.id;
@@ -400,13 +302,8 @@
 	// Clicking the prompt edits it in place; it is saved when the field loses focus.
 	function editPrompt() {
 		if (!card || form) return;
-		promptDraft = card.prompt;
 		editingPrompt = true;
 	}
-
-	$effect(() => {
-		if (editingPrompt) promptInput?.focus();
-	});
 
 	async function savePrompt(value: string) {
 		const prompt = value.trim();
@@ -417,12 +314,8 @@
 		if (wasStruggling) notice = 'Reworded. Its misses start afresh.';
 	}
 
-	function onPromptKeydown(event: KeyboardEvent & { currentTarget: HTMLTextAreaElement }) {
-		if (event.key !== 'Escape' && !isModEnter(event)) return;
-		event.preventDefault();
-		event.stopPropagation();
-		if (event.key === 'Escape') promptDraft = card?.prompt ?? promptDraft;
-		event.currentTarget.blur();
+	function setKey(cardId: string, key: boolean) {
+		queue = queue?.map((c) => (c.id === cardId ? { ...c, key } : c)) ?? null;
 	}
 
 	// Off the card, Space or Enter carries on: starting, or not waiting out the break.
@@ -457,29 +350,23 @@
 		void next({ retired: true });
 	}
 
+	const extend = () => (form = 'extend');
+	const split = () => (form = 'split');
+
 	// The desktop app's Card menu: retiring works on any card in front of you, skipping
 	// before it is graded, extending and splitting once it has been, as their keys do.
 	cardMenu(() => {
 		if (!card || !focused || form || needsNote) return {};
 		if (step === 'recall') return { skip, retire };
-		if (step === 'compare')
-			return { skip, extend: () => (form = 'extend'), split: () => (form = 'split'), retire };
-		return { extend: () => (form = 'extend'), split: () => (form = 'split'), retire };
+		if (step === 'compare') return { skip, extend, split, retire };
+		return { extend, split, retire };
 	});
 
 	// Once revealed, the card can be changed before it is graded; Got it moves on.
-	const cardKeys: Record<string, () => void> = {
-		r: editPrompt,
-		e: () => (form = 'extend'),
-		s: () => (form = 'split'),
-		x: retire
-	};
+	const cardKeys: Record<string, () => void> = { r: editPrompt, e: extend, s: split, x: retire };
 
 	const gradedKeys: Record<string, () => void> = {
-		r: editPrompt,
-		e: () => (form = 'extend'),
-		s: () => (form = 'split'),
-		x: retire,
+		...cardKeys,
 		' ': () => void next(),
 		Enter: () => void next()
 	};
@@ -521,8 +408,7 @@
 		if (isModEnter(event)) {
 			if (step !== 'recall' || form) return;
 			event.preventDefault();
-			haptics.tick();
-			step = 'compare';
+			reveal();
 			return;
 		}
 		const plain = !event.metaKey && !event.ctrlKey && !event.altKey;
@@ -576,16 +462,26 @@
 	<span class="window-subtitle">{Math.min(reviewed + 1, total)} of {total}</span>
 {/snippet}
 
-<!-- On the phone, off the card, the tag menu sits atop the page. -->
-{#snippet tagBar()}
+{#if !queue}
+	<p class="muted">Loading</p>
+{:else if !card || !focused}
+	<!-- On the phone, off the card, the tag menu sits atop the page. -->
 	{#if !appLayout.current}
 		<div class="session-bar">{@render tagMenu()}</div>
 	{/if}
-{/snippet}
-
-{#snippet controls()}
+	<RoundStatus
+		state={queue.length && !focused ? 'ready' : queue.length ? 'break' : 'done'}
+		left={queue.length}
+		{reviewed}
+		tags={$pinned ?? []}
+		{waitMinutes}
+		{canUndo}
+		oncarryon={carryOn}
+		onundo={undo}
+	/>
+{:else}
 	<div
-		class="progress full"
+		class="progress"
 		role="progressbar"
 		aria-label="Cards reviewed"
 		aria-valuemin={0}
@@ -595,108 +491,21 @@
 	>
 		<div style:width="{(reviewed / total) * 100}%"></div>
 	</div>
-{/snippet}
-
-{#if !queue}
-	<p class="muted">Loading</p>
-{:else if queue.length && !focused}
-	{@render tagBar()}
-	{@const cards = queue.length === 1 ? 'card' : 'cards'}
-	{@const inTags = $pinned?.length ? ` in ${$pinned.join(', ')}` : ''}
-	<section class="empty-state">
-		{#if reviewed}
-			<h1>Paused</h1>
-			<p>{queue.length} {cards} left{inTags}.</p>
-		{:else}
-			<h1>{queue.length} {cards} due</h1>
-			<p>{inTags ? `Today's review${inTags}.` : "Today's review."}</p>
-		{/if}
-		<div class="buttons">
-			<button class="primary" onclick={carryOn}>
-				{reviewed ? 'Resume' : 'Start'} <kbd>Space</kbd>
-			</button>
-		</div>
-	</section>
-{:else if !card && queue.length}
-	{@render tagBar()}
-	<section class="empty-state">
-		<h1>Take a break</h1>
-		<p>
-			{queue.length}
-			{queue.length === 1 ? 'card comes' : 'cards come'} back in {waitMinutes}
-			{waitMinutes === 1 ? 'minute' : 'minutes'}.
-		</p>
-		<div class="buttons">
-			{#if canUndo}<button onclick={undo}>Undo <kbd>⌘ Z</kbd></button>{/if}
-			<button class="primary" onclick={carryOn}>Review now <kbd>Space</kbd></button>
-		</div>
-	</section>
-{:else if !card}
-	{@render tagBar()}
-	<section class="empty-state">
-		<h1>
-			{$pinned?.length ? `Done with ${$pinned.join(', ')} for today` : 'Done for today'}
-		</h1>
-		<p>Cards that come due will appear here.</p>
-		<div class="buttons">
-			<button onclick={() => goto(resolve('/capture'))}>New card</button>
-			{#if canUndo}<button onclick={undo}>Undo <kbd>⌘ Z</kbd></button>{/if}
-		</div>
-	</section>
-{:else}
-	{@render controls()}
-	<div class="prompt">
-		{#if editingPrompt}
-			<MarkdownInput
-				bind:element={promptInput}
-				bind:value={promptDraft}
-				singleLine
-				onenter={() => promptInput?.blur()}
-				oncommit={savePrompt}
-				onkeydown={onPromptKeydown}
-				onblur={() => (editingPrompt = false)}
-				class="prompt-text"
-				aria-label="Prompt"
-			/>
-		{:else}
-			<!-- svelte-ignore a11y_click_events_have_key_events -->
-			<div
-				class="prompt-view"
-				role="button"
-				tabindex="-1"
-				title="Click to edit"
-				onclick={(event) => {
-					if (!(event.target as HTMLElement).closest('a, img')) editPrompt();
-				}}
-			>
-				<Markdown class="prompt-text" text={card.prompt} />
-			</div>
-		{/if}
-		<!-- Right after the prompt, as in the card list: filled for a key card. -->
-		{#if !editingPrompt}
-			<span class="star-size">
-				<KeyStar
-					id={card.id}
-					key={card.key}
-					onchange={(key: boolean) =>
-						(queue = queue?.map((c) => (c.id === card.id ? { ...c, key } : c)) ?? null)}
-				/>
-			</span>
-		{/if}
-	</div>
-	{#if writtenIn}
-		<p class="written muted" in:fade={{ duration: 160 }}>
-			Written in {writtenIn}. It may have changed since.
-		</p>
-	{/if}
+	<ReviewPrompt
+		{card}
+		bind:editing={editingPrompt}
+		onedit={editPrompt}
+		onsave={savePrompt}
+		onkeychange={(key: boolean) => setKey(card.id, key)}
+	/>
+	<WrittenIn prompt={card.prompt} {reference} createdAt={card.createdAt} />
 
 	{#if step === 'recall'}
 		<form
 			id="recall"
 			onsubmit={(event) => {
 				event.preventDefault();
-				haptics.tick();
-				step = 'compare';
+				reveal();
 			}}
 		>
 			<MarkdownInput
@@ -707,33 +516,12 @@
 			/>
 		</form>
 	{:else}
-		<div class="compare" in:fade={{ duration: 160 }}>
-			<section>
-				<h2 class="muted">Your answer</h2>
-				{#if typed}
-					<Markdown text={typed} />
-				{:else}
-					<p class="muted">No answer</p>
-				{/if}
-			</section>
-			<section>
-				<h2 class="muted">Answer</h2>
-				{#if chosen}
-					<Markdown text={chosen.text} />
-				{:else}
-					<p class="muted">No answer yet. Yours becomes the reference.</p>
-				{/if}
-			</section>
-			{#if checkSays}
-				<p class="check muted" in:fade={{ duration: 160 }}>{checkSays}</p>
-			{/if}
-			{#if previousMistake}
-				<section>
-					<h2 class="muted">Last time you got wrong</h2>
-					<Markdown text={previousMistake} />
-				</section>
-			{/if}
-		</div>
+		<AnswerComparison
+			prompt={card.prompt}
+			{typed}
+			{reference}
+			previousMistake={lastMistake(card)}
+		/>
 
 		{#if form === 'extend'}
 			<ExtendForm
@@ -767,48 +555,15 @@
 				</form>
 			{/if}
 			{#if suggest}
-				<section class="struggling">
-					<p class="muted">
-						{#if !struggling}
-							That is a lot for one card. Smaller cards are easier to keep.
-						{:else}
-							Missed on {card.missDays} days now.
-							{#if cause === 'confused' && confusedWith}
-								Your answers belong to another card; sharper prompts keep the two apart:
-							{:else if cause === 'ambiguous'}
-								Your answers fit the prompt too. A prompt that asks for exactly this should help.
-							{:else if cause === 'tooBig'}
-								Each time you had part of it. Split into smaller cards, it should stick.
-							{:else if cause === 'notUnderstood'}
-								It may not be understood yet. An example in the answer can help, or retire it for
-								now.
-							{:else}
-								A card that keeps slipping usually needs rewording, not more practice.
-							{/if}
-						{/if}
-					</p>
-					{#if struggling && cause === 'confused' && confusedWith}
-						{@const otherAnswer = getChosenAnswer(confusedWith)?.text}
-						<p class="snippet muted">
-							{toPlainText(confusedWith.prompt)}{otherAnswer
-								? ` — ${toPlainText(otherAnswer)}`
-								: ''}
-						</p>
-					{/if}
-					<div class="buttons">
-						<button class="quiet" onclick={editPrompt}>
-							Reword {#if !needsNote}<kbd>r</kbd>{/if}
-						</button>
-						<button class="quiet" onclick={() => (form = 'split')}>
-							Split {#if !needsNote}<kbd>s</kbd>{/if}
-						</button>
-						{#if struggling}
-							<button class="quiet" onclick={retire}>
-								Retire {#if !needsNote}<kbd>x</kbd>{/if}
-							</button>
-						{/if}
-					</div>
-				</section>
+				<BetterCardHint
+					{card}
+					{reference}
+					{struggling}
+					{needsNote}
+					onreword={editPrompt}
+					onsplit={split}
+					onretire={retire}
+				/>
 			{:else if notice && !needsNote}
 				<p class="muted">{notice}</p>
 			{/if}
@@ -816,60 +571,26 @@
 	{/if}
 
 	{#if !form}
-		<div class="buttons action-bar">
-			{#if step === 'recall'}
-				<button type="submit" form="recall" class="primary">Reveal <kbd>⌘ Enter</kbd></button>
-			{:else if step === 'compare'}
-				<Menu
-					label="More"
-					items={[
-						...(canUseMine ? [{ label: 'Use my answer', shortcut: 'u', onSelect: useMine }] : []),
-						{ label: 'Reword', shortcut: 'r', onSelect: editPrompt },
-						{ label: 'Extend', shortcut: 'e', onSelect: () => (form = 'extend') },
-						{ label: 'Split', shortcut: 's', onSelect: () => (form = 'split') },
-						{ label: 'Retire', shortcut: 'x', onSelect: retire }
-					]}
-				/>
-				<button onclick={() => grade(false)}>
-					Missed <span class="interval">{cooldown} min</span> <kbd>n</kbd>
-				</button>
-				<button class="primary" disabled={!typed} onclick={() => grade(true)}>
-					Got it <span class="interval">{gotItIn}</span> <kbd>y</kbd>
-				</button>
-			{:else if needsNote}
-				<button onclick={undo}>Undo <kbd>⌘ Z</kbd></button>
-				<button type="submit" form="note" class="primary" disabled={!note.trim()}>
-					Save <kbd>⌘ Enter</kbd>
-				</button>
-			{:else}
-				<Menu
-					label="More"
-					items={[
-						{ label: 'Undo', onSelect: undo },
-						{ label: 'Reword', shortcut: 'r', onSelect: editPrompt },
-						{ label: 'Extend', shortcut: 'e', onSelect: () => (form = 'extend') },
-						{ label: 'Split', shortcut: 's', onSelect: () => (form = 'split') },
-						{ label: 'Retire', shortcut: 'x', onSelect: retire }
-					]}
-				/>
-				<button class="primary" onclick={() => void next()}>Next <kbd>Space</kbd></button>
-			{/if}
-		</div>
+		<ReviewActions
+			{step}
+			{needsNote}
+			hasAnswer={!!typed}
+			{canUseMine}
+			noteReady={!!note.trim()}
+			{gotItIn}
+			ongrade={grade}
+			onusemine={useMine}
+			onreword={editPrompt}
+			onextend={extend}
+			onsplit={split}
+			onretire={retire}
+			onundo={undo}
+			onnext={() => void next()}
+		/>
 	{/if}
 {/if}
 
 <style>
-	.progress {
-		height: 2px;
-		background: var(--color-surface);
-	}
-
-	.progress > div {
-		height: 100%;
-		background: var(--color-text);
-		transition: width 0.3s ease-out;
-	}
-
 	.session-bar {
 		display: flex;
 		justify-content: space-between;
@@ -877,20 +598,21 @@
 		font-size: var(--text-sm);
 	}
 
-	/* In the window layout the bar spans the window, the progress right under the title
-	   bar and the count and Close at its edges. The content is centered in a window-wide
-	   main, so half its width less half the window reaches the edge. */
-	.full {
-		margin-inline: calc(50% - 50vw);
-	}
-
-	/* Up past main's top padding, onto the title bar's bottom edge. */
-	.progress.full {
-		margin-top: calc(-1 * var(--space-6) - 1px);
-	}
-
+	/* The bar spans the window, right under the title bar. The content is centered in a
+	   window-wide main, so half its width less half the window reaches the edge, and the
+	   negative top margin goes up past main's top padding onto the title bar's bottom edge. */
 	.progress {
+		height: 2px;
+		margin-inline: calc(50% - 50vw);
+		margin-top: calc(-1 * var(--space-6) - 1px);
 		margin-bottom: var(--space-6);
+		background: var(--color-surface);
+	}
+
+	.progress > div {
+		height: 100%;
+		background: var(--color-text);
+		transition: width 0.3s ease-out;
 	}
 
 	.window-title,
@@ -914,97 +636,13 @@
 		color: var(--color-muted);
 	}
 
-	.prompt {
-		margin-bottom: var(--space-8);
-	}
-
-	/* Same box as the textarea it turns into, so clicking to edit doesn't shift the text. */
-	.prompt-view {
-		min-width: 0;
-		padding-block: var(--space-2);
-		cursor: text;
-	}
-
-	/* The prompt and its star on one line; the field takes the line while it is edited. */
-	.prompt {
-		display: flex;
-		align-items: baseline;
-		gap: var(--space-2);
-	}
-
-	.prompt > :global(:not(.prompt-view, .star-size)) {
-		flex: 1;
-		min-width: 0;
-	}
-
-	/* Smaller than the prompt, raised to sit level with it. */
-	.star-size {
-		flex: none;
-		position: relative;
-		top: -0.15em;
-		font-size: calc(var(--text-xl) * 0.75);
-	}
-
-	/* An empty star shows only while you point at the prompt. */
-	@media (hover: hover) {
-		.prompt:not(:hover) :global(.key-star:not(.on)) {
-			visibility: hidden;
-		}
-	}
-
-	@media (hover: none) {
-		.prompt :global(.key-star:not(.on)) {
-			display: none;
-		}
-	}
-
-	form,
-	.compare {
+	form {
 		display: grid;
 		gap: var(--space-6);
 	}
 
-	.compare {
-		margin-bottom: var(--space-8);
-	}
-
 	/* Answers read one step larger than the rest of the page. */
-	#recall,
-	.compare section {
+	#recall {
 		font-size: var(--text-md);
-	}
-
-	h2 {
-		font-size: var(--text-sm);
-		margin-bottom: var(--space-1);
-	}
-
-	/* The model's reading of the answer: one quiet line, not a grade. */
-	.check {
-		font-size: var(--text-sm);
-	}
-
-	.written {
-		font-size: var(--text-sm);
-		margin-top: calc(-1 * var(--space-4));
-		margin-bottom: var(--space-6);
-	}
-
-	.snippet {
-		font-size: var(--text-sm);
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.struggling {
-		display: grid;
-		gap: var(--space-2);
-	}
-
-	.interval {
-		font-size: var(--text-sm);
-		font-variant-numeric: tabular-nums;
-		opacity: 0.6;
 	}
 </style>

@@ -21,3 +21,28 @@ export async function openCardInfo(id: string) {
 	const { invoke } = await import('@tauri-apps/api/core');
 	await invoke('open_card_info', { id });
 }
+
+// The app is not a web page: no Back, Reload or Inspect Element on right-click. Text fields
+// and selected text keep their menus, for Copy and Paste. The cards' own menus run first and
+// have already taken the click.
+export function blockPageMenu(event: MouseEvent) {
+	if (!desktop || event.defaultPrevented) return;
+	const target = event.target as HTMLElement;
+	if (target.closest('input, textarea, [contenteditable="true"]')) return;
+	if (getSelection()?.toString()) return;
+	event.preventDefault();
+}
+
+// No ⌘R or F5 either; and the View menu's Zoom In is ⌘+, which a keyboard without its own
+// + key types as ⌘=.
+export function windowKeys(event: KeyboardEvent) {
+	if (!desktop) return;
+	if (event.key === 'F5' || (event.key === 'r' && (event.metaKey || event.ctrlKey))) {
+		event.preventDefault();
+		return;
+	}
+	if (!event.metaKey || event.ctrlKey || event.altKey) return;
+	if (event.key !== '=' && event.key !== '+') return;
+	event.preventDefault();
+	void import('@tauri-apps/api/core').then(({ invoke }) => invoke('zoom', { action: 'zoom:in' }));
+}

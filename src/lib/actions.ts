@@ -278,8 +278,7 @@ export async function importData(file: Blob) {
 		.text()
 		.then((text) => JSON.parse(text) as ExportFile)
 		.catch(() => null);
-	if ((data?.app !== 'duva' && data?.app !== 'igen') || data.version !== 1)
-		throw new Error('This is not a Duva export');
+	if (data?.app !== 'duva' || data.version !== 1) throw new Error('This is not a Duva export');
 	const images = await Promise.all(
 		data.images.map(async (image) => ({
 			id: image.id,
