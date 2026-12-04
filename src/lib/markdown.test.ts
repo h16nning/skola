@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { imageIds, renderMarkdown, toPlainText } from './markdown';
+
+describe('renderMarkdown', () => {
+	it('escapes HTML', () => {
+		expect(renderMarkdown('<img src=x onerror=alert(1)>')).toBe(
+			'<p>&lt;img src=x onerror=alert(1)&gt;</p>'
+		);
+	});
+
+	it('formats inline text', () => {
+		expect(renderMarkdown('**bold** *it* _it_ `a*b*`')).toBe(
+			'<p><strong>bold</strong> <em>it</em> <em>it</em> <code>a*b*</code></p>'
+		);
+	});
+
+	it('keeps underscores inside words', () => {
+		expect(renderMarkdown('snake_case_name')).toBe('<p>snake_case_name</p>');
+	});
+
+	it('builds paragraphs, line breaks, headings and lists', () => {
+		expect(renderMarkdown('# Title\nline one\nline two\n\n- a\n- b\n\n1. x\n2. y')).toBe(
+			'<h3>Title</h3><p>line one<br>line two</p><ul><li>a</li><li>b</li></ul><ol><li>x</li><li>y</li></ol>'
+		);
+	});
+
+	it('keeps code blocks as they are', () => {
+		expect(renderMarkdown('```\n<b> **x**\n```')).toBe('<pre><code>&lt;b&gt; **x**</code></pre>');
+	});
+
+	it('allows only safe links', () => {
+		expect(
+			renderMarkdown('[ok](https://a.de/x_y_z) [bad](javascript:alert) [mail](mailto:a@b.de)')
+		).toBe(
+			'<p><a href="https://a.de/x_y_z" target="_blank" rel="noopener noreferrer">ok</a> bad mail</p>'
+		);
+	});
+
+	it('resolves stored images and hides them until loaded', () => {
+		const url = (id: string) => (id === 'abc' ? 'blob:x' : undefined);
+		expect(renderMarkdown('![cat](image:abc) ![](image:zzz)', url)).toBe(
+			'<p><img src="blob:x" alt="cat"> </p>'
+		);
+	});
+});
+
+describe('helpers', () => {
+	it('finds image ids', () => {
+		expect(imageIds('a ![](image:one) b ![x](image:two)')).toEqual(['one', 'two']);
+	});
+
+	it('turns markdown into plain text', () => {
+		expect(toPlainText('# **Bold** and [link](https://x.de)\n- ![](image:1)')).toBe(
+			'Bold and link Image'
+		);
+		expect(toPlainText('oxygen![](image:1)')).toBe('oxygen Image');
+		expect(toPlainText('oxygen![](image:1)', { images: false })).toBe('oxygen');
+	});
+});

@@ -1,0 +1,23 @@
+{
+	"version": "0.0.1",
+	"configurations": [
+		{
+			"name": "dev",
+			"runtimeExecutable": "pnpm",
+			"runtimeArgs": ["dev", "--port", "5173"],
+			"port": 5173
+		},
+		{
+			"name": "preview",
+			"runtimeExecutable": "pnpm",
+			"runtimeArgs": ["preview", "--port", "4173"],
+			"port": 4173
+		},
+		{
+			"name": "dev-alt",
+			"runtimeExecutable": "pnpm",
+			"runtimeArgs": ["dev", "--port", "5180", "--bypass-lock"],
+			"port": 5180
+		}
+	]
+}

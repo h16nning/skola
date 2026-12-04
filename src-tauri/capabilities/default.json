@@ -1,0 +1,25 @@
+{
+	"$schema": "../gen/schemas/desktop-schema.json",
+	"identifier": "default",
+	"description": "enables the default permissions",
+	"windows": ["main", "settings", "info-*"],
+	"permissions": [
+		"core:default",
+		"core:window:allow-start-dragging",
+		"core:window:allow-set-badge-count",
+		"core:window:allow-set-title",
+		"core:window:allow-close",
+		"dialog:allow-ask",
+		{
+			"identifier": "http:default",
+			"allow": [
+				{
+					"url": "https://*:*"
+				},
+				{
+					"url": "http://*:*"
+				}
+			]
+		}
+	]
+}

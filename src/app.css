@@ -1,0 +1,578 @@
+:root {
+	color-scheme: light dark;
+
+	--color-background: #ffffff;
+	--color-surface: #f1f0ed;
+	--color-text: #1d1b18;
+	--color-muted: #77716a;
+	--color-error: #9b2c24;
+	--color-warning: #85620a;
+	--color-success: #2f6b34;
+
+	--font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-6: 1.5rem;
+	--space-8: 2rem;
+	--space-12: 3rem;
+
+	--text-sm: 0.875rem;
+	--text-base: 1.0625rem;
+	--text-md: 1.125rem;
+	--text-lg: 1.25rem;
+	--text-xl: 1.5rem;
+
+	--weight-medium: 500;
+	--weight-semibold: 600;
+
+	--content-width: 40rem;
+
+	--transition-fast: 0.1s ease-in-out;
+
+	--radius-sm: 0.25rem;
+	--radius-md: 0.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--color-background: #161513;
+		--color-surface: #24221f;
+		--color-text: #ebe7e0;
+		--color-muted: #9a948b;
+		--color-error: #d9786d;
+		--color-warning: #cfa64a;
+		--color-success: #7db383;
+	}
+
+	/* OLED: true black behind everything, set per device in Settings › Appearance. */
+	:root[data-oled] {
+		--color-background: #000000;
+		--color-surface: #1a1917;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+body {
+	min-height: 100dvh;
+	accent-color: var(--color-text);
+	background: var(--color-background);
+	color: var(--color-text);
+	font-family: var(--font-sans);
+	font-size: var(--text-base);
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+	-webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+	line-height: 1.25;
+	text-wrap: balance;
+}
+
+h1 {
+	font-size: var(--text-xl);
+}
+
+h2 {
+	font-size: var(--text-md);
+}
+
+p {
+	text-wrap: pretty;
+}
+
+a {
+	color: inherit;
+	text-underline-offset: 3px;
+}
+
+/* The system checkbox, drawn a little larger than WebKit's default so it matches the
+   text beside it, and centered on it. */
+input[type='checkbox'] {
+	width: 1.2em;
+	height: 1.2em;
+	margin: 0;
+	vertical-align: middle;
+}
+
+/* Zero specificity, so the button rules below and any component's own win. */
+:where(input, button, textarea, select) {
+	font: inherit;
+	color: inherit;
+}
+
+input[type='text'],
+input[type='search'],
+input[type='url'],
+input[type='password'],
+textarea {
+	width: 100%;
+	padding: var(--space-2) 0;
+	background: transparent;
+	border: none;
+}
+
+textarea {
+	resize: none;
+	field-sizing: content;
+}
+
+::placeholder {
+	color: var(--color-muted);
+	opacity: 1;
+}
+
+.prompt-text {
+	font-size: var(--text-xl);
+	font-weight: 300;
+	line-height: 1.35;
+	letter-spacing: 0.05ch;
+}
+
+/* A push button: flat fill, a hairline ring and a one-pixel drop shadow, so it reads as
+   something to press without a gradient or a border. The same look on the web and in the
+   desktop app; the desktop only draws it at the Mac's smaller control size. */
+:where(button) {
+	--button-color-background: var(--color-background);
+	--button-color-text: var(--color-text);
+	--button-ring: color-mix(in srgb, var(--color-text) 14%, transparent);
+	--button-highlight: transparent;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+	min-height: 2.25rem;
+	padding: 0 var(--space-3);
+	font-weight: var(--weight-medium);
+	line-height: 1.25;
+	background: var(--button-color-background);
+	color: var(--button-color-text);
+	border: none;
+	border-radius: var(--radius-md);
+	box-shadow:
+		inset 0 0.5px 0 var(--button-highlight),
+		0 0 0 0.5px var(--button-ring),
+		0 1px 1.5px rgb(0 0 0 / 0.07);
+	cursor: pointer;
+	transition:
+		background var(--transition-fast),
+		box-shadow var(--transition-fast);
+}
+
+:where(button:disabled) {
+	opacity: 0.4;
+	cursor: default;
+}
+
+:where(button:not(.quiet):disabled) {
+	box-shadow: 0 0 0 0.5px var(--button-ring);
+}
+
+:where(button.primary) {
+	--button-color-background: var(--color-text);
+	--button-color-text: var(--color-background);
+	--button-ring: color-mix(in srgb, var(--color-text) 80%, black);
+	--button-highlight: rgb(255 255 255 / 0.14);
+	width: 100%;
+}
+
+:where(button:not(:disabled, .quiet):hover) {
+	background: color-mix(in srgb, var(--button-color-background) 95%, var(--button-color-text) 5%);
+}
+
+:where(button:not(:disabled, .quiet):active) {
+	background: color-mix(in srgb, var(--button-color-background) 90%, var(--button-color-text) 10%);
+	box-shadow:
+		inset 0 0.5px 0 var(--button-highlight),
+		0 0 0 0.5px var(--button-ring);
+}
+
+/* In the dark a button is a step lighter than the window, with a faint top edge, as
+   macOS draws it; the shadow has to be darker to show at all. */
+@media (prefers-color-scheme: dark) {
+	:where(button:not(.primary)) {
+		--button-color-background: color-mix(
+			in srgb,
+			var(--color-background) 88%,
+			var(--color-text) 12%
+		);
+		--button-ring: rgb(0 0 0 / 0.5);
+		--button-highlight: rgb(255 255 255 / 0.07);
+	}
+
+	:where(button.primary) {
+		--button-ring: rgb(0 0 0 / 0.5);
+		--button-highlight: rgb(255 255 255 / 0.4);
+	}
+
+	:where(button:not(:disabled, .quiet, :active)) {
+		box-shadow:
+			inset 0 0.5px 0 var(--button-highlight),
+			0 0 0 0.5px var(--button-ring),
+			0 1px 1.5px rgb(0 0 0 / 0.3);
+	}
+}
+
+/* Small muted text control (Close, Add image, a menu trigger): one look for buttons and links. */
+.quiet {
+	--button-color-background: transparent;
+	--button-color-text: var(--color-muted);
+	display: inline-flex;
+	align-items: baseline;
+	gap: var(--space-1);
+	min-height: 0;
+	padding: var(--space-2) 0;
+	font-size: var(--text-sm);
+	font-weight: inherit;
+	line-height: inherit;
+	color: var(--button-color-text);
+	text-decoration: none;
+	box-shadow: none;
+}
+
+.quiet:is(:hover, :active) {
+	color: var(--color-text);
+}
+
+kbd {
+	font-family: var(--font-mono);
+	font-size: 0.75em;
+	color: var(--color-muted);
+}
+
+/* One menu look everywhere, after a macOS menu: a translucent panel with a hairline
+   edge, compact rounded rows inset from the sides, a leading column for the checkmark
+   and the highlight in Duva's grey rather than the accent. */
+.menu {
+	/* White in light mode, a step above the window in dark mode. */
+	--menu-background: var(--color-background);
+	z-index: 10;
+	overflow: hidden;
+	box-sizing: border-box;
+	min-width: 12rem;
+	padding: 5px;
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--menu-background) 96%, transparent);
+	-webkit-backdrop-filter: blur(24px) saturate(1.6);
+	backdrop-filter: blur(24px) saturate(1.6);
+	box-shadow:
+		0 0 0 0.5px color-mix(in srgb, var(--color-text) 18%, transparent),
+		0 8px 24px rgb(0 0 0 / 0.18);
+}
+
+.menu-item {
+	display: flex;
+	align-items: baseline;
+	gap: var(--space-2);
+	padding: 3px var(--space-2);
+	line-height: 1.45;
+	border-radius: 5px;
+	cursor: pointer;
+	outline: none;
+	user-select: none;
+}
+
+.menu-item .check {
+	width: 1em;
+	flex: none;
+	text-align: center;
+	font-size: 0.85em;
+}
+
+.menu-item .label {
+	flex: 1;
+	min-width: 0;
+}
+
+.menu-item kbd {
+	margin-left: var(--space-4);
+	font-family: inherit;
+	font-size: inherit;
+	letter-spacing: 0.08em;
+}
+
+.menu-item[data-highlighted] {
+	background: color-mix(in srgb, var(--menu-background) 92%, var(--color-text) 8%);
+}
+
+@media (prefers-color-scheme: dark) {
+	.menu {
+		--menu-background: var(--color-surface);
+	}
+
+	.menu-item[data-highlighted] {
+		background: color-mix(in srgb, var(--menu-background) 78%, var(--color-text) 22%);
+	}
+}
+
+.menu-item[data-disabled] {
+	color: var(--color-muted);
+	pointer-events: none;
+}
+
+.menu-separator {
+	height: 1px;
+	margin: 5px var(--space-2);
+	background: color-mix(in srgb, var(--color-text) 12%, transparent);
+}
+
+/* Read by screen readers, not shown: the tabs already name the page. */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.field {
+	display: grid;
+	gap: var(--space-1);
+}
+
+.field > span {
+	font-size: var(--text-sm);
+}
+
+.field > span,
+.muted {
+	color: var(--color-muted);
+}
+
+/* What a view shows when it has nothing to show: centered in the space it has, as a
+   Mac app's placeholder is, with a title, a line of detail and its actions below. */
+.empty-state {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+	min-height: 100%;
+	padding: var(--space-12) var(--space-4);
+	text-align: center;
+	/* A placeholder such as "No card selected" is part of the window, not text to copy. */
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.empty-state h1 {
+	font-size: var(--text-lg);
+	font-weight: var(--weight-semibold);
+}
+
+.empty-state p {
+	max-width: 24rem;
+	color: var(--color-muted);
+}
+
+.empty-state .buttons {
+	justify-content: center;
+	margin-top: var(--space-4);
+}
+
+.empty-state .buttons > .primary {
+	width: auto;
+}
+
+.buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+.action-bar {
+	flex-wrap: nowrap;
+	position: sticky;
+	bottom: 0;
+	margin-top: auto;
+	padding-top: var(--space-6);
+	padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+	background: var(--color-background);
+}
+
+.action-bar > :not(.primary) {
+	flex: none;
+}
+
+.action-bar > .primary {
+	flex: 1 1 auto;
+	width: auto;
+}
+
+/* With room to spare, the bar's buttons keep their own width at the trailing edge, as
+   a Mac window's do, rather than a primary button stretched across the page. */
+@media (min-width: 40rem) {
+	.action-bar {
+		justify-content: flex-end;
+	}
+
+	.action-bar > .primary {
+		flex: none;
+	}
+}
+
+.buttons > button {
+	flex: 1 1 0;
+	white-space: nowrap;
+}
+
+@media (min-width: 40rem) {
+	.buttons > button {
+		flex: none;
+	}
+
+	:where(button.primary) {
+		width: auto;
+	}
+}
+
+@media (pointer: coarse) {
+	kbd {
+		display: none;
+	}
+}
+
+:focus-visible {
+	outline: 2px solid var(--color-text);
+	outline-offset: 2px;
+}
+
+textarea:focus-visible,
+input[type='text']:focus-visible,
+input[type='search']:focus-visible,
+input[type='url']:focus-visible,
+input[type='password']:focus-visible {
+	outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+
+/* The Tauri desktop app (data-platform is set in app.html). macOS apps use 13pt text,
+   an arrow cursor on controls, chrome that can't be selected or dragged, and buttons
+   that react to a press rather than a hover. */
+:root[data-platform='desktop'] {
+	font-size: 13px;
+
+	--text-sm: 0.846rem;
+	--text-base: 1rem;
+	--text-md: 1.154rem;
+	--text-lg: 1.308rem;
+	--text-xl: 1.692rem;
+
+	--content-width: 48rem;
+}
+
+:root[data-platform='desktop'] body {
+	line-height: 1.45;
+	/* Text as heavy as AppKit draws it; the web's thinner antialiased rendering stays in
+	   the browser. */
+	-webkit-font-smoothing: auto;
+}
+
+:root[data-platform='desktop'] :is(button, label, header a, footer a, .menu-item) {
+	cursor: default;
+}
+
+:root[data-platform='desktop'] :is(header, footer, button, label, h1, h2, h3, .field > span, kbd) {
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+:root[data-platform='desktop'] :is(header, footer) :is(a, img, svg) {
+	-webkit-user-drag: none;
+}
+
+/* A Mac app shows shortcuts in its menus, not on its buttons or fields; the web,
+   which has no menu bar, keeps the hints. */
+:root[data-platform='desktop'] :is(button, .search) kbd {
+	display: none;
+}
+
+/* Every text field in the desktop app, tag fields included: a field with a hairline
+   bezel, as tall and as round as the search field in the title bar, a step lighter than
+   the window in dark mode, with a soft grey focus ring instead of the accent. */
+:root[data-platform='desktop'] .text-field {
+	box-sizing: border-box;
+	min-height: calc(1.6em + 2 * var(--space-1));
+	padding: 0 var(--space-2);
+	line-height: 1.6;
+	background: var(--color-background);
+	border: none;
+	border-radius: var(--radius-md);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 16%, transparent);
+	transition: box-shadow var(--transition-fast);
+}
+
+:root[data-platform='desktop'] .text-field:focus-within {
+	outline: none;
+	box-shadow:
+		inset 0 0 0 1px color-mix(in srgb, var(--color-text) 36%, transparent),
+		0 0 0 3px color-mix(in srgb, var(--color-text) 16%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root[data-platform='desktop'] .text-field {
+		background: color-mix(in srgb, var(--color-background) 94%, var(--color-text) 6%);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 14%, transparent);
+	}
+}
+
+/* A Mac push button at the regular control size: 22pt tall, regular weight, a 6pt
+   corner, and no hover state; it reacts only to the press. */
+:where(:root[data-platform='desktop'] button:not(.quiet)) {
+	min-height: 22px;
+	min-width: 5.5em;
+	padding: 0 10px;
+	font-weight: 400;
+	line-height: 1.2;
+	border-radius: 6px;
+}
+
+:where(:root[data-platform='desktop'] button.primary) {
+	width: auto;
+}
+
+:where(:root[data-platform='desktop'] button:not(:disabled, .quiet):hover) {
+	background: var(--button-color-background);
+}
+
+:where(:root[data-platform='desktop'] button:not(:disabled, .quiet):active) {
+	background: color-mix(in srgb, var(--button-color-background) 88%, var(--button-color-text) 12%);
+}
+
+/* On the Mac the action bar is the window's bottom bar: a strip above the status bar,
+   set off by the same hairline as the title bar, run across the whole window. Its
+   buttons stay put from card to card, so Next is always where the pointer left it. */
+:root[data-platform='desktop'] .action-bar {
+	margin-top: auto;
+	padding-top: 10px;
+	padding-bottom: 10px;
+	border-top: 1px solid var(--color-surface);
+	border-image: conic-gradient(var(--color-surface) 0 0) 1 / 1px 0 0 / 0 100vw;
+}

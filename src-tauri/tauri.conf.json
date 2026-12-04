@@ -1,0 +1,52 @@
+{
+	"$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+	"productName": "Duva",
+	"version": "0.1.0",
+	"identifier": "app.duva",
+	"build": {
+		"frontendDist": "../build",
+		"devUrl": "http://localhost:1420",
+		"beforeDevCommand": "pnpm dev --port 1420 --strictPort --bypass-lock",
+		"beforeBuildCommand": "pnpm build"
+	},
+	"app": {
+		"windows": [
+			{
+				"title": "Duva",
+				"width": 960,
+				"height": 680,
+				"resizable": true,
+				"fullscreen": false,
+				"visible": false,
+				"titleBarStyle": "Overlay",
+				"hiddenTitle": true,
+				"trafficLightPosition": {
+					"x": 20,
+					"y": 28
+				},
+				"minWidth": 520,
+				"minHeight": 400,
+				"transparent": true
+			}
+		],
+		"security": {
+			"csp": null
+		},
+		"macOSPrivateApi": true
+	},
+	"bundle": {
+		"active": true,
+		"targets": "all",
+		"icon": [
+			"icons/32x32.png",
+			"icons/128x128.png",
+			"icons/128x128@2x.png",
+			"icons/icon.icns",
+			"icons/icon.ico",
+			"icons/Duva.icon"
+		],
+		"android": {
+			"debugApplicationIdSuffix": ".debug"
+		}
+	}
+}

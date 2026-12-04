@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="text-scale" content="scale" />
+		<meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)" />
+		<meta name="apple-mobile-web-app-title" content="Duva" />
+		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/icon-192.png" />
+		<style>
+			html {
+				color-scheme: light dark;
+				background: #fdfdfc;
+			}
+			@media (prefers-color-scheme: dark) {
+				html {
+					background: #161513;
+				}
+				html[data-oled] {
+					background: #000;
+				}
+			}
+		</style>
+		<script>
+			try {
+				if (localStorage.getItem('duva.appearance.oled') === 'on') {
+					document.documentElement.dataset.oled = '';
+					document.querySelector('meta[name="theme-color"][media*="dark"]').content = '#000000';
+				}
+			} catch {}
+			if ('__TAURI_INTERNALS__' in window) document.documentElement.dataset.platform = 'desktop';
+		</script>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>
