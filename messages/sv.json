@@ -369,6 +369,7 @@
 	"lib_voice_answer": "Röstsvar",
 	"list_no_cards": "Inga kort",
 	"list_no_answer": "Inget svar",
+	"list_image_prompt": "Bild",
 	"list_retire": "Arkivera",
 	"list_unretire": "Avarkivera",
 	"list_retire_cards": [

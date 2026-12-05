@@ -369,6 +369,7 @@
 	"lib_voice_answer": "Muntlig svar",
 	"list_no_cards": "Ingen kort",
 	"list_no_answer": "Ingen svar",
+	"list_image_prompt": "Bilde",
 	"list_retire": "Pensjoner",
 	"list_unretire": "Gjenopprett",
 	"list_retire_cards": [

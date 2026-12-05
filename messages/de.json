@@ -369,6 +369,7 @@
 	"lib_voice_answer": "Sprachantwort",
 	"list_no_cards": "Keine Karten",
 	"list_no_answer": "Keine Antwort",
+	"list_image_prompt": "Bild",
 	"list_retire": "Aussortieren",
 	"list_unretire": "Wieder aufnehmen",
 	"list_retire_cards": [

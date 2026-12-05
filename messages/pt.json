@@ -369,6 +369,7 @@
 	"lib_voice_answer": "Resposta por voz",
 	"list_no_cards": "Nenhum cartão",
 	"list_no_answer": "Sem resposta",
+	"list_image_prompt": "Imagem",
 	"list_retire": "Aposentar",
 	"list_unretire": "Reativar",
 	"list_retire_cards": [
