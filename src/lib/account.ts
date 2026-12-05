@@ -85,6 +85,18 @@ export async function exchangeSignInToken(token: string) {
 	return { url: ACCOUNT_SERVER, token: body.token, email: body.email } satisfies SyncServer;
 }
 
+// What the account has used of its plan: bytes stored, and calls to the shared model today
+// (limit null where there is none; the count starts over at `resetsAt`).
+export type Usage = {
+	plan: string;
+	storage: { used: number; limit: number };
+	model: { used: number; limit: number | null; resetsAt: number };
+};
+
+export async function accountUsage(server: SyncServer) {
+	return (await (await call('/auth/usage', {}, server.token)).json()) as Usage;
+}
+
 export async function listDevices(server: SyncServer) {
 	const response = await call('/auth/devices', {}, server.token);
 	return ((await response.json()) as { devices: Device[] }).devices;

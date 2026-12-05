@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { atStartOfStudyDay } from './core/time';
 import type { Card } from './core/types';
-import { arrangeCards, dueGroup, dueLabel, formatInterval, groupByDue, sortDetail } from './format';
+import {
+	arrangeCards,
+	dueGroup,
+	dueLabel,
+	formatBytes,
+	formatInterval,
+	groupByDue,
+	sortDetail
+} from './format';
 
 const now = new Date(2026, 10, 10, 12).getTime();
 const card = (changes: Partial<Card>): Card => ({
@@ -116,5 +124,15 @@ describe('formatInterval', () => {
 		expect(formatInterval(12)).toBe('12 days');
 		expect(formatInterval(61)).toBe('2 mo');
 		expect(formatInterval(550)).toBe('1.5 y');
+	});
+});
+
+describe('formatBytes', () => {
+	it('says sizes the way a person reads them', () => {
+		expect(formatBytes(0)).toBe('0 B');
+		expect(formatBytes(480 * 1024)).toBe('480 KB');
+		expect(formatBytes(12.34 * 1024 * 1024)).toBe('12.3 MB');
+		expect(formatBytes(500 * 1024 * 1024)).toBe('500 MB');
+		expect(formatBytes(3 * 1024 ** 3)).toBe('3 GB');
 	});
 });

@@ -24,7 +24,7 @@ import { getMeta, setMeta } from './db/meta';
 import { shrinkImage } from './images';
 import { isWithin, normalizeTag, parseTags } from './tags';
 import { sync, type SyncServer } from './sync';
-import { exchangeSignInToken, listDevices, loginToken, revokeDevice } from './account';
+import { accountUsage, exchangeSignInToken, listDevices, loginToken, revokeDevice } from './account';
 
 export { startAutoSync, sync as syncNow } from './sync';
 export { requestSignInLink } from './account';
@@ -328,6 +328,11 @@ async function accountServer() {
 	const server = await getMeta<SyncServer | null>('syncServer');
 	if (!server?.email) throw new Error('This device is not signed in to a Skola account');
 	return server;
+}
+
+// Undefined where the server is too old to say.
+export async function usageOfAccount() {
+	return accountUsage(await accountServer()).catch(() => undefined);
 }
 
 export async function accountDevices() {

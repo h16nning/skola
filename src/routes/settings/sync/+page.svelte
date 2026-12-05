@@ -7,12 +7,13 @@
 		signIn,
 		signOut,
 		signOutDevice,
-		syncNow
+		syncNow,
+		usageOfAccount
 	} from '#lib/actions.ts';
 	import { syncStatus } from '#lib/db/queries.ts';
 	import { desktop } from '#lib/desktop.ts';
-	import { formatDateTime } from '#lib/format.ts';
-	import type { Device } from '#lib/account.ts';
+	import { formatBytes, formatDateTime } from '#lib/format.ts';
+	import type { Device, Usage } from '#lib/account.ts';
 	import SettingsRow from '#lib/components/SettingsRow.svelte';
 
 	const status = liveQuery(() => syncStatus());
@@ -33,6 +34,7 @@
 	let busy = $state(false);
 	let accountError = $state('');
 	let devices = $state<Device[]>();
+	let usage = $state<Usage>();
 
 	// Fill the fields once from what is stored, without overwriting what is being typed. An
 	// account's server and token are not the user's own, so they never show here.
@@ -49,6 +51,7 @@
 		if (!email) return;
 		sentTo = link = accountError = '';
 		void loadDevices();
+		void usageOfAccount().then((found) => (usage = found));
 	});
 
 	async function run(save: boolean) {
@@ -92,6 +95,26 @@
 		<SettingsRow label="Account">
 			<span>{email}</span>
 		</SettingsRow>
+		{#if usage}
+			<SettingsRow label="Plan">
+				<span class="plan">{usage.plan}</span>
+			</SettingsRow>
+			<SettingsRow label="Storage">
+				<span>{formatBytes(usage.storage.used)} of {formatBytes(usage.storage.limit)}</span>
+			</SettingsRow>
+			<SettingsRow
+				label="Shared model"
+				hint={usage.model.limit === null
+					? undefined
+					: `Counts start over at ${new Date(usage.model.resetsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`}
+			>
+				<span>
+					{usage.model.limit === null
+						? `${usage.model.used} calls today, no limit`
+						: `${usage.model.used} of ${usage.model.limit} calls today`}
+				</span>
+			</SettingsRow>
+		{/if}
 		<SettingsRow plain>
 			<span class="buttons">
 				<button disabled={syncing} onclick={() => run(false)}>
@@ -241,3 +264,9 @@
 		<SettingsRow><small class="error">{accountError}</small></SettingsRow>
 	{/if}
 </section>
+
+<style>
+	.plan {
+		text-transform: capitalize;
+	}
+</style>

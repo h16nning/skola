@@ -167,3 +167,16 @@ export function examCountdown(exam: Pick<Exam, 'date'>, now = Date.now()) {
 	const days = Math.round((examDay(exam) - atStartOfStudyDay(now)) / DAY);
 	return days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
 }
+
+// A size in bytes for people: "480 KB", "12.3 MB".
+export function formatBytes(bytes: number) {
+	if (bytes < 1024) return `${bytes} B`;
+	const units = ['KB', 'MB', 'GB', 'TB'];
+	let value = bytes / 1024;
+	let unit = 0;
+	while (value >= 1024 && unit < units.length - 1) {
+		value /= 1024;
+		unit++;
+	}
+	return `${value >= 100 || Number.isInteger(value) ? Math.round(value) : value.toFixed(1)} ${units[unit]}`;
+}
