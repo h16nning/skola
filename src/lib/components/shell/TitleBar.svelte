@@ -180,7 +180,7 @@
 		transition: background-color 0.2s ease;
 	}
 
-	/* The line is its own layer: the blur's reaches below the bar and would cover a border. */
+	/* The line is its own layer so the blur never covers it. */
 	:global(.desktop) header::after {
 		content: '';
 		position: absolute;
@@ -208,12 +208,11 @@
 		content: '';
 		position: absolute;
 		z-index: -1;
-		inset: 0 0 calc(-1 * var(--space-4)) 0;
+		inset: 0;
 		pointer-events: none;
 		background: color-mix(in srgb, var(--color-background) 65%, transparent);
 		-webkit-backdrop-filter: blur(10px);
 		backdrop-filter: blur(10px);
-		mask-image: linear-gradient(to bottom, #000 var(--titlebar-height), transparent);
 		opacity: 0;
 		transition: opacity 0.2s ease;
 	}
