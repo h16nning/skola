@@ -380,9 +380,6 @@
 			</li>
 		{/each}
 	</ul>
-	{#if $data && !$data.tree.length}
-		<p class="hint">{m.tags_nesting_hint()}</p>
-	{/if}
 </nav>
 
 <style>
@@ -532,11 +529,5 @@
 
 	.disclosure:hover {
 		color: var(--color-text);
-	}
-
-	.hint {
-		margin: 0.6em 0.6em 0;
-		color: color-mix(in srgb, var(--color-text) 50%, transparent);
-		font-size: 0.846em;
 	}
 </style>

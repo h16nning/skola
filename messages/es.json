@@ -812,7 +812,6 @@
 	"tags_rename": "Renombrar etiqueta",
 	"tags_delete": "Eliminar etiqueta",
 	"tags_all_cards": "Todas las tarjetas",
-	"tags_nesting_hint": "Las etiquetas con una barra se anidan, como biologie/zellbiologie.",
 	"tags_collapse": "Contraer {name}",
 	"tags_expand": "Expandir {name}",
 	"tags_name_label": "Nombre de la etiqueta",

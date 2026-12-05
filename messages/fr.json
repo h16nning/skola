@@ -812,7 +812,6 @@
 	"tags_rename": "Renommer l’étiquette",
 	"tags_delete": "Supprimer l’étiquette",
 	"tags_all_cards": "Toutes les cartes",
-	"tags_nesting_hint": "Les étiquettes avec une barre oblique s’imbriquent, comme biologie/zellbiologie.",
 	"tags_collapse": "Replier {name}",
 	"tags_expand": "Déplier {name}",
 	"tags_name_label": "Nom de l’étiquette",

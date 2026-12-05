@@ -812,7 +812,6 @@
 	"tags_rename": "Rename Tag",
 	"tags_delete": "Delete Tag",
 	"tags_all_cards": "All Cards",
-	"tags_nesting_hint": "Tags with a slash nest, like biologie/zellbiologie.",
 	"tags_collapse": "Collapse {name}",
 	"tags_expand": "Expand {name}",
 	"tags_name_label": "Tag name",

@@ -812,7 +812,6 @@
 	"tags_rename": "Tag umbenennen",
 	"tags_delete": "Tag löschen",
 	"tags_all_cards": "Alle Karten",
-	"tags_nesting_hint": "Tags mit Schrägstrich werden verschachtelt, etwa biologie/zellbiologie.",
 	"tags_collapse": "{name} einklappen",
 	"tags_expand": "{name} ausklappen",
 	"tags_name_label": "Tag-Name",

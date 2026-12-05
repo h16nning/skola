@@ -812,7 +812,6 @@
 	"tags_rename": "Byt namn på tagg",
 	"tags_delete": "Ta bort tagg",
 	"tags_all_cards": "Alla kort",
-	"tags_nesting_hint": "Taggar med snedstreck nästlas, som biologie/zellbiologie.",
 	"tags_collapse": "Fäll ihop {name}",
 	"tags_expand": "Fäll ut {name}",
 	"tags_name_label": "Taggnamn",

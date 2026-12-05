@@ -812,7 +812,6 @@
 	"tags_rename": "Gi merkelappen nytt navn",
 	"tags_delete": "Slett merkelapp",
 	"tags_all_cards": "Alle kort",
-	"tags_nesting_hint": "Merkelapper med skråstrek nøstes, som biologie/zellbiologie.",
 	"tags_collapse": "Skjul {name}",
 	"tags_expand": "Vis {name}",
 	"tags_name_label": "Navn på merkelapp",
