@@ -2,6 +2,7 @@
 	import { liveQuery } from 'dexie';
 	import {
 		chooseAnswer,
+		editAnswer,
 		editCard,
 		noteMistake,
 		retireCard,
@@ -31,6 +32,7 @@
 	import { cardMenu } from '#lib/card-menu.svelte.ts';
 	import { formatInterval } from '#lib/format.ts';
 	import { isModEnter, isTyping, submitOnModEnter } from '#lib/keys.ts';
+	import { hasVoice, voiceSnippet, withoutVoice } from '#lib/markdown.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import { appLayout } from '#lib/layout.svelte.ts';
 
@@ -103,7 +105,11 @@
 	const suggest = $derived(struggling || tooBig);
 
 	const canUseMine = $derived(
-		step === 'compare' && !!chosen && typed !== '' && typed !== chosen.text.trim()
+		step === 'compare' &&
+			!!chosen &&
+			typed !== '' &&
+			!hasVoice(typed) &&
+			typed !== chosen.text.trim()
 	);
 	const nextAt = $derived(
 		queue?.length ? Math.min(...queue.map((c) => availableAt(c, cooldown))) : null
@@ -223,6 +229,8 @@
 		try {
 			// Revealed but not graded: back to the answer, to change it.
 			if (card && step === 'compare') {
+				// A recording is made again rather than shown as its reference.
+				answer = withoutVoice(answer);
 				step = 'recall';
 				return;
 			}
@@ -256,6 +264,13 @@
 	function reveal() {
 		haptics.tick();
 		step = 'compare';
+	}
+
+	// The recording joins anything typed so far, and letting go reveals the card.
+	function revealVoice(id: string) {
+		if (!card || step !== 'recall') return;
+		answer = [answer.trim(), voiceSnippet(id)].filter(Boolean).join('\n\n');
+		reveal();
 	}
 
 	function grade(recalled: boolean) {
@@ -312,6 +327,13 @@
 		await editCard(cardId, { prompt });
 		await refresh(cardId);
 		if (wasStruggling) notice = 'Reworded. Its misses start afresh.';
+	}
+
+	async function saveAnswer(text: string) {
+		if (!card || !chosen) return;
+		const cardId = card.id;
+		await editAnswer(cardId, chosen.id, text);
+		await refresh(cardId);
 	}
 
 	function setKey(cardId: string, key: boolean) {
@@ -520,6 +542,7 @@
 			prompt={card.prompt}
 			{typed}
 			{reference}
+			onedit={chosen ? saveAnswer : undefined}
 			previousMistake={lastMistake(card)}
 		/>
 
@@ -580,6 +603,7 @@
 			{gotItIn}
 			ongrade={grade}
 			onusemine={useMine}
+			onvoice={revealVoice}
 			onreword={editPrompt}
 			onextend={extend}
 			onsplit={split}

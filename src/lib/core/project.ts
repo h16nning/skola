@@ -1,3 +1,4 @@
+import { hasVoice } from '../markdown';
 import { focusDue } from './exams';
 import { NEW_CARD_MEMORY, schedule } from './scheduler';
 import { atStartOfStudyDay } from './time';
@@ -57,7 +58,9 @@ export function applyEvent(
 
 	switch (event.type) {
 		case 'card_reviewed': {
-			const isFirstAnswer = card.answerId === null && event.answer !== '';
+			// A voice answer is never the card's own: the card's answer stays text.
+			const isFirstAnswer =
+				card.answerId === null && event.answer !== '' && !hasVoice(event.answer);
 			const next: Card = {
 				...card,
 				...schedule(card, event.recalled, event.at),
@@ -76,6 +79,12 @@ export function applyEvent(
 				...card,
 				answerId: event.answerId,
 				...(event.answerId !== card.answerId ? REWORDED : {})
+			};
+
+		case 'answer_edited':
+			return {
+				...card,
+				answers: card.answers.map((a) => (a.id === event.answerId ? { ...a, text: event.text } : a))
 			};
 
 		case 'mistake_noted':
@@ -131,7 +140,8 @@ function withoutUndone(events: CardEvent[]) {
 	return events.filter((e) => {
 		if (e.type === 'card_reviewed') return !undone.has(e.id);
 		if (e.type === 'card_edited' && e.skipped) return !undone.has(e.id);
-		if (e.type === 'mistake_noted' || e.type === 'answer_chosen') return !undone.has(e.answerId);
+		if (e.type === 'mistake_noted' || e.type === 'answer_chosen' || e.type === 'answer_edited')
+			return !undone.has(e.answerId);
 		return true;
 	});
 }

@@ -84,6 +84,8 @@ const textsOf = (event: CardEvent) => {
 			return [event.prompt, event.answer ?? ''];
 		case 'card_reviewed':
 			return [event.answer];
+		case 'answer_edited':
+			return [event.text];
 		case 'mistake_noted':
 			return [event.note];
 		case 'card_edited':

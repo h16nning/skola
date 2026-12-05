@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
+	import EditableAnswer from '#lib/components/EditableAnswer.svelte';
 	import Markdown from '#lib/components/Markdown.svelte';
+	import { hasVoice } from '#lib/markdown.ts';
 	import { checkAnswer, planCheck, planLine, type Check } from '#lib/model.ts';
 
 	type Props = {
@@ -9,13 +11,17 @@
 		typed: string;
 		reference: string;
 		previousMistake?: string;
+		// Saves a corrected answer; without it the answer can't be edited.
+		onedit?: (text: string) => void;
 	};
-	let { prompt, typed, reference, previousMistake }: Props = $props();
+	let { prompt, typed, reference, previousMistake, onedit }: Props = $props();
 
 	// What the model makes of the typed answer, where there is one: said in a line, and never
 	// a grade. Only strings are read here, so grading, which changes the step and may refold
 	// the card, neither asks again nor brings the line back in afresh.
-	const plan = $derived(reference && typed ? planCheck(reference, typed) : null);
+	// A spoken answer is not checked: the learner judges it alone.
+	const voice = $derived(hasVoice(typed));
+	const plan = $derived(reference && typed && !voice ? planCheck(reference, typed) : null);
 	let check = $state<Check | null>(null);
 	$effect(() => {
 		check = null;
@@ -43,9 +49,13 @@
 	<section>
 		<h2 class="muted">Answer</h2>
 		{#if reference}
-			<Markdown text={reference} />
+			<EditableAnswer text={reference} onsave={onedit} />
 		{:else}
-			<p class="muted">No answer yet. Yours becomes the reference.</p>
+			<p class="muted">
+				{voice
+					? 'No answer yet. Add one to the card.'
+					: 'No answer yet. Yours becomes the reference.'}
+			</p>
 		{/if}
 	</section>
 	{#if checkSays}

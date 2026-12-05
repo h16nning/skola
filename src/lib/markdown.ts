@@ -2,7 +2,9 @@
 
 type ImageUrl = (id: string) => string | undefined;
 
-const IMAGE_REF = /!\[[^\]]*\]\(image:([\w-]+)\)/g;
+// Images and voice answers are both stored files, referred to by id: image:<id>, audio:<id>.
+const IMAGE_REF = /!\[[^\]]*\]\((?:image|audio):([\w-]+)\)/g;
+const VOICE_REF = /!\[[^\]]*\]\(audio:[\w-]+\)/g;
 const BLOCK_START = /^(```|#{1,3}\s|[-*]\s|\d+\.\s)/;
 const SAFE_LINK = /^https?:/i;
 
@@ -12,6 +14,20 @@ export function imageIds(text: string) {
 
 export function imageSnippet(id: string) {
 	return `![](image:${id})`;
+}
+
+// A spoken answer: kept as a recording, never transcribed, since dictation gets the very
+// terms that matter wrong. The learner judges it against the card like any other answer.
+export function voiceSnippet(id: string) {
+	return `![Voice answer](audio:${id})`;
+}
+
+export function hasVoice(text: string) {
+	return text.search(VOICE_REF) >= 0;
+}
+
+export function withoutVoice(text: string) {
+	return text.replace(VOICE_REF, '').trim();
 }
 
 // The text with its image references taken out, for editing the words apart from the images.
@@ -102,6 +118,13 @@ function inline(text: string, imageUrl: ImageUrl) {
 }
 
 function image(alt: string, src: string, imageUrl: ImageUrl) {
+	if (src.startsWith('audio:')) {
+		const url = imageUrl(src.slice('audio:'.length));
+		// Until the recording has synced to this device, its name stands in for it.
+		return url
+			? `<audio controls preload="metadata" src="${escape(url)}"></audio>`
+			: `<span class="muted">${escape(alt || 'Voice answer')}</span>`;
+	}
 	const url = src.startsWith('image:')
 		? imageUrl(src.slice('image:'.length))
 		: SAFE_LINK.test(src)

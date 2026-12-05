@@ -321,3 +321,13 @@ describe('settings', () => {
 		expect(foldEvents([change('a', 1, { retention: 0.8 })])).toBeUndefined();
 	});
 });
+
+describe('voice answers', () => {
+	it('never become the card answer, even on a card without one', () => {
+		const card = review(create(null), true, nov(2), '![Voice answer](audio:abc123)');
+		expect(card.answerId).toBeNull();
+		expect(card.answers).toHaveLength(1);
+		const typed = review(card, true, nov(5), 'typed');
+		expect(typed.answerId).toBe(typed.answers[1].id);
+	});
+});

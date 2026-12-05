@@ -10,6 +10,7 @@
 	} from '#lib/core/scheduler.ts';
 	import { storedSettings } from '#lib/db/write.ts';
 	import SettingsRow from '#lib/components/SettingsRow.svelte';
+	import { setVoiceTarget, voice, VOICE_TARGET_RANGE } from '#lib/voice.svelte.ts';
 
 	// The fields hold percent and days; the scheduler takes a fraction and days.
 	const toPercent = (fraction: number) => Math.round(fraction * 1000) / 10;
@@ -107,6 +108,28 @@
 			</small>
 		</SettingsRow>
 	{/if}
+</section>
+
+<!-- Kept on this device and saved as you change it: it reschedules nothing. -->
+<section class="group">
+	<SettingsRow
+		label="Speaking time"
+		hint="How long a spoken answer should take. Nudges come faster as it nears, then twice a second past it."
+	>
+		<input
+			class="text-field"
+			type="number"
+			value={voice.target}
+			min={VOICE_TARGET_RANGE.min}
+			max={VOICE_TARGET_RANGE.max}
+			step="5"
+			onchange={(event) => {
+				setVoiceTarget(event.currentTarget.valueAsNumber);
+				event.currentTarget.value = String(voice.target);
+			}}
+		/>
+		seconds
+	</SettingsRow>
 </section>
 
 <style>

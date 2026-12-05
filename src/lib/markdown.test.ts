@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { imageIds, renderMarkdown, toPlainText } from './markdown';
+import {
+	hasVoice,
+	imageIds,
+	renderMarkdown,
+	toPlainText,
+	voiceSnippet,
+	withoutVoice
+} from './markdown';
 
 describe('renderMarkdown', () => {
 	it('escapes HTML', () => {
@@ -55,5 +62,27 @@ describe('helpers', () => {
 		);
 		expect(toPlainText('oxygen![](image:1)')).toBe('oxygen Image');
 		expect(toPlainText('oxygen![](image:1)', { images: false })).toBe('oxygen');
+	});
+});
+
+describe('voice answers', () => {
+	const text = `typed first\n\n${voiceSnippet('abc123')}`;
+
+	it('are found, and taken out of the text', () => {
+		expect(hasVoice(text)).toBe(true);
+		expect(hasVoice('![](image:abc123)')).toBe(false);
+		expect(withoutVoice(text)).toBe('typed first');
+	});
+
+	it('count as stored files, so they sync and are kept', () => {
+		expect(imageIds(text)).toEqual(['abc123']);
+	});
+
+	it('render as a player, or their name until the file is here', () => {
+		expect(renderMarkdown(voiceSnippet('a1'), () => 'blob:x')).toContain(
+			'<audio controls preload="metadata" src="blob:x"></audio>'
+		);
+		expect(renderMarkdown(voiceSnippet('a1'))).toContain('Voice answer');
+		expect(toPlainText(voiceSnippet('a1'))).toBe('Voice answer');
 	});
 });

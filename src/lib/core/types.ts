@@ -28,6 +28,13 @@ type AnswerChosenEvent = CardBaseEvent & {
 	answerId: string;
 };
 
+// Rewrites the text of an answer, the card's own once it is the chosen one.
+type AnswerEditedEvent = CardBaseEvent & {
+	type: 'answer_edited';
+	answerId: string;
+	text: string;
+};
+
 type MistakeNotedEvent = CardBaseEvent & {
 	type: 'mistake_noted';
 	answerId: string;
@@ -96,6 +103,7 @@ export type CardEvent =
 	| CardCreatedEvent
 	| CardReviewedEvent
 	| AnswerChosenEvent
+	| AnswerEditedEvent
 	| MistakeNotedEvent
 	| CardEditedEvent
 	| ReviewUndoneEvent

@@ -63,6 +63,10 @@ export function chooseAnswer(cardId: string, answerId: string) {
 	return writeEvent({ id: newId(), cardId, at: now(), type: 'answer_chosen', answerId });
 }
 
+export function editAnswer(cardId: string, answerId: string, text: string) {
+	return writeEvent({ id: newId(), cardId, at: now(), type: 'answer_edited', answerId, text });
+}
+
 export function noteMistake(cardId: string, answerId: string, note: string) {
 	return writeEvent({ id: newId(), cardId, at: now(), type: 'mistake_noted', answerId, note });
 }
@@ -185,6 +189,14 @@ export function splitCard(cardId: string, parts: CardPart[], tags: string[]) {
 export async function addImage(file: Blob) {
 	const id = newId().replaceAll('-', '').slice(0, 12);
 	await db.images.add({ id, blob: await shrinkImage(file), createdAt: Date.now(), synced: 0 });
+	return id;
+}
+
+// A voice answer goes in the same store as images and syncs the same way. It is recorded
+// small already (mono, low bit rate), so it is kept as it is.
+export async function addVoice(blob: Blob) {
+	const id = newId().replaceAll('-', '').slice(0, 12);
+	await db.images.add({ id, blob, createdAt: Date.now(), synced: 0 });
 	return id;
 }
 

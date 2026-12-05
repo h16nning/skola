@@ -56,6 +56,18 @@ export const haptics = {
 	success: () => pattern([10, 40, 10]),
 	/** Something went wrong, or a card was missed. */
 	error: () => pattern([30, 50, 30, 50, 30]),
+	/** n taps in a row, e.g. to count off time while recording. Outside a gesture iOS drops them. */
+	pulses: (n: number) => {
+		const one = tauri
+			? () => void import('@tauri-apps/api/core').then(({ invoke }) => invoke('haptic_tap'))
+			: tap;
+		if (!tauri && !iosSwitch && canVibrate) {
+			return void navigator.vibrate(
+				Array.from({ length: n * 2 - 1 }, (_, i) => (i % 2 ? 120 : 40))
+			);
+		}
+		for (let i = 0; i < n; i++) setTimeout(one, i * 160);
+	},
 	/** A swipe passed the point where letting go acts: the trackpad in the Mac app, a tick elsewhere. */
 	edge: () => {
 		if (tauri) void import('@tauri-apps/api/core').then(({ invoke }) => invoke('haptic_tap'));

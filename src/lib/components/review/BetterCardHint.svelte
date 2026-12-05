@@ -3,7 +3,7 @@
 	import type { Card } from '#lib/core/types.ts';
 	import { searchCards } from '#lib/db/queries.ts';
 	import { embedCards } from '#lib/embedding.ts';
-	import { toPlainText } from '#lib/markdown.ts';
+	import { hasVoice, toPlainText } from '#lib/markdown.ts';
 	import { diagnose, type Cause } from '#lib/model.ts';
 	import { closestTo } from '#lib/similarity.ts';
 
@@ -37,6 +37,7 @@
 				.filter(
 					(a) =>
 						a.text &&
+						!hasVoice(a.text) &&
 						(a.recalled === false || (a.recalled === undefined && a.id !== target.answerId))
 				)
 				.map((a) => toPlainText(a.text) + (a.mistake ? ` (noted: ${toPlainText(a.mistake)})` : ''));

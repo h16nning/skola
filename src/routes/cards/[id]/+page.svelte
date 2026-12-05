@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import {
 		chooseAnswer,
+		editAnswer,
 		editCard,
 		retireCard,
 		setKey,
@@ -12,6 +13,7 @@
 	import { goto } from '$app/navigation';
 	import { cardMenu, cardMenuItems } from '#lib/card-menu.svelte.ts';
 	import { cardOrder, cardsView, wideScreen } from '#lib/cards-view.svelte.ts';
+	import EditableAnswer from '#lib/components/EditableAnswer.svelte';
 	import ExtendForm from '#lib/components/ExtendForm.svelte';
 	import Markdown from '#lib/components/Markdown.svelte';
 	import MarkdownInput from '#lib/components/MarkdownInput.svelte';
@@ -304,7 +306,10 @@
 	<!-- The card's back: the answer you count as right, straight under its prompt. -->
 	<div class="answer">
 		{#if chosenAnswer?.text}
-			<Markdown text={chosenAnswer.text} />
+			<EditableAnswer
+				text={chosenAnswer.text}
+				onsave={(text) => editAnswer(id, chosenAnswer.id, text)}
+			/>
 		{:else}
 			<p class="muted">No answer yet.</p>
 		{/if}

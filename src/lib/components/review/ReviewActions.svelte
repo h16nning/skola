@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Menu from '#lib/components/Menu.svelte';
+	import VoiceButton from '#lib/components/review/VoiceButton.svelte';
 	import { COOLDOWN_MINUTES as cooldown } from '#lib/core/scheduler.ts';
 
 	// The bar at the bottom of the card: what can be done at each step, with its key.
@@ -19,6 +20,7 @@
 		onretire: () => void;
 		onundo: () => void;
 		onnext: () => void;
+		onvoice: (id: string) => void;
 	};
 	let {
 		step,
@@ -34,7 +36,8 @@
 		onsplit,
 		onretire,
 		onundo,
-		onnext
+		onnext,
+		onvoice
 	}: Props = $props();
 
 	const cardItems = $derived([
@@ -47,6 +50,7 @@
 
 <div class="buttons action-bar">
 	{#if step === 'recall'}
+		<VoiceButton onrecorded={onvoice} />
 		<button type="submit" form="recall" class="primary">Reveal <kbd>⌘ Enter</kbd></button>
 	{:else if step === 'compare'}
 		<Menu
