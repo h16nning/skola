@@ -10,6 +10,7 @@
 		"core:window:allow-set-title",
 		"core:window:allow-close",
 		"dialog:allow-ask",
+		"dialog:allow-message",
 		"updater:default",
 		"process:allow-restart",
 		{

@@ -564,6 +564,9 @@
 	"sidebar_syncing": "syncing",
 	"sidebar_sync_failed": "sync failed",
 	"sidebar_update_ready": "Update ready · Restart",
+	"update_current": "Skola is up to date.",
+	"update_failed": "Couldn't check for updates.",
+	"update_downloading": "Downloading Skola {version}…",
 	"sidebar_to_sync": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

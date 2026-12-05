@@ -12,7 +12,7 @@
 	import { blockPageMenu, desktop, sideWindow, windowKeys } from '#lib/desktop.ts';
 	import { sidebar, SIDEBAR_WIDTH, toggleSidebar, wideScreen } from '#lib/cards-view.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
-	import { checkForUpdate, startAutoUpdate } from '#lib/updater.svelte.ts';
+	import { checkManually, startAutoUpdate } from '#lib/updater.svelte.ts';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import ContextMenu from '#lib/components/ContextMenu.svelte';
 	import BottomTabBar from '#lib/components/shell/BottomTabBar.svelte';
@@ -80,7 +80,7 @@
 	// Settings… opens its own window from Rust and never arrives here.
 	function onMenu(id: string) {
 		if (id === 'sync') return void runSync();
-		if (id === 'update') return void checkForUpdate();
+		if (id === 'update') return void checkManually();
 		if (id === 'find') return void find();
 		// ⌘↵ as a menu item no longer reaches the page as a key, so hand it to the focused field.
 		if (id === 'submit') {

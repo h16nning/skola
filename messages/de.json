@@ -564,6 +564,9 @@
 	"sidebar_syncing": "synchronisiert",
 	"sidebar_sync_failed": "Sync fehlgeschlagen",
 	"sidebar_update_ready": "Update bereit · Neu starten",
+	"update_current": "Skola ist auf dem neuesten Stand.",
+	"update_failed": "Die Suche nach Updates ist fehlgeschlagen.",
+	"update_downloading": "Skola {version} wird geladen …",
 	"sidebar_to_sync": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

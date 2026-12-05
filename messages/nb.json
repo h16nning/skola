@@ -564,6 +564,9 @@
 	"sidebar_syncing": "synkroniserer",
 	"sidebar_sync_failed": "synkronisering mislyktes",
 	"sidebar_update_ready": "Oppdatering klar · Start på nytt",
+	"update_current": "Skola er oppdatert.",
+	"update_failed": "Kunne ikke se etter oppdateringer.",
+	"update_downloading": "Laster ned Skola {version} …",
 	"sidebar_to_sync": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

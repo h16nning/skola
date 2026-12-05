@@ -1,4 +1,5 @@
 import { desktop, sideWindow } from './desktop.ts';
+import { m } from './paraglide/messages.js';
 
 type Phase = 'idle' | 'checking' | 'downloading' | 'ready' | 'current' | 'failed';
 
@@ -30,6 +31,21 @@ export async function checkForUpdate() {
 	} catch {
 		updater.phase = 'failed';
 	}
+}
+
+// The menu item: unlike the quiet checks, it always answers.
+export async function checkManually() {
+	if (!desktop) return;
+	if (updater.phase !== 'downloading') await checkForUpdate();
+	if (updater.phase === 'ready' || updater.phase === 'checking') return;
+	const { message } = await import('@tauri-apps/plugin-dialog');
+	const text =
+		updater.phase === 'failed'
+			? m.update_failed()
+			: updater.phase === 'downloading'
+				? m.update_downloading({ version: updater.version ?? '' })
+				: m.update_current();
+	await message(text, { title: 'Skola' });
 }
 
 export async function restart() {
