@@ -243,20 +243,24 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-1);
+		gap: 3px;
 		padding: var(--space-1) 0;
 	}
 
-	/* One token per tag, as a Mac token field draws them: a small rounded chip whose
-	   name and × sit inside it, rather than loose text next to a separate button. */
+	/* One token per tag, drawn as a Mac token field draws them, on the web and in the desktop
+	   app alike: a capsule in the field's own type size whose name and × sit inside it. */
 	.tag {
 		display: inline-flex;
 		align-items: center;
-		padding-inline: var(--space-2) var(--space-1);
-		font-size: var(--text-sm);
-		line-height: 1.6;
-		background: var(--color-surface);
-		border-radius: var(--radius-sm);
+		height: 20px;
+		padding: 0 8px;
+		font-size: inherit;
+		line-height: 20px;
+		white-space: nowrap;
+		cursor: default;
+		-webkit-user-select: none;
+		user-select: none;
+		border-radius: 10px;
 	}
 
 	.tag button {
@@ -271,19 +275,24 @@
 		min-height: 0;
 	}
 
+	/* The × exists only where there is no Delete key or right-click menu to remove a tag. */
+	.tag:has(.remove) {
+		padding-inline-end: 3px;
+	}
+
 	.tag .remove {
 		display: grid;
 		place-items: center;
-		width: 1.25em;
-		height: 1.25em;
-		margin-inline-start: var(--space-1);
+		width: 14px;
+		height: 14px;
+		margin-inline-start: 3px;
 		color: var(--color-muted);
-		border-radius: var(--radius-sm);
+		border-radius: 50%;
 	}
 
 	.tag .remove svg {
-		width: 0.7em;
-		height: 0.7em;
+		width: 8px;
+		height: 8px;
 		fill: none;
 		stroke: currentColor;
 		stroke-width: 1.4;
@@ -295,8 +304,22 @@
 		background: transparent;
 	}
 
-	/* Pinned tags carry over to the next card: drawn filled, as a toggle that is on. */
-	.tag:not(.pinned) {
+	/* A finger needs a little more: the × grows within the capsule's height. */
+	@media (pointer: coarse) {
+		.tag .remove {
+			width: 18px;
+			height: 18px;
+			margin-inline-start: 2px;
+		}
+
+		.tag .remove svg {
+			width: 10px;
+			height: 10px;
+		}
+	}
+
+	/* Tags are outlined; pinned ones carry over to the next card and are filled. */
+	.tag:not(.pinned, .selected) {
 		background: transparent;
 		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 35%, transparent);
 	}
@@ -311,10 +334,21 @@
 		opacity: 0.7;
 	}
 
+	/* Picked for Delete: filled solid, as a selected token is. */
+	.tag.selected {
+		background: var(--color-muted);
+		color: var(--color-background);
+	}
+
+	.tag.pinned.selected {
+		box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-text) 30%, transparent);
+	}
+
 	.box :global(input) {
-		flex: 1 1 6rem;
+		flex: 1 1 4rem;
 		min-width: 0;
-		padding: var(--space-1) 0;
+		height: 20px;
+		padding: 0 3px;
 		background: transparent;
 		border: none;
 	}
@@ -342,60 +376,14 @@
 
 	/* In the desktop app, a Mac token field: the shared text-field look (app.css), holding
 	   the tags as capsules in the field's own type size. */
+	/* In the desktop app, the field itself is tighter and a click on it puts the cursor in. */
 	:global(:root[data-platform='desktop']) .box {
-		gap: 3px;
 		padding: 3px 4px;
 		cursor: text;
 	}
 
-	:global(:root[data-platform='desktop']) .box :global(input) {
-		flex-basis: 4rem;
-		height: 20px;
-		padding: 0 3px;
-	}
-
-	:global(:root[data-platform='desktop']) .tag {
-		height: 20px;
-		padding: 0 8px;
-		font-size: inherit;
-		line-height: 20px;
-		white-space: nowrap;
-		background: color-mix(in srgb, var(--color-text) 9%, transparent);
-		border-radius: 10px;
-		cursor: default;
-		-webkit-user-select: none;
-		user-select: none;
-	}
-
-	@media (prefers-color-scheme: dark) {
-		:global(:root[data-platform='desktop']) .tag {
-			background: color-mix(in srgb, var(--color-text) 15%, transparent);
-		}
-	}
-
-	/* Picked for Delete: filled solid, as a selected token is. */
-	:global(:root[data-platform='desktop']) .tag.selected {
-		background: var(--color-muted);
-		color: var(--color-background);
-	}
-
-	/* Tags are outlined; pinned ones are filled. */
-	:global(:root[data-platform='desktop']) .tag:not(.pinned, .selected) {
-		background: transparent;
-		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 35%, transparent);
-	}
-
 	:global(:root[data-platform='desktop']) .box.bare {
 		padding-inline: 0;
-	}
-
-	:global(:root[data-platform='desktop']) .tag.pinned {
-		background: var(--color-text);
-		color: var(--color-background);
-	}
-
-	:global(:root[data-platform='desktop']) .tag.pinned.selected {
-		box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-text) 30%, transparent);
 	}
 
 	/* A completion list sized to its tags, as AppKit's is, not stretched across the field. */

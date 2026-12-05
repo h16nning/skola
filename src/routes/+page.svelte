@@ -13,7 +13,6 @@
 		unretireCard
 	} from '#lib/actions.ts';
 	import ExtendForm from '#lib/components/ExtendForm.svelte';
-	import Menu from '#lib/components/Menu.svelte';
 	import MarkdownInput from '#lib/components/MarkdownInput.svelte';
 	import SplitForm from '#lib/components/SplitForm.svelte';
 	import AnswerComparison from '#lib/components/review/AnswerComparison.svelte';
@@ -27,7 +26,7 @@
 	import type { Card } from '#lib/core/types.ts';
 	import { availableAt, COOLDOWN_MINUTES as cooldown } from '#lib/core/scheduler.ts';
 	import { recalledInterval } from '#lib/core/exams.ts';
-	import { allExams, allTags, getCard, pinnedTags, todaysQueue } from '#lib/db/queries.ts';
+	import { allExams, getCard, pinnedTags, todaysQueue } from '#lib/db/queries.ts';
 	import { haptics } from '#lib/haptics.ts';
 	import { isBig } from '#lib/hints.ts';
 	import { cardMenu } from '#lib/card-menu.svelte.ts';
@@ -35,28 +34,10 @@
 	import { isModEnter, isTyping, submitOnModEnter } from '#lib/keys.ts';
 	import { hasVoice, voiceSnippet, withoutVoice } from '#lib/markdown.ts';
 	import { session } from '#lib/session.svelte.ts';
-	import { appLayout } from '#lib/layout.svelte.ts';
 
 	const pinned = liveQuery(() => pinnedTags());
 	const exams = liveQuery(() => allExams());
-	const tags = liveQuery(() => allTags());
 
-	// The same menu as the card list's filter, except that several tags can be pinned at once.
-	const tagItems = $derived.by(() => {
-		const current = $pinned ?? [];
-		const names = [...new Set([...($tags ?? []), ...current])].sort();
-		return [
-			{ label: 'All tags', checked: !current.length, onSelect: () => savePinnedTags([]) },
-			...names.map((name) => ({
-				label: name,
-				checked: current.includes(name),
-				onSelect: () =>
-					savePinnedTags(
-						current.includes(name) ? current.filter((t) => t !== name) : [...current, name]
-					)
-			}))
-		];
-	});
 	let queue = $state<Card[] | null>(null);
 	let currentId = $state<string | null>(null);
 	let reviewed = $state(0);
@@ -117,16 +98,14 @@
 	);
 	const total = $derived(reviewed + (queue?.length ?? 0));
 
-	// In focus the title bar holds Close and the count; otherwise, on the desktop, the tag menu.
+	// In focus the title bar holds Close and the count.
 	const inFocus = $derived(focused && !!queue?.length);
 	$effect(() => {
 		session.focus = inFocus;
-		session.start = inFocus ? undefined : appLayout.current ? tagMenu : undefined;
 		session.end = inFocus ? doneButton : undefined;
 		session.title = inFocus && card ? count : undefined;
 		return () => {
 			session.focus = false;
-			session.start = undefined;
 			session.end = undefined;
 			session.title = undefined;
 		};
@@ -475,14 +454,6 @@
 
 <svelte:window {onkeydown} />
 
-{#snippet tagMenu()}
-	<Menu
-		label={$pinned?.length ? $pinned.join(', ') : 'All tags'}
-		items={tagItems}
-		triggerClass="quiet"
-	/>
-{/snippet}
-
 <!-- As a Mac toolbar ends a mode: a plain Done at the trailing edge. -->
 {#snippet doneButton()}
 	<button type="button" class="quiet" title="Done (Esc)" onclick={() => (focused = false)}>
@@ -499,10 +470,6 @@
 {#if !queue}
 	<p class="muted">Loading</p>
 {:else if !card || !focused}
-	<!-- On the phone, off the card, the tag menu sits atop the page. -->
-	{#if !appLayout.current}
-		<div class="session-bar">{@render tagMenu()}</div>
-	{/if}
 	{#if queue.length && !focused}
 		<StartView left={queue.length} {reviewed} pinned={$pinned ?? []} onstart={startWith} />
 	{:else}
@@ -515,6 +482,7 @@
 			{canUndo}
 			oncarryon={carryOn}
 			onundo={undo}
+			onclear={() => savePinnedTags([])}
 		/>
 	{/if}
 {:else}
@@ -631,13 +599,6 @@
 {/if}
 
 <style>
-	.session-bar {
-		display: flex;
-		justify-content: space-between;
-		margin-bottom: var(--space-6);
-		font-size: var(--text-sm);
-	}
-
 	/* The bar spans the window, right under the title bar. The content is centered in a
 	   window-wide main, so half its width less half the window reaches the edge, and the
 	   negative top margin goes up past main's top padding onto the title bar's bottom edge. */

@@ -14,8 +14,10 @@
 		canUndo: boolean;
 		oncarryon: () => void;
 		onundo: () => void;
+		// Back to every tag, when a round was limited to some.
+		onclear: () => void;
 	};
-	let { state, left, reviewed, tags, waitMinutes, canUndo, oncarryon, onundo }: Props = $props();
+	let { state, left, reviewed, tags, waitMinutes, canUndo, oncarryon, onundo, onclear }: Props = $props();
 
 	const cards = $derived(left === 1 ? 'card' : 'cards');
 	const inTags = $derived(tags.length ? ` in ${tags.join(', ')}` : '');
@@ -50,6 +52,7 @@
 		<h1>{tags.length ? `Done with ${tags.join(', ')} for today` : 'Done for today'}</h1>
 		<p>Cards that come due will appear here.</p>
 		<div class="buttons">
+			{#if tags.length}<button onclick={onclear}>All tags</button>{/if}
 			<button onclick={() => goto(resolve('/capture'))}>New card</button>
 			{#if canUndo}<button onclick={onundo}>Undo <kbd>⌘ Z</kbd></button>{/if}
 		</div>
