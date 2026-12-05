@@ -1,13 +1,11 @@
 import { getMeta } from './db/meta';
-import { desktop } from './desktop';
 import { askServerModel, type SyncServer } from './sync';
 
 // Judgements from a language model: whether a typed answer means the same as the card's,
 // what may trouble a card being written, and why a card keeps being missed. It never writes
-// a card. Gemini on the sync server (src/lib/server/model.ts) is asked first, on every device:
-// it judges better and refuses less. Where there is no server, it has no key, or it can't be
-// reached, the desktop app asks Apple's on-device model (src-tauri/swift/Model.swift); where
-// there is neither, every answer is null and Skola carries on without it.
+// a card. They come from Gemini on the sync server (src/lib/server/model.ts), the same on every
+// device. Where there is no server, it has no key, or it can't be reached, every answer is
+// null and Skola carries on without it.
 
 // The model's own judgement, before checkLine has tested it.
 export type Check = {
@@ -24,31 +22,22 @@ export type Reading = {
 	changes: boolean;
 };
 
+export type TagChoice = { tag: string; prompts: string[] };
+export type TagCard = { id: string; prompt: string; answer: string; tags: string[] };
+
 export type Cause = 'confused' | 'ambiguous' | 'tooBig' | 'notUnderstood';
 
 type Request =
 	| { task: 'check'; prompt: string; answer: string; typed: string }
 	| { task: 'read'; prompt: string; answer: string }
-	| { task: 'diagnose'; prompt: string; answer: string; misses: string[]; other: string };
+	| { task: 'diagnose'; prompt: string; answer: string; misses: string[]; other: string }
+	| { task: 'tag'; tags: TagChoice[]; cards: TagCard[] };
 
-async function apple(request: Request) {
-	const { invoke } = await import('@tauri-apps/api/core');
-	return JSON.parse(
-		await invoke<string>('ask_model', { request: JSON.stringify(request) })
-	) as unknown;
-}
-
-// Undefined where the server has no model or can't be reached, so the device's is asked.
+// Undefined where the server has no model or can't be reached.
 async function server(request: Request) {
 	const sync = await getMeta<SyncServer>('syncServer').catch(() => undefined);
 	if (!sync?.url || !sync.token) return undefined;
 	return (await askServerModel(sync, request)) ?? undefined;
-}
-
-async function answer(request: Request) {
-	const fromServer = await server(request);
-	if (fromServer !== undefined) return fromServer;
-	return desktop ? apple(request) : null;
 }
 
 // Answers by request, so the same card asked twice in a session costs one call. Failures are
@@ -59,7 +48,9 @@ async function ask<T>(request: Request): Promise<T | null> {
 	const key = JSON.stringify(request);
 	let result = cache.get(key);
 	if (!result) {
-		result = answer(request).catch(() => null);
+		result = server(request)
+			.then((value) => value ?? null)
+			.catch(() => null);
 		cache.set(key, result);
 	}
 	const value = (await result) as T | null;
@@ -80,6 +71,15 @@ export function readCard(prompt: string, answer: string) {
 export async function diagnose(prompt: string, answer: string, misses: string[], other: string) {
 	const result = await ask<{ cause: Cause }>({ task: 'diagnose', prompt, answer, misses, other });
 	return result?.cause ?? null;
+}
+
+// Which of the tags in use fit each of the cards, an entry for every card; null where there is
+// no model to ask. Not kept in the cache: each batch is asked once.
+export async function suggestTags(tags: TagChoice[], cards: TagCard[]) {
+	const result = (await server({ task: 'tag', tags, cards }).catch(() => undefined)) as {
+		cards?: { id: string; tags: string[] }[];
+	} | null;
+	return result?.cards ?? null;
 }
 
 // The parts of an answer written as a list: "Stase, Endothelschaden und Hyperkoagulabilität"

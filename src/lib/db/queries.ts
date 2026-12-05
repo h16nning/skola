@@ -1,6 +1,7 @@
 import Dexie from 'dexie';
 import { examDay, upcomingExams } from '../core/exams';
 import { getChosenAnswer } from '../core/project';
+import { suggestionGroups } from '../core/suggestions';
 import { retrievability } from '../core/scheduler';
 import { atStartOfStudyDay } from '../core/time';
 import type { Card, CardEvent, Exam } from '../core/types';
@@ -9,7 +10,7 @@ import { matchesTags, tagTree } from '../tags';
 import { getMeta } from './meta';
 import type { StoredImage } from './schema';
 import { db, withoutSynced } from './schema';
-import { storedExams } from './write';
+import { storedExams, storedSuggestions } from './write';
 
 export async function pinnedTags() {
 	return (await getMeta<string[]>('pinnedTags')) ?? [];
@@ -229,4 +230,32 @@ export async function examReadiness(now = Date.now()): Promise<ExamReadiness[]> 
 			recall: recalls.length ? recalls.reduce((sum, r) => sum + r, 0) / recalls.length : null
 		};
 	});
+}
+
+// The tags the model suggested and nobody has answered yet, the one on most cards first.
+export async function openTagSuggestions() {
+	const [suggestions, cards] = await Promise.all([storedSuggestions(), db.cards.toArray()]);
+	const inUse = new Set(cards.filter((card) => !card.retired).flatMap((card) => card.tags));
+	return suggestionGroups(suggestions, cards, inUse);
+}
+
+// What the model needs to tag cards: the tags in use, each with a few of its cards' prompts so
+// a terse tag has meaning, and the cards it has not looked at yet, untagged ones first.
+export async function tagsToSuggest(limit: number) {
+	const [suggestions, cards] = await Promise.all([storedSuggestions(), db.cards.toArray()]);
+	const live = cards.filter((card) => !card.retired);
+	const examples = new Map<string, string[]>();
+	for (const card of live)
+		for (const tag of card.tags) {
+			const list = examples.get(tag) ?? [];
+			if (list.length < 3) examples.set(tag, [...list, card.prompt]);
+		}
+	const todo = live
+		.filter((card) => !suggestions.judged.has(card.id))
+		.sort((a, b) => Number(!!a.tags.length) - Number(!!b.tags.length) || b.createdAt - a.createdAt);
+	return {
+		vocabulary: [...examples].map(([tag, prompts]) => ({ tag, prompts })),
+		cards: todo.slice(0, limit),
+		left: todo.length
+	};
 }

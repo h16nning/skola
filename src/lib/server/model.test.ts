@@ -60,4 +60,44 @@ describe('postModel', () => {
 			cause: 'notUnderstood'
 		});
 	});
+
+	describe('tagging', () => {
+		const body = {
+			task: 'tag',
+			tags: [
+				{ tag: 'bio/zelle', prompts: ['Was macht das Mitochondrium?'] },
+				{ tag: 'chem', prompts: [] }
+			],
+			cards: [
+				{ id: 'a', prompt: 'Atmungskette?', answer: 'Innere Membran', tags: ['chem'] },
+				{ id: 'b', prompt: 'Hauptstadt?', answer: 'Paris', tags: [] }
+			]
+		};
+
+		it('lets Gemini choose only from the tags in use', async () => {
+			const { fetcher, sent } = fakeGemini({ cards: [] });
+			await postModel(request(body), TOKEN, GEMINI, fetcher);
+			const schema = JSON.stringify(sent[0].body);
+			expect(schema).toContain('"enum":["bio/zelle","chem"]');
+		});
+
+		it('drops invented tags and ones the card has, and answers for every card', async () => {
+			const { fetcher } = fakeGemini({
+				cards: [{ id: 'a', tags: ['bio/zelle', 'chem', 'made-up'] }]
+			});
+			const response = await postModel(request(body), TOKEN, GEMINI, fetcher);
+			expect(await response.json()).toEqual({
+				cards: [
+					{ id: 'a', tags: ['bio/zelle'] },
+					{ id: 'b', tags: [] }
+				]
+			});
+		});
+
+		it('refuses a request with no tags or no cards', async () => {
+			const { fetcher } = fakeGemini({});
+			const empty = { ...body, tags: [] };
+			expect((await postModel(request(empty), TOKEN, GEMINI, fetcher)).status).toBe(400);
+		});
+	});
 });

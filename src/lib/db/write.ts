@@ -1,11 +1,11 @@
-import { foldEvents, foldExams, foldSettings } from '../core/project';
+import { foldEvents, foldExams, foldSettings, foldSuggestions } from '../core/project';
 import {
 	configureScheduler,
 	normalizeSchedulerSettings,
 	sameSchedulerSettings,
 	schedulerSettings
 } from '../core/scheduler';
-import { EXAMS_ID, SETTINGS_ID, type CardEvent } from '../core/types';
+import { EXAMS_ID, SETTINGS_ID, SUGGESTIONS_ID, type CardEvent } from '../core/types';
 import { db } from './schema';
 
 // Folds from all stored events rather than onto the cached card, so a local write
@@ -81,4 +81,15 @@ export function writeExam(event: CardEvent & { type: 'exam_set' }) {
 		await db.events.add({ ...event, synced: 0 });
 		await refoldAllCards();
 	});
+}
+
+export async function storedSuggestions() {
+	return foldSuggestions(await db.events.where('cardId').equals(SUGGESTIONS_ID).toArray());
+}
+
+// Suggestions change no card, so there is nothing to fold again.
+export async function writeSuggestion(
+	event: CardEvent & { type: 'tags_suggested' | 'tags_dismissed' }
+) {
+	await db.events.add({ ...event, synced: 0 });
 }

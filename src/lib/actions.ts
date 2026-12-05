@@ -7,11 +7,19 @@ import {
 	storedExams,
 	storedSettings,
 	writeEvent,
+	writeSuggestion,
 	writeExam,
 	writeSettings
 } from './db/write';
 import { normalizeSchedulerSettings } from './core/scheduler';
-import { EXAMS_ID, SETTINGS_ID, type Exam, type SyncedSettings } from './core/types';
+import {
+	EXAMS_ID,
+	SETTINGS_ID,
+	SUGGESTIONS_ID,
+	type Exam,
+	type SyncedSettings,
+	type TagGuess
+} from './core/types';
 import { getMeta, setMeta } from './db/meta';
 import { shrinkImage } from './images';
 import { isWithin, normalizeTag, parseTags } from './tags';
@@ -254,6 +262,29 @@ export function setKey(cardId: string, key: boolean) {
 	return writeEvent({ id: newId(), cardId, at: now(), type: 'card_edited', key });
 }
 
+// The model's pass over cards, written whether or not it found a tag, so those cards are not
+// asked about again on any device.
+export function recordTagGuesses(judged: TagGuess[]) {
+	return writeSuggestion({
+		id: newId(),
+		cardId: SUGGESTIONS_ID,
+		at: now(),
+		type: 'tags_suggested',
+		judged
+	});
+}
+
+// The tag is turned down for these cards, and stays so.
+export function dismissTagSuggestion(tag: string, cardIds: string[]) {
+	return writeSuggestion({
+		id: newId(),
+		cardId: SUGGESTIONS_ID,
+		at: now(),
+		type: 'tags_dismissed',
+		dismissed: cardIds.map((cardId) => ({ cardId, tags: [tag] }))
+	});
+}
+
 export function savePinnedTags(tags: string[]) {
 	return setMeta('pinnedTags', parseTags(tags.join(' ')));
 }
@@ -328,7 +359,8 @@ export async function importData(file: Blob) {
 		.text()
 		.then((text) => JSON.parse(text) as ExportFile)
 		.catch(() => null);
-	if ((data?.app !== 'skola' && data?.app !== 'duva') || data.version !== 1) throw new Error('This is not a Skola export');
+	if ((data?.app !== 'skola' && data?.app !== 'duva') || data.version !== 1)
+		throw new Error('This is not a Skola export');
 	const images = await Promise.all(
 		data.images.map(async (image) => ({
 			id: image.id,

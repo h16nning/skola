@@ -13,7 +13,6 @@ fn build_swift() {
     let sources = [
         "swift/Embedding.swift",
         "swift/Haptics.swift",
-        "swift/Model.swift",
         "swift/Trackpad.swift",
     ];
     for source in sources {
@@ -26,8 +25,7 @@ fn build_swift() {
         other => other,
     }
     .to_string();
-    // Embeddings need macOS 14 and the language model macOS 26; before, the library loads and
-    // answers nothing.
+    // Embeddings need macOS 14; before, the library loads and answers nothing.
     let target = format!("{arch}-apple-macosx11.0");
 
     let status = Command::new("xcrun")
@@ -56,8 +54,6 @@ fn build_swift() {
     println!("cargo:rustc-link-lib=framework=NaturalLanguage");
     println!("cargo:rustc-link-lib=framework=Foundation");
     println!("cargo:rustc-link-lib=framework=AppKit");
-    // Weak, so the app still opens on macOS versions without it.
-    println!("cargo:rustc-link-arg=-Wl,-weak_framework,FoundationModels");
 
     // The Swift runtime is part of macOS; the linker finds its stubs in the SDK and the
     // compatibility shims in the toolchain.

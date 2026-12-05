@@ -19,6 +19,7 @@
 	import { desktop } from '#lib/desktop.ts';
 	import CardTable from '#lib/components/CardTable.svelte';
 	import ExamSummary from '#lib/components/ExamSummary.svelte';
+	import TagSuggestions from '#lib/components/TagSuggestions.svelte';
 	import Menu from '#lib/components/Menu.svelte';
 	import SearchField from '#lib/components/SearchField.svelte';
 	import TagSidebar from '#lib/components/TagSidebar.svelte';
@@ -286,6 +287,7 @@
 	>
 		<div class="list">
 			{@render toolbar()}
+			<TagSuggestions />
 			<ExamSummary />
 			{#if table}<CardTable split />{:else}<CardList split />{/if}
 		</div>
@@ -320,7 +322,7 @@
 {:else}
 	<div class="cards">
 		{@render toolbar()}
-		{#if browsing}<ExamSummary />{/if}
+		{#if browsing}<TagSuggestions /><ExamSummary />{/if}
 		{@render children()}
 	</div>
 {/if}

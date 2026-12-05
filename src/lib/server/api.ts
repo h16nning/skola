@@ -80,7 +80,7 @@ export function getImage(request: Request, id: string, store: Store, token: stri
 }
 
 // Only for apps holding the sync token, so the key is not spent by strangers. Answers null
-// where Gemini gives no judgement; the app then says nothing, or asks its own model.
+// where Gemini gives no judgement; the app then says nothing.
 export async function postModel(
 	request: Request,
 	token: string | undefined,
@@ -91,7 +91,7 @@ export async function postModel(
 	if (refused) return refused;
 	if (!gemini.key) return fail(503, 'No model on this server: GEMINI_API_KEY is not set');
 	const parsed = parseRequest(await request.json().catch(() => null));
-	if (!parsed) return fail(400, 'Expected { task: "check" | "read" | "diagnose", ... }');
+	if (!parsed) return fail(400, 'Expected { task: "check" | "read" | "diagnose" | "tag", ... }');
 	try {
 		return json(await askGemini(parsed, gemini.key, gemini.model, fetcher));
 	} catch (error) {

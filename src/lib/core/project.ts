@@ -119,9 +119,12 @@ export function applyEvent(
 		case 'review_undone':
 			return card;
 
-		// Kept under SETTINGS_ID and EXAMS_ID, which never hold a card; see foldSettings and foldExams.
+		// Kept under SETTINGS_ID, EXAMS_ID and SUGGESTIONS_ID, which never hold a card; see
+		// foldSettings, foldExams and foldSuggestions.
 		case 'settings_changed':
 		case 'exam_set':
+		case 'tags_suggested':
+		case 'tags_dismissed':
 			return card;
 	}
 }
@@ -176,6 +179,32 @@ export function foldExams(events: CardEvent[]): Exam[] {
 	return [...byTag.values()]
 		.filter((exam) => exam !== null)
 		.sort((a, b) => a.date.localeCompare(b.date) || a.tag.localeCompare(b.tag));
+}
+
+export type Suggestions = {
+	// Cards the model has looked at.
+	judged: Set<string>;
+	// The tags it found for each, as of its latest pass.
+	suggested: Map<string, string[]>;
+	// The tags turned down for each card, which stay turned down.
+	dismissed: Map<string, Set<string>>;
+};
+
+// The suggestions as the log leaves them, the same on every device. A dismissal holds whatever
+// its order against a suggestion, so a device that suggests late can't bring a tag back.
+export function foldSuggestions(events: CardEvent[]): Suggestions {
+	const result: Suggestions = { judged: new Set(), suggested: new Map(), dismissed: new Map() };
+	for (const event of [...events].sort(byFoldOrder)) {
+		if (event.type === 'tags_suggested')
+			for (const { cardId, tags } of event.judged) {
+				result.judged.add(cardId);
+				result.suggested.set(cardId, tags);
+			}
+		else if (event.type === 'tags_dismissed')
+			for (const { cardId, tags } of event.dismissed)
+				result.dismissed.set(cardId, new Set([...(result.dismissed.get(cardId) ?? []), ...tags]));
+	}
+	return result;
 }
 
 // Skipping only means something for a card that would otherwise come up today.

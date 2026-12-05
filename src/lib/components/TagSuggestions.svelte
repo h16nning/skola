@@ -1,0 +1,163 @@
+<script lang="ts">
+	import { liveQuery } from 'dexie';
+	import { SvelteSet } from 'svelte/reactivity';
+	import { addTagsToCards, dismissTagSuggestion } from '#lib/actions.ts';
+	import Modal from '#lib/components/Modal.svelte';
+	import { openTagSuggestions } from '#lib/db/queries.ts';
+	import { toPlainText } from '#lib/markdown.ts';
+
+	// Above the list: the tags the model found for cards, one at a time, the one on most cards
+	// first. Nothing is tagged until you say so; "Not these" keeps the tag off those cards for good.
+
+	const groups = liveQuery(() => openTagSuggestions());
+	const group = $derived($groups?.[0]);
+
+	let reviewing = $state(false);
+	// Cards unticked in the review. They are turned down when the rest are added.
+	const unticked = new SvelteSet<string>();
+
+	$effect(() => {
+		// A different suggestion starts with every card ticked.
+		void group?.tag;
+		unticked.clear();
+	});
+
+	const count = $derived(group?.cards.length ?? 0);
+	const picked = $derived(group?.cards.filter((card) => !unticked.has(card.id)) ?? []);
+
+	async function add(ids = group?.cards.map((card) => card.id) ?? []) {
+		if (!group) return;
+		const { tag, cards } = group;
+		const rest = cards.map((card) => card.id).filter((id) => !ids.includes(id));
+		await addTagsToCards(ids, [tag]);
+		if (rest.length) await dismissTagSuggestion(tag, rest);
+		reviewing = false;
+	}
+
+	async function turnDown() {
+		if (!group) return;
+		await dismissTagSuggestion(
+			group.tag,
+			group.cards.map((card) => card.id)
+		);
+		reviewing = false;
+	}
+
+	function toggle(id: string) {
+		if (!unticked.delete(id)) unticked.add(id);
+	}
+</script>
+
+{#if group}
+	<section class="suggestion" aria-label="Tag suggestion">
+		<p>
+			<span class="muted">{count === 1 ? '1 card looks' : `${count} cards look`} like</span>
+			<span class="tag">{group.tag}</span>
+		</p>
+		<div class="actions">
+			<button type="button" class="quiet" onclick={() => (reviewing = true)}>Review</button>
+			<button type="button" class="quiet" onclick={turnDown}>Not these</button>
+			<button type="button" class="quiet" onclick={() => add()}>Add</button>
+		</div>
+	</section>
+
+	<Modal open={reviewing} label="Review tag suggestion" onclose={() => (reviewing = false)}>
+		<h2>Add {group.tag}</h2>
+		<ul class="choices">
+			{#each group.cards as card (card.id)}
+				<li>
+					<label>
+						<input
+							type="checkbox"
+							checked={!unticked.has(card.id)}
+							onchange={() => toggle(card.id)}
+						/>
+						<span class="name">{toPlainText(card.prompt)}</span>
+					</label>
+				</li>
+			{/each}
+		</ul>
+		<div class="buttons">
+			<button type="button" onclick={() => (reviewing = false)}>Cancel</button>
+			<button
+				type="button"
+				class="default"
+				disabled={!picked.length}
+				onclick={() => add(picked.map((card) => card.id))}
+			>
+				Add to {picked.length === 1 ? '1 card' : `${picked.length} cards`}
+			</button>
+		</div>
+	</Modal>
+{/if}
+
+<style>
+	.suggestion {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		column-gap: var(--space-3);
+		margin-bottom: var(--space-4);
+		padding: var(--space-1) var(--space-3);
+		border-radius: 8px;
+		background: var(--color-surface);
+		font-size: var(--text-sm);
+	}
+
+	p {
+		display: flex;
+		flex: 1 1 auto;
+		gap: var(--space-2);
+		min-width: 0;
+		margin: 0;
+		white-space: nowrap;
+	}
+
+	/* The tag gives way first, with an ellipsis; the words around it keep their room. */
+	p > .muted {
+		flex: none;
+	}
+
+	.tag {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.actions {
+		display: flex;
+		flex: none;
+		gap: var(--space-3);
+	}
+
+	.choices {
+		max-height: 16rem;
+		overflow-y: auto;
+		padding: var(--space-1);
+		list-style: none;
+		background: var(--color-surface);
+		border-radius: var(--radius-md);
+	}
+
+	.choices label {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding: var(--space-1) var(--space-2);
+		border-radius: var(--radius-sm);
+	}
+
+	.choices input {
+		flex: none;
+		margin: 0;
+	}
+
+	.choices .name {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+</style>

@@ -16,7 +16,7 @@ Skola enforces good practice without preaching.
 
 ## The rules, and where Skola stands
 
-| #   | Rule                                   | Already in Skola                                 | Where Skola could nudge                                                                                                |
+| #   | Rule                                   | Already in Skola                                | Where Skola could nudge                                                                                               |
 | --- | -------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | 1   | Do not learn what you don't understand | —                                               | A card missed several times may not be understood. Offer to rewrite it, add an example, or retire it.                 |
 | 2   | Learn before you memorize              | Follow-up cards (`parentId`)                    | Capture from a source text (a paragraph, a chapter). Cards are cut from it and linked back.                           |
@@ -47,14 +47,15 @@ Skola enforces good practice without preaching.
 4. **Cloze (rules 5, 10).** Select words and hide them with one key.
 5. **Source and date (rules 18, 19).** Add an optional source line, and show how old a card is.
 
-## A small model, judging and never writing
+## A model that judges and never writes
 
-On macOS 26 the desktop app asks Apple's on-device language model (`src/lib/model.ts`, `src-tauri/swift/Model.swift`) three things, each answered in one quiet line or not at all:
+Gemini, asked through the sync server (`src/lib/server/model.ts`, `src/lib/model.ts`), judges four things, each answered in one quiet line or not at all:
 
 - **Does the typed answer mean the same?** After revealing, a line says "Same meaning, in other words.", names what is missing, or says "Not what the card says." Code tests the model's verdict against the text and words a doubtful one as a doubt. It never grades; you still do. This replaced the word-by-word diff.
 - **What may trouble the card being written?** A yes-or-no prompt, or a definition worth a card the other way round (rule 17), after the hints that can be told for certain. Whether other answers would fit a prompt is left to the misses: judged while writing, the model flagged nearly every card.
 - **Why does a struggling card keep slipping?** Mixed up with another card, a prompt your answers also fit, only part of it each time, or not understood yet (rules 1, 4, 11).
+- **Which of your tags fit a card?** In the background, cards are looked at in batches against the tags you already use. It never makes up a tag, and it never tags a card by itself: what it finds waits as one line above the cards, "Add `biologie/zelle` to 14 cards", which you add (all, or with some cards unticked) or dismiss. Suggestions and dismissals travel in the event log, so a dismissal on one device holds on every device (`src/lib/autotag.ts`). Auto-applying the sure ones may come later.
 
 It also marks old cards whose answer is a figure that dates, with the month they were written (rule 19).
 
-Apple's guardrails refuse many harmless medical cards (antidotes, doses, overdoses) when the answer is structured, and instructions don't change that, but they pass plain text. So a refused check or diagnosis is asked again for one word, without the missing parts. Without the model (the web, older macOS) Skola says nothing extra. A hosted model for other systems would be another provider in `model.ts`.
+Without a sync server that has a Gemini key (`GEMINI_API_KEY`), Skola says nothing extra. Apple's on-device language model was tried first and removed: it refused many harmless medical cards (antidotes, doses, overdoses) and judged too poorly. Embeddings from macOS (`src-tauri/swift/Embedding.swift`), which only find similar cards, stay.

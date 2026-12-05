@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
 	import { pinnedTags, todaysQueue } from '#lib/db/queries.ts';
+	import { startAutoTag } from '#lib/autotag.ts';
 	import { applyStoredSettings, removeUnusedImages, startAutoSync, syncNow } from '#lib/actions.ts';
 	import { blockPageMenu, desktop, sideWindow, windowKeys } from '#lib/desktop.ts';
 	import { sidebar, SIDEBAR_WIDTH, toggleSidebar, wideScreen } from '#lib/cards-view.svelte.ts';
@@ -50,6 +51,7 @@
 		void applyStoredSettings();
 		if (sideWindow) return;
 		startAutoSync();
+		startAutoTag();
 		void removeUnusedImages();
 	});
 
@@ -79,7 +81,12 @@
 		// ⌘↵ as a menu item no longer reaches the page as a key, so hand it to the focused field.
 		if (id === 'submit') {
 			return void document.activeElement?.dispatchEvent(
-				new KeyboardEvent('keydown', { key: 'Enter', metaKey: true, bubbles: true, cancelable: true })
+				new KeyboardEvent('keydown', {
+					key: 'Enter',
+					metaKey: true,
+					bubbles: true,
+					cancelable: true
+				})
 			);
 		}
 		if (id === 'sidebar') {

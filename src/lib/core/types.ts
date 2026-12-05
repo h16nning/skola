@@ -99,6 +99,27 @@ type ExamSetEvent = BaseEvent & {
 	date: string | null;
 };
 
+// What the model found for the tags of cards travels in the log too, under its own reserved
+// id, so a suggestion made on one device is seen on all, and a dismissal holds everywhere.
+export const SUGGESTIONS_ID = 'suggestions';
+
+export type TagGuess = { cardId: string; tags: string[] };
+
+// A pass of the model over cards: for each card it looked at, the tags it already had found to
+// fit, none for most. A card named here is not looked at again; the latest pass over it wins.
+type TagsSuggestedEvent = BaseEvent & {
+	type: 'tags_suggested';
+	cardId: typeof SUGGESTIONS_ID;
+	judged: TagGuess[];
+};
+
+// Tags the learner turned down for cards. They are never suggested for those cards again.
+type TagsDismissedEvent = BaseEvent & {
+	type: 'tags_dismissed';
+	cardId: typeof SUGGESTIONS_ID;
+	dismissed: TagGuess[];
+};
+
 export type CardEvent =
 	| CardCreatedEvent
 	| CardReviewedEvent
@@ -108,7 +129,9 @@ export type CardEvent =
 	| CardEditedEvent
 	| ReviewUndoneEvent
 	| SettingsChangedEvent
-	| ExamSetEvent;
+	| ExamSetEvent
+	| TagsSuggestedEvent
+	| TagsDismissedEvent;
 
 export type Answer = {
 	id: string;

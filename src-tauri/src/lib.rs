@@ -1,5 +1,4 @@
 mod embedding;
-mod model;
 
 use tauri::menu::{AboutMetadata, Menu, MenuItem, MenuItemBuilder, SubmenuBuilder};
 use tauri::{
@@ -401,8 +400,7 @@ pub fn run() {
             haptic_tap,
             trackpad_swiping,
             zoom,
-            embedding::embed,
-            model::ask_model
+            embedding::embed
         ])
         // Windows start hidden and appear once their page has loaded: a webview paints white
         // until then, which flashes in dark mode. Settings stays hidden until it is opened.
