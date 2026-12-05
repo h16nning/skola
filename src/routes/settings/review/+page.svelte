@@ -1,74 +1,66 @@
 <script lang="ts">
-import { liveQuery } from "dexie";
-import { saveSettings } from "#lib/actions.ts";
-import {
-	DEFAULT_SCHEDULER_SETTINGS,
-	MAXIMUM_INTERVAL_RANGE,
-	RETENTION_RANGE,
-	sameSchedulerSettings,
-	type SchedulerSettings,
-} from "#lib/core/scheduler.ts";
-import { storedSettings } from "#lib/db/write.ts";
-import SettingsRow from "#lib/components/SettingsRow.svelte";
-import {
-	setVoiceTarget,
-	voice,
-	VOICE_TARGET_RANGE,
-} from "#lib/voice.svelte.ts";
+	import { liveQuery } from 'dexie';
+	import { saveSettings } from '#lib/actions.ts';
+	import {
+		DEFAULT_SCHEDULER_SETTINGS,
+		MAXIMUM_INTERVAL_RANGE,
+		RETENTION_RANGE,
+		sameSchedulerSettings,
+		type SchedulerSettings
+	} from '#lib/core/scheduler.ts';
+	import { storedSettings } from '#lib/db/write.ts';
+	import SettingsRow from '#lib/components/SettingsRow.svelte';
+	import { setVoiceTarget, voice, VOICE_TARGET_RANGE } from '#lib/voice.svelte.ts';
 
-// The fields hold percent and days; the scheduler takes a fraction and days.
-const toPercent = (fraction: number) => Math.round(fraction * 1000) / 10;
-// Synced settings can change on another device while this page is open: the fields follow
-// unless they hold an edit not yet saved.
-const stored = liveQuery(() => storedSettings());
-let saved = $state<SchedulerSettings>(DEFAULT_SCHEDULER_SETTINGS);
-let retention = $state(toPercent(DEFAULT_SCHEDULER_SETTINGS.retention));
-let maximumInterval = $state(DEFAULT_SCHEDULER_SETTINGS.maximumInterval);
-$effect(() => {
-	const next = $stored;
-	if (!next || sameSchedulerSettings(next, saved)) return;
-	if (
-		retention === toPercent(saved.retention) &&
-		maximumInterval === saved.maximumInterval
-	) {
-		retention = toPercent(next.retention);
-		maximumInterval = next.maximumInterval;
+	// The fields hold percent and days; the scheduler takes a fraction and days.
+	const toPercent = (fraction: number) => Math.round(fraction * 1000) / 10;
+	// Synced settings can change on another device while this page is open: the fields follow
+	// unless they hold an edit not yet saved.
+	const stored = liveQuery(() => storedSettings());
+	let saved = $state<SchedulerSettings>(DEFAULT_SCHEDULER_SETTINGS);
+	let retention = $state(toPercent(DEFAULT_SCHEDULER_SETTINGS.retention));
+	let maximumInterval = $state(DEFAULT_SCHEDULER_SETTINGS.maximumInterval);
+	$effect(() => {
+		const next = $stored;
+		if (!next || sameSchedulerSettings(next, saved)) return;
+		if (retention === toPercent(saved.retention) && maximumInterval === saved.maximumInterval) {
+			retention = toPercent(next.retention);
+			maximumInterval = next.maximumInterval;
+		}
+		saved = next;
+	});
+	let saving = $state(false);
+	const valid = $derived(
+		Number.isFinite(retention) &&
+			retention >= toPercent(RETENTION_RANGE.min) &&
+			retention <= toPercent(RETENTION_RANGE.max) &&
+			Number.isInteger(maximumInterval) &&
+			maximumInterval >= MAXIMUM_INTERVAL_RANGE.min &&
+			maximumInterval <= MAXIMUM_INTERVAL_RANGE.max
+	);
+	const changed = $derived(
+		retention !== toPercent(saved.retention) || maximumInterval !== saved.maximumInterval
+	);
+	const isDefault = $derived(
+		retention === toPercent(DEFAULT_SCHEDULER_SETTINGS.retention) &&
+			maximumInterval === DEFAULT_SCHEDULER_SETTINGS.maximumInterval
+	);
+
+	async function save() {
+		saving = true;
+		try {
+			saved = await saveSettings({ retention: retention / 100, maximumInterval });
+			retention = toPercent(saved.retention);
+			maximumInterval = saved.maximumInterval;
+		} finally {
+			saving = false;
+		}
 	}
-	saved = next;
-});
-let saving = $state(false);
-const valid = $derived(
-	Number.isFinite(retention) &&
-		retention >= toPercent(RETENTION_RANGE.min) &&
-		retention <= toPercent(RETENTION_RANGE.max) &&
-		Number.isInteger(maximumInterval) &&
-		maximumInterval >= MAXIMUM_INTERVAL_RANGE.min &&
-		maximumInterval <= MAXIMUM_INTERVAL_RANGE.max,
-);
-const changed = $derived(
-	retention !== toPercent(saved.retention) ||
-		maximumInterval !== saved.maximumInterval,
-);
-const isDefault = $derived(
-	retention === toPercent(DEFAULT_SCHEDULER_SETTINGS.retention) &&
-		maximumInterval === DEFAULT_SCHEDULER_SETTINGS.maximumInterval,
-);
 
-async function save() {
-	saving = true;
-	try {
-		saved = await saveSettings({ retention: retention / 100, maximumInterval });
-		retention = toPercent(saved.retention);
-		maximumInterval = saved.maximumInterval;
-	} finally {
-		saving = false;
+	function reset() {
+		retention = toPercent(DEFAULT_SCHEDULER_SETTINGS.retention);
+		maximumInterval = DEFAULT_SCHEDULER_SETTINGS.maximumInterval;
 	}
-}
-
-function reset() {
-	retention = toPercent(DEFAULT_SCHEDULER_SETTINGS.retention);
-	maximumInterval = DEFAULT_SCHEDULER_SETTINGS.maximumInterval;
-}
 </script>
 
 <section class="group">

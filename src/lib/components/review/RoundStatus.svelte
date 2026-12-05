@@ -17,7 +17,8 @@
 		// Back to every tag, when a round was limited to some.
 		onclear: () => void;
 	};
-	let { state, left, reviewed, tags, waitMinutes, canUndo, oncarryon, onundo, onclear }: Props = $props();
+	let { state, left, reviewed, tags, waitMinutes, canUndo, oncarryon, onundo, onclear }: Props =
+		$props();
 
 	const cards = $derived(left === 1 ? 'card' : 'cards');
 	const inTags = $derived(tags.length ? ` in ${tags.join(', ')}` : '');

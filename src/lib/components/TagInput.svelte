@@ -90,9 +90,7 @@
 		const isPinned = pinned.includes(tag);
 		void showMenu(
 			[
-				...(onpin
-					? [{ label: isPinned ? 'Unpin' : 'Pin', onSelect: () => onpin(tag) }]
-					: []),
+				...(onpin ? [{ label: isPinned ? 'Unpin' : 'Pin', onSelect: () => onpin(tag) }] : []),
 				{ label: 'Remove Tag', separatorBefore: !!onpin, onSelect: () => remove(tag) }
 			],
 			event.clientX,

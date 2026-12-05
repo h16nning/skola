@@ -1,25 +1,25 @@
 <script lang="ts">
-import { liveQuery } from "dexie";
-import { startOverview, type TagOverview } from "#lib/db/queries.ts";
-import { examCountdown } from "#lib/format.ts";
-import { greeting, profile } from "#lib/profile.svelte.ts";
-import { m } from "#lib/paraglide/messages.js";
+	import { liveQuery } from 'dexie';
+	import { startOverview, type TagOverview } from '#lib/db/queries.ts';
+	import { examCountdown } from '#lib/format.ts';
+	import { greeting, profile } from '#lib/profile.svelte.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
-type Props = {
-	left: number;
-	reviewed: number;
-	pinned: string[];
-	onstart: (tags: string[]) => void;
-};
-let { left, reviewed, pinned, onstart }: Props = $props();
+	type Props = {
+		left: number;
+		reviewed: number;
+		pinned: string[];
+		onstart: (tags: string[]) => void;
+	};
+	let { left, reviewed, pinned, onstart }: Props = $props();
 
-const overview = liveQuery(() => startOverview());
-const title = $derived(
-	profile.name.trim()
-		? m.greeting_named({ greeting: greeting(), name: profile.name.trim() })
-		: greeting(),
-);
-const all = $derived($overview?.all);
+	const overview = liveQuery(() => startOverview());
+	const title = $derived(
+		profile.name.trim()
+			? m.greeting_named({ greeting: greeting(), name: profile.name.trim() })
+			: greeting()
+	);
+	const all = $derived($overview?.all);
 </script>
 
 <section class="start">

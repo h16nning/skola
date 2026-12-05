@@ -24,7 +24,13 @@ import { getMeta, setMeta } from './db/meta';
 import { shrinkImage } from './images';
 import { isWithin, normalizeTag, parseTags } from './tags';
 import { sync, type SyncServer } from './sync';
-import { accountUsage, exchangeSignInToken, listDevices, loginToken, revokeDevice } from './account';
+import {
+	accountUsage,
+	exchangeSignInToken,
+	listDevices,
+	loginToken,
+	revokeDevice
+} from './account';
 
 export { startAutoSync, sync as syncNow } from './sync';
 export { requestSignInLink } from './account';

@@ -1,36 +1,35 @@
 <script lang="ts">
-import { goto } from "$app/navigation";
-import { resolve } from "$app/paths";
-import { importData } from "#lib/actions.ts";
-import { exportData } from "#lib/db/queries.ts";
-import { settingsWindow } from "#lib/desktop.ts";
-import SettingsRow from "#lib/components/SettingsRow.svelte";
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { importData } from '#lib/actions.ts';
+	import { exportData } from '#lib/db/queries.ts';
+	import { settingsWindow } from '#lib/desktop.ts';
+	import SettingsRow from '#lib/components/SettingsRow.svelte';
 
-let notice = $state("");
-let importInput = $state<HTMLInputElement>();
+	let notice = $state('');
+	let importInput = $state<HTMLInputElement>();
 
-async function exportFile() {
-	const blob = new Blob([JSON.stringify(await exportData())], {
-		type: "application/json",
-	});
-	const link = document.createElement("a");
-	link.href = URL.createObjectURL(blob);
-	link.download = `skola-${new Date().toISOString().slice(0, 10)}.json`;
-	link.click();
-	setTimeout(() => URL.revokeObjectURL(link.href));
-}
-
-async function importFile(file: File | undefined) {
-	if (importInput) importInput.value = "";
-	if (!file) return;
-	try {
-		const added = await importData(file);
-		notice = `Imported ${added} ${added === 1 ? "change" : "changes"}.`;
-	} catch (error) {
-		notice =
-			error instanceof Error ? error.message : "Could not import the file.";
+	async function exportFile() {
+		const blob = new Blob([JSON.stringify(await exportData())], {
+			type: 'application/json'
+		});
+		const link = document.createElement('a');
+		link.href = URL.createObjectURL(blob);
+		link.download = `skola-${new Date().toISOString().slice(0, 10)}.json`;
+		link.click();
+		setTimeout(() => URL.revokeObjectURL(link.href));
 	}
-}
+
+	async function importFile(file: File | undefined) {
+		if (importInput) importInput.value = '';
+		if (!file) return;
+		try {
+			const added = await importData(file);
+			notice = `Imported ${added} ${added === 1 ? 'change' : 'changes'}.`;
+		} catch (error) {
+			notice = error instanceof Error ? error.message : 'Could not import the file.';
+		}
+	}
 </script>
 
 <section class="group">

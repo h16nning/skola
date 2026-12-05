@@ -33,7 +33,12 @@
 
 <footer data-tauri-drag-region>
 	<span class="stats">
-		<a href={resolve('/stats')} title="Statistics" tabindex="-1" onmousedown={(e) => e.preventDefault()}>
+		<a
+			href={resolve('/stats')}
+			title="Statistics"
+			tabindex="-1"
+			onmousedown={(e) => e.preventDefault()}
+		>
 			{due ? `${due} due today` : 'Nothing due'}
 		</a>
 		{#if multiSelection.size && page.route.id?.startsWith('/cards')}

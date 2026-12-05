@@ -9,10 +9,10 @@
 	--color-warning: #85620a;
 	--color-success: #2f6b34;
 
-	--font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	/* The alt face, used sparingly: card prompts and the large header of an empty state.
 	   Appearance settings can turn it off, which falls back to the system face. */
-	--font-alt: ui-serif, "New York", "Newsreader", Georgia, serif;
+	--font-alt: ui-serif, 'New York', 'Newsreader', Georgia, serif;
 	--font-alt-light: 300;
 	--font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
@@ -123,7 +123,7 @@ a {
 
 /* Checkbox drawn like macOS's: a softly rounded square, filled with a light gray when
    empty (no border) and with the text color plus a white check when checked. */
-input[type="checkbox"] {
+input[type='checkbox'] {
 	appearance: none;
 	flex: none;
 	width: 1.2em;
@@ -135,24 +135,24 @@ input[type="checkbox"] {
 	transition: background-color 0.1s;
 }
 
-input[type="checkbox"]:checked {
+input[type='checkbox']:checked {
 	background-color: var(--color-text);
 	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.4l2.7 2.8L12 5'/%3E%3C/svg%3E");
 	background-size: 100% 100%;
 }
 
 @media (prefers-color-scheme: dark) {
-	input[type="checkbox"]:checked {
+	input[type='checkbox']:checked {
 		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.4l2.7 2.8L12 5'/%3E%3C/svg%3E");
 	}
 }
 
-input[type="checkbox"]:focus-visible {
+input[type='checkbox']:focus-visible {
 	outline: 2px solid var(--color-muted);
 	outline-offset: 2px;
 }
 
-input[type="checkbox"]:disabled {
+input[type='checkbox']:disabled {
 	opacity: 0.4;
 }
 
@@ -167,20 +167,20 @@ input[type="checkbox"]:disabled {
    by these rules and looks the same in Safari, Chrome and Firefox. Zero specificity, so
    a component's own styles and `.text-field` below win. */
 :where(
-		input:not(
-				[type="checkbox"],
-				[type="radio"],
-				[type="range"],
-				[type="file"],
-				[type="color"],
-				[type="button"],
-				[type="submit"],
-				[type="reset"],
-				[type="image"],
-				[type="hidden"]
-			),
-		textarea
-	) {
+	input:not(
+		[type='checkbox'],
+		[type='radio'],
+		[type='range'],
+		[type='file'],
+		[type='color'],
+		[type='button'],
+		[type='submit'],
+		[type='reset'],
+		[type='image'],
+		[type='hidden']
+	),
+	textarea
+) {
 	-webkit-appearance: none;
 	appearance: none;
 	min-width: 0;
@@ -193,14 +193,14 @@ input[type="checkbox"]:disabled {
 }
 
 :where(
-		input[type="text"],
-		input[type="search"],
-		input[type="url"],
-		input[type="email"],
-		input[type="tel"],
-		input[type="password"],
-		textarea
-	) {
+	input[type='text'],
+	input[type='search'],
+	input[type='url'],
+	input[type='email'],
+	input[type='tel'],
+	input[type='password'],
+	textarea
+) {
 	width: 100%;
 }
 
@@ -210,10 +210,10 @@ textarea {
 }
 
 /* The search field has its own clear control; a native one would draw a second. */
-input[type="search"]::-webkit-search-decoration,
-input[type="search"]::-webkit-search-cancel-button,
-input[type="search"]::-webkit-search-results-button,
-input[type="search"]::-webkit-search-results-decoration {
+input[type='search']::-webkit-search-decoration,
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-results-button,
+input[type='search']::-webkit-search-results-decoration {
 	-webkit-appearance: none;
 	appearance: none;
 	display: none;
@@ -221,18 +221,18 @@ input[type="search"]::-webkit-search-results-decoration {
 
 /* Safari and Chrome lay a date out as a block of fixed-height parts; make it one line of
    text like the others. */
-input[type="date"]::-webkit-date-and-time-value {
+input[type='date']::-webkit-date-and-time-value {
 	min-height: 1.6em;
 	text-align: start;
 }
 
-input[type="date"]::-webkit-calendar-picker-indicator {
+input[type='date']::-webkit-calendar-picker-indicator {
 	cursor: pointer;
 	opacity: 0.6;
 }
 
 @media (prefers-color-scheme: dark) {
-	input[type="date"]::-webkit-calendar-picker-indicator {
+	input[type='date']::-webkit-calendar-picker-indicator {
 		filter: invert(1);
 	}
 }
@@ -309,19 +309,11 @@ input:-webkit-autofill:focus {
 }
 
 :where(button:not(:disabled, .quiet):hover) {
-	background: color-mix(
-		in srgb,
-		var(--button-color-background) 95%,
-		var(--button-color-text) 5%
-	);
+	background: color-mix(in srgb, var(--button-color-background) 95%, var(--button-color-text) 5%);
 }
 
 :where(button:not(:disabled, .quiet):active) {
-	background: color-mix(
-		in srgb,
-		var(--button-color-background) 90%,
-		var(--button-color-text) 10%
-	);
+	background: color-mix(in srgb, var(--button-color-background) 90%, var(--button-color-text) 10%);
 	box-shadow:
 		inset 0 0.5px 0 var(--button-highlight),
 		0 0 0 0.5px var(--button-ring);
@@ -432,11 +424,7 @@ kbd {
 }
 
 .menu-item[data-highlighted] {
-	background: color-mix(
-		in srgb,
-		var(--menu-background) 92%,
-		var(--color-text) 8%
-	);
+	background: color-mix(in srgb, var(--menu-background) 92%, var(--color-text) 8%);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -445,11 +433,7 @@ kbd {
 	}
 
 	.menu-item[data-highlighted] {
-		background: color-mix(
-			in srgb,
-			var(--menu-background) 78%,
-			var(--color-text) 22%
-		);
+		background: color-mix(in srgb, var(--menu-background) 78%, var(--color-text) 22%);
 	}
 }
 
@@ -594,10 +578,10 @@ kbd {
 }
 
 textarea:focus-visible,
-input[type="text"]:focus-visible,
-input[type="search"]:focus-visible,
-input[type="url"]:focus-visible,
-input[type="password"]:focus-visible {
+input[type='text']:focus-visible,
+input[type='search']:focus-visible,
+input[type='url']:focus-visible,
+input[type='password']:focus-visible {
 	outline: none;
 }
 
@@ -613,7 +597,7 @@ input[type="password"]:focus-visible {
 /* The Tauri desktop app (data-platform is set in app.html). macOS apps use 13pt text,
    an arrow cursor on controls, chrome that can't be selected or dragged, and buttons
    that react to a press rather than a hover. */
-:root[data-platform="desktop"] {
+:root[data-platform='desktop'] {
 	font-size: 13px;
 
 	--text-sm: 0.846rem;
@@ -625,31 +609,29 @@ input[type="password"]:focus-visible {
 	--content-width: 48rem;
 }
 
-:root[data-platform="desktop"] body {
+:root[data-platform='desktop'] body {
 	line-height: 1.45;
 	/* Text as heavy as AppKit draws it; the web's thinner antialiased rendering stays in
 	   the browser. */
 	-webkit-font-smoothing: auto;
 }
 
-:root[data-platform="desktop"]
-	:is(button, label, header a, footer a, .menu-item) {
+:root[data-platform='desktop'] :is(button, label, header a, footer a, .menu-item) {
 	cursor: default;
 }
 
-:root[data-platform="desktop"]
-	:is(header, footer, button, label, h1, h2, h3, .field > span, kbd) {
+:root[data-platform='desktop'] :is(header, footer, button, label, h1, h2, h3, .field > span, kbd) {
 	-webkit-user-select: none;
 	user-select: none;
 }
 
-:root[data-platform="desktop"] :is(header, footer) :is(a, img, svg) {
+:root[data-platform='desktop'] :is(header, footer) :is(a, img, svg) {
 	-webkit-user-drag: none;
 }
 
 /* A Mac app shows shortcuts in its menus, not on its buttons or fields; the web,
    which has no menu bar, keeps the hints. */
-:root[data-platform="desktop"] :is(button, .search) kbd {
+:root[data-platform='desktop'] :is(button, .search) kbd {
 	display: none;
 }
 
@@ -664,8 +646,7 @@ input[type="password"]:focus-visible {
 	background: var(--color-background);
 	border: none;
 	border-radius: var(--radius-md);
-	box-shadow: inset 0 0 0 1px
-		color-mix(in srgb, var(--color-text) 16%, transparent);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 16%, transparent);
 	transition: box-shadow var(--transition-fast);
 }
 
@@ -678,19 +659,14 @@ input[type="password"]:focus-visible {
 
 @media (prefers-color-scheme: dark) {
 	.text-field {
-		background: color-mix(
-			in srgb,
-			var(--color-background) 94%,
-			var(--color-text) 6%
-		);
-		box-shadow: inset 0 0 0 1px
-			color-mix(in srgb, var(--color-text) 14%, transparent);
+		background: color-mix(in srgb, var(--color-background) 94%, var(--color-text) 6%);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 14%, transparent);
 	}
 }
 
 /* A Mac push button at the regular control size: 22pt tall, regular weight, a 6pt
    corner, and no hover state; it reacts only to the press. */
-:where(:root[data-platform="desktop"] button:not(.quiet)) {
+:where(:root[data-platform='desktop'] button:not(.quiet)) {
 	min-height: 22px;
 	min-width: 5.5em;
 	padding: 0 10px;
@@ -699,23 +675,19 @@ input[type="password"]:focus-visible {
 	border-radius: 6px;
 }
 
-:where(:root[data-platform="desktop"] button.primary) {
+:where(:root[data-platform='desktop'] button.primary) {
 	width: auto;
 }
 
-:where(:root[data-platform="desktop"] button:not(:disabled, .quiet):hover) {
+:where(:root[data-platform='desktop'] button:not(:disabled, .quiet):hover) {
 	background: var(--button-color-background);
 }
 
-:where(:root[data-platform="desktop"] button:not(:disabled, .quiet):active) {
-	background: color-mix(
-		in srgb,
-		var(--button-color-background) 88%,
-		var(--button-color-text) 12%
-	);
+:where(:root[data-platform='desktop'] button:not(:disabled, .quiet):active) {
+	background: color-mix(in srgb, var(--button-color-background) 88%, var(--button-color-text) 12%);
 }
 
-:root[data-platform="desktop"] .action-bar {
+:root[data-platform='desktop'] .action-bar {
 	margin-top: auto;
 	padding-top: 10px;
 	padding-bottom: 10px;
