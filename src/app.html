@@ -34,6 +34,11 @@
 				}
 			} catch {}
 			if ('__TAURI_INTERNALS__' in window) document.documentElement.dataset.platform = 'desktop';
+			// Installed to the home screen on iOS: the status bar overlays the page and iOS
+			// blurs a strip at the very top that no safe-area inset reports, so the layout
+			// adds a little headroom. navigator.standalone is iOS-only, so this never fires
+			// elsewhere.
+			if (window.navigator.standalone === true) document.documentElement.dataset.iosPwa = '';
 		</script>
 		%sveltekit.head%
 	</head>

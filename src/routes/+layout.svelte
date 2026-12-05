@@ -13,6 +13,7 @@
 	import { session } from '#lib/session.svelte.ts';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import ContextMenu from '#lib/components/ContextMenu.svelte';
+	import BottomTabBar from '#lib/components/shell/BottomTabBar.svelte';
 	import DragLabel from '#lib/components/shell/DragLabel.svelte';
 	import SidebarColumn from '#lib/components/shell/SidebarColumn.svelte';
 	import StatusFooter from '#lib/components/shell/StatusFooter.svelte';
@@ -196,7 +197,7 @@
 		<SidebarColumn bind:resizing={resizingSidebar} />
 	{/if}
 	<div class="column" class:scrolled onscrollcapture={onScroll}>
-		{#if !sideWindow}
+		{#if !sideWindow && (appLayout.current || session.focus)}
 			<TitleBar {tabs} due={$due?.length} bind:searchInput />
 		{/if}
 
@@ -212,6 +213,10 @@
 		{#if appLayout.current && !sideWindow && !session.focus}
 			<StatusFooter due={$due?.length} {online} {syncing} onsync={runSync} />
 		{/if}
+
+		{#if !appLayout.current && !sideWindow && !session.focus}
+			<BottomTabBar {tabs} due={$due?.length} />
+		{/if}
 	</div>
 </div>
 
@@ -223,6 +228,31 @@
 		padding-left: max(var(--space-4), env(safe-area-inset-left));
 		padding-right: max(var(--space-4), env(safe-area-inset-right));
 		padding-bottom: max(var(--space-12), env(safe-area-inset-bottom));
+	}
+
+	/* On a phone the tabs live in a fixed bar at the bottom. Its height, plus whatever the
+	   home indicator needs beneath it. */
+	.shell:not(.desktop) {
+		--tabbar-content: 52px;
+		--tabbar-total: calc(var(--tabbar-content) + env(safe-area-inset-bottom));
+	}
+
+	/* With no top bar on a phone, the page itself clears the notch (and the iOS blur strip),
+	   and leaves room at the bottom for the fixed tab bar. */
+	.shell:not(.desktop):not(.focus) main {
+		padding-top: calc(env(safe-area-inset-top) + var(--space-6) + var(--pwa-top-pad));
+		padding-bottom: calc(var(--tabbar-total) + var(--space-6));
+	}
+
+	/* An action bar sticks just above the tab bar; the bar below it already clears the home
+	   indicator, so the action bar carries no inset of its own. */
+	.shell:not(.desktop):not(.focus) main:has(:global(.action-bar)) {
+		padding-bottom: 0;
+	}
+
+	.shell:not(.desktop):not(.focus) :global(.action-bar) {
+		bottom: var(--tabbar-total);
+		padding-bottom: var(--space-4);
 	}
 
 	/* A page with an .action-bar fills the window, so its primary button sits at the

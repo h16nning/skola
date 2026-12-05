@@ -80,7 +80,7 @@
 		justify-content: space-between;
 		max-width: var(--content-width);
 		margin: 0 auto;
-		padding-top: max(var(--space-2), env(safe-area-inset-top));
+		padding-top: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--pwa-top-pad));
 		padding-left: max(var(--space-4), env(safe-area-inset-left));
 		padding-right: max(var(--space-4), env(safe-area-inset-right));
 	}

@@ -35,10 +35,18 @@
 
 	--content-width: 40rem;
 
+	/* Extra headroom at the top of the page, set only for an iOS home-screen app (see
+	   app.html), where iOS blurs a strip above the reported safe area. */
+	--pwa-top-pad: 0px;
+
 	--transition-fast: 0.1s ease-in-out;
 
 	--radius-sm: 0.25rem;
 	--radius-md: 0.5rem;
+}
+
+:root[data-ios-pwa] {
+	--pwa-top-pad: 16px;
 }
 
 :root[data-plain-font] {
