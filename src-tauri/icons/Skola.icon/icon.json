@@ -14,16 +14,52 @@
 	],
 	"groups": [
 		{
-			"name": "body",
+			"name": "wing",
 			"layers": [
 				{
-					"image-name": "body.svg",
-					"name": "body",
+					"image-name": "wing0.svg",
+					"name": "wing0",
 					"glass": true,
 					"fill-specializations": [
 						{
 							"value": {
-								"solid": "srgb:0.00000,0.00000,0.00000,1.00000"
+								"solid": "srgb:0.34000,0.33000,0.31000,1.00000"
+							}
+						},
+						{
+							"appearance": "dark",
+							"value": {
+								"solid": "srgb:1.00000,1.00000,1.00000,1.00000"
+							}
+						}
+					]
+				},
+				{
+					"image-name": "wing1.svg",
+					"name": "wing1",
+					"glass": true,
+					"fill-specializations": [
+						{
+							"value": {
+								"solid": "srgb:0.34000,0.33000,0.31000,1.00000"
+							}
+						},
+						{
+							"appearance": "dark",
+							"value": {
+								"solid": "srgb:1.00000,1.00000,1.00000,1.00000"
+							}
+						}
+					]
+				},
+				{
+					"image-name": "wing2.svg",
+					"name": "wing2",
+					"glass": true,
+					"fill-specializations": [
+						{
+							"value": {
+								"solid": "srgb:0.34000,0.33000,0.31000,1.00000"
 							}
 						},
 						{
@@ -43,21 +79,21 @@
 			},
 			"translucency": {
 				"enabled": true,
-				"value": 0.65
+				"value": 0.75
 			},
 			"blur-material": 0.6
 		},
 		{
-			"name": "wing",
+			"name": "text",
 			"layers": [
 				{
-					"image-name": "wing.svg",
-					"name": "wing",
-					"glass": true,
+					"image-name": "text0.svg",
+					"name": "text0",
+					"glass": false,
 					"fill-specializations": [
 						{
 							"value": {
-								"solid": "srgb:0.00000,0.00000,0.00000,1.00000"
+								"solid": "srgb:0.11373,0.10588,0.09412,1.00000"
 							}
 						},
 						{
@@ -70,14 +106,14 @@
 				}
 			],
 			"lighting": "individual",
-			"specular": true,
+			"specular": false,
 			"shadow": {
-				"kind": "layer-color",
-				"opacity": 0.5
+				"kind": "none",
+				"opacity": 0
 			},
 			"translucency": {
-				"enabled": true,
-				"value": 0.35
+				"enabled": false,
+				"value": 0
 			}
 		}
 	],
