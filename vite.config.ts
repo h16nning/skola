@@ -6,6 +6,9 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
 const tauri = !!process.env.TAURI_ENV_PLATFORM;
+// The web app as plain files, for any static host (app.skola.cards): `pnpm build:static`.
+// It runs entirely in the browser, so it needs no server, only index.html for unknown paths.
+const staticWeb = process.env.SKOLA_STATIC === '1';
 
 export default defineConfig({
 	plugins: [
@@ -16,8 +19,9 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 
-			// Tauri sets TAURI_ENV_PLATFORM when it runs the dev and build commands.
-			adapter: tauri ? staticAdapter({ fallback: 'index.html' }) : nodeAdapter(),
+			// Tauri sets TAURI_ENV_PLATFORM when it runs the dev and build commands. The Node build
+			// is the self-hosted sync server, which serves the web app as well.
+			adapter: tauri || staticWeb ? staticAdapter({ fallback: 'index.html' }) : nodeAdapter(),
 			preprocess: vitePreprocess(),
 			paths: { relative: false },
 			serviceWorker: { register: !tauri }
