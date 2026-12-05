@@ -242,15 +242,17 @@
 {/snippet}
 
 {#snippet tools()}
-	<nav class="views" aria-label="View">
-		<a
-			href={resolve('/cards')}
-			aria-current={table ? undefined : 'page'}
-			onclick={(event) => showLayout(event, 'list')}
-		>
-			List
-		</a>
-		{#if appLayout.current}
+	<!-- The view switch appears only where there is more than one view: a phone keeps the
+	     list, so its lone "List" is left out. -->
+	{#if appLayout.current}
+		<nav class="views" aria-label="View">
+			<a
+				href={resolve('/cards')}
+				aria-current={table ? undefined : 'page'}
+				onclick={(event) => showLayout(event, 'list')}
+			>
+				List
+			</a>
 			<a
 				href={resolve('/cards')}
 				aria-current={table ? 'page' : undefined}
@@ -258,9 +260,8 @@
 			>
 				Table
 			</a>
-		{/if}
-	</nav>
-	{#if !appLayout.current}
+		</nav>
+	{:else}
 		<SearchField bind:input={searchInput} wide />
 	{/if}
 {/snippet}
