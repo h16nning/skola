@@ -80,7 +80,9 @@
 		height: calc(var(--tabbar-content) + env(safe-area-inset-bottom));
 		padding-left: env(safe-area-inset-left);
 		padding-right: env(safe-area-inset-right);
+		padding-top: 0.375rem;
 		padding-bottom: env(safe-area-inset-bottom);
+		border-top: 1px solid var(--color-surface);
 
 		/* The native tab-bar material: a translucent, blurred surface over the page. */
 		background: color-mix(in srgb, var(--color-background) 80%, transparent);

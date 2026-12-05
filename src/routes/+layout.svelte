@@ -247,7 +247,7 @@
 	/* On a phone the tabs live in a fixed bar at the bottom. Its height, plus whatever the
 	   home indicator needs beneath it. */
 	.shell:not(.desktop) {
-		--tabbar-content: 52px;
+		--tabbar-content: 58px;
 		--tabbar-total: calc(var(--tabbar-content) + env(safe-area-inset-bottom));
 	}
 
