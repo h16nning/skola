@@ -563,6 +563,7 @@
 	"sidebar_offline": "offline",
 	"sidebar_syncing": "synkar",
 	"sidebar_sync_failed": "synk misslyckades",
+	"sidebar_update_ready": "Uppdatering klar · Starta om",
 	"sidebar_to_sync": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

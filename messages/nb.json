@@ -563,6 +563,7 @@
 	"sidebar_offline": "frakoblet",
 	"sidebar_syncing": "synkroniserer",
 	"sidebar_sync_failed": "synkronisering mislyktes",
+	"sidebar_update_ready": "Oppdatering klar · Start på nytt",
 	"sidebar_to_sync": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

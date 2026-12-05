@@ -41,3 +41,5 @@ objc2-app-kit = { version = "0.3", features = [
     "NSSplitViewController",
     "NSSplitViewItem",
 ] }
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"

@@ -10,6 +10,8 @@
 		"core:window:allow-set-title",
 		"core:window:allow-close",
 		"dialog:allow-ask",
+		"updater:default",
+		"process:allow-restart",
 		{
 			"identifier": "http:default",
 			"allow": [

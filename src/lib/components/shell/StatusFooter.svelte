@@ -8,6 +8,7 @@
 	import { desktop, openSettings } from '#lib/desktop.ts';
 	import { formatDateTime } from '#lib/format.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { restart, updater } from '#lib/updater.svelte.ts';
 
 	// What is due and selected at the left, the sync status at the right.
 	type Props = { due?: number; online: boolean; syncing: boolean; onsync: () => void };
@@ -48,6 +49,17 @@
 			<span>{m.sidebar_selected({ count: multiSelection.size })}</span>
 		{/if}
 	</span>
+	{#if updater.phase === 'ready'}
+		<button
+			class="quiet update"
+			title={updater.version}
+			tabindex="-1"
+			onmousedown={(e) => e.preventDefault()}
+			onclick={restart}
+		>
+			{m.sidebar_update_ready()}
+		</button>
+	{/if}
 	{#if status}
 		<button
 			class="quiet status {status.tone}"
@@ -106,8 +118,15 @@
 		color: var(--color-text);
 	}
 
-	.status {
+	.status,
+	.update {
 		padding: 0;
+	}
+
+	.update {
+		margin-left: auto;
+		margin-right: var(--space-4);
+		color: var(--color-text);
 	}
 
 	.status.error {

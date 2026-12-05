@@ -563,6 +563,7 @@
 	"sidebar_offline": "offline",
 	"sidebar_syncing": "synchronisiert",
 	"sidebar_sync_failed": "Sync fehlgeschlagen",
+	"sidebar_update_ready": "Update bereit · Neu starten",
 	"sidebar_to_sync": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

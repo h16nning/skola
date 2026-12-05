@@ -29,6 +29,8 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let skola = SubmenuBuilder::new(app, "Skola")
         .about(Some(AboutMetadata::default()))
         .separator()
+        .item(&MenuItemBuilder::with_id("update", "Check for Updates…").build(app)?)
+        .separator()
         .item(&item("/settings", "Settings…", "CmdOrCtrl+,")?)
         .separator()
         .services()
@@ -391,6 +393,8 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .menu(menu)
         .invoke_handler(tauri::generate_handler![
             open_settings,
