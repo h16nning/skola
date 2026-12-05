@@ -369,7 +369,6 @@
 	"lib_voice_answer": "Röstsvar",
 	"list_no_cards": "Inga kort",
 	"list_no_answer": "Inget svar",
-	"list_image_prompt": "Bild",
 	"list_retire": "Arkivera",
 	"list_unretire": "Avarkivera",
 	"list_retire_cards": [
@@ -751,7 +750,6 @@
 	"table_stability_hint": "Hur länge tills minnet sjunker till 90 %",
 	"table_recall_hint": "Chansen att minnas det just nu",
 	"table_empty": "Inga kort",
-	"table_image": "Bild",
 	"table_retire_count": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

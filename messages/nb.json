@@ -369,7 +369,6 @@
 	"lib_voice_answer": "Muntlig svar",
 	"list_no_cards": "Ingen kort",
 	"list_no_answer": "Ingen svar",
-	"list_image_prompt": "Bilde",
 	"list_retire": "Pensjoner",
 	"list_unretire": "Gjenopprett",
 	"list_retire_cards": [
@@ -751,7 +750,6 @@
 	"table_stability_hint": "Hvor lenge til gjenkallingen faller til 90 %",
 	"table_recall_hint": "Sjansen for å huske det nå",
 	"table_empty": "Ingen kort",
-	"table_image": "Bilde",
 	"table_retire_count": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

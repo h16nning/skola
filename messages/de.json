@@ -369,7 +369,6 @@
 	"lib_voice_answer": "Sprachantwort",
 	"list_no_cards": "Keine Karten",
 	"list_no_answer": "Keine Antwort",
-	"list_image_prompt": "Bild",
 	"list_retire": "Aussortieren",
 	"list_unretire": "Wieder aufnehmen",
 	"list_retire_cards": [
@@ -751,7 +750,6 @@
 	"table_stability_hint": "Wie lange, bis der Abruf auf 90 % sinkt",
 	"table_recall_hint": "Die Wahrscheinlichkeit, dass du es jetzt noch weißt",
 	"table_empty": "Keine Karten",
-	"table_image": "Bild",
 	"table_retire_count": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

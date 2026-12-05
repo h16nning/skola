@@ -369,7 +369,6 @@
 	"lib_voice_answer": "Voice answer",
 	"list_no_cards": "No cards",
 	"list_no_answer": "No answer",
-	"list_image_prompt": "Image",
 	"list_retire": "Retire",
 	"list_unretire": "Unretire",
 	"list_retire_cards": [
@@ -751,7 +750,6 @@
 	"table_stability_hint": "How long until recall drops to 90%",
 	"table_recall_hint": "The chance of recalling it now",
 	"table_empty": "No cards",
-	"table_image": "Image",
 	"table_retire_count": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

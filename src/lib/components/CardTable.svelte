@@ -384,7 +384,7 @@
 									draggable="false"
 									onclick={(event) => event.preventDefault()}
 								>
-									{toPlainText(card.prompt, { images: false }) || m.table_image()}
+									{toPlainText(card.prompt, { images: false }) || m.lib_image()}
 								</a>
 								{#if !card.retired}<KeyStar id={card.id} key={card.key} />{/if}
 							</div>

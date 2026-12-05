@@ -180,7 +180,6 @@
 		transition: background-color 0.2s ease;
 	}
 
-	/* The line is its own layer so the blur never covers it. */
 	:global(.desktop) header::after {
 		content: '';
 		position: absolute;

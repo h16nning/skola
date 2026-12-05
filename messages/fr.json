@@ -369,7 +369,6 @@
 	"lib_voice_answer": "Réponse vocale",
 	"list_no_cards": "Aucune carte",
 	"list_no_answer": "Sans réponse",
-	"list_image_prompt": "Image",
 	"list_retire": "Mettre de côté",
 	"list_unretire": "Remettre en jeu",
 	"list_retire_cards": [
@@ -751,7 +750,6 @@
 	"table_stability_hint": "Délai avant que le rappel tombe à 90 %",
 	"table_recall_hint": "La probabilité de s’en souvenir maintenant",
 	"table_empty": "Aucune carte",
-	"table_image": "Image",
 	"table_retire_count": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

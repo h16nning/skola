@@ -369,7 +369,6 @@
 	"lib_voice_answer": "Respuesta por voz",
 	"list_no_cards": "Sin tarjetas",
 	"list_no_answer": "Sin respuesta",
-	"list_image_prompt": "Imagen",
 	"list_retire": "Retirar",
 	"list_unretire": "Restaurar",
 	"list_retire_cards": [
@@ -751,7 +750,6 @@
 	"table_stability_hint": "Cuánto tarda el recuerdo en bajar al 90 %",
 	"table_recall_hint": "La probabilidad de recordarla ahora",
 	"table_empty": "Sin tarjetas",
-	"table_image": "Imagen",
 	"table_retire_count": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

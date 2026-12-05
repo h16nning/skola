@@ -367,7 +367,7 @@
 					<span class="text">
 						{#if prompt || imageIds(card.prompt).length}
 							<span class="line title">
-								<span class="clip">{prompt || m.list_image_prompt()}</span>
+								<span class="clip">{prompt || m.lib_image()}</span>
 								{#if !card.retired}<KeyStar id={card.id} key={card.key} />{/if}
 							</span>
 						{/if}
