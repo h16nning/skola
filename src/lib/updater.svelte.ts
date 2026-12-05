@@ -33,7 +33,6 @@ export async function checkForUpdate() {
 	}
 }
 
-// The menu item: unlike the quiet checks, it always answers.
 export async function checkManually() {
 	if (!desktop) return;
 	if (updater.phase !== 'downloading') await checkForUpdate();
