@@ -26,8 +26,19 @@ jobs:
       - run: pnpm check
       - run: pnpm test
 
-  mac:
+  release:
     needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"
+          --title "Skola $GITHUB_REF_NAME"
+          --notes "Unsigned build. On first install, right-click Skola and choose Open. Updates install themselves."
+
+  mac:
+    needs: release
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +65,3 @@ jobs:
           tauriScript: pnpm tauri
           args: --target universal-apple-darwin
           tagName: ${{ github.ref_name }}
-          releaseName: Skola ${{ github.ref_name }}
-          releaseBody: Unsigned build. On first install, right-click Skola and choose Open. Updates install themselves.
-          releaseDraft: false
-          prerelease: false
