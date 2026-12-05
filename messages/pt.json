@@ -1,0 +1,72 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"nav_review": "Revisar",
+	"nav_capture": "Capturar",
+	"nav_cards": "Cartões",
+	"nav_settings": "Ajustes",
+
+	"greeting_night": "Boa noite",
+	"greeting_morning": "Bom dia",
+	"greeting_afternoon": "Boa tarde",
+	"greeting_evening": "Boa noite",
+	"greeting_named": "{greeting}, {name}",
+
+	"start_left": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Falta {count} cartão nesta rodada.",
+				"countPlural=*": "Faltam {count} cartões nesta rodada."
+			}
+		}
+	],
+	"start_due": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} cartão para revisar hoje.",
+				"countPlural=*": "{count} cartões para revisar hoje."
+			}
+		}
+	],
+	"start_due_fresh": [
+		{
+			"declarations": [
+				"input count",
+				"input fresh",
+				"local countPlural = count: plural",
+				"local freshPlural = fresh: plural"
+			],
+			"selectors": ["countPlural", "freshPlural"],
+			"match": {
+				"countPlural=one, freshPlural=*": "{count} cartão para revisar hoje, e é novo.",
+				"countPlural=*, freshPlural=one": "{count} cartões para revisar hoje, {fresh} deles novo.",
+				"countPlural=*, freshPlural=*": "{count} cartões para revisar hoje, {fresh} deles novos."
+			}
+		}
+	],
+	"start_nothing_due": "Nada para revisar hoje.",
+	"start_resume": "Continuar",
+	"start_all": "Começar tudo",
+
+	"settings_title": "Ajustes",
+	"settings_sync": "Sincronizar",
+	"settings_review": "Revisão",
+	"settings_exams": "Exames",
+	"settings_appearance": "Aparência",
+	"settings_data": "Dados",
+
+	"appearance_language": "Idioma",
+	"appearance_language_hint": "Só neste dispositivo.",
+	"appearance_language_system": "Sistema",
+	"appearance_name": "Nome",
+	"appearance_name_hint": "Usado na saudação da tela inicial; sem ele, só diz bom dia. Só neste dispositivo.",
+	"appearance_dark_mode": "Modo Escuro",
+	"appearance_dark_mode_hint": "Para telas OLED. Só neste dispositivo.",
+	"appearance_pure_black": "Preto puro",
+	"appearance_typeface": "Fonte",
+	"appearance_typeface_hint": "Uma fonte serifada para perguntas dos cartões e títulos grandes. Só neste dispositivo.",
+	"appearance_serif_accents": "Detalhes serifados"
+}

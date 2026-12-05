@@ -1,0 +1,66 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"nav_review": "Review",
+	"nav_capture": "Capture",
+	"nav_cards": "Cards",
+	"nav_settings": "Settings",
+
+	"greeting_night": "Good night",
+	"greeting_morning": "Good morning",
+	"greeting_afternoon": "Good afternoon",
+	"greeting_evening": "Good evening",
+	"greeting_named": "{greeting}, {name}",
+
+	"start_left": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} card left in this round.",
+				"countPlural=*": "{count} cards left in this round."
+			}
+		}
+	],
+	"start_due": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} card due today.",
+				"countPlural=*": "{count} cards due today."
+			}
+		}
+	],
+	"start_due_fresh": [
+		{
+			"declarations": ["input count", "input fresh", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} card due today, {fresh} of them new.",
+				"countPlural=*": "{count} cards due today, {fresh} of them new."
+			}
+		}
+	],
+	"start_nothing_due": "Nothing due today.",
+	"start_resume": "Resume",
+	"start_all": "Start all",
+
+	"settings_title": "Settings",
+	"settings_sync": "Sync",
+	"settings_review": "Review",
+	"settings_exams": "Exams",
+	"settings_appearance": "Appearance",
+	"settings_data": "Data",
+
+	"appearance_language": "Language",
+	"appearance_language_hint": "This device only.",
+	"appearance_language_system": "System",
+	"appearance_name": "Name",
+	"appearance_name_hint": "Greeted on the start view; without one, it only says good morning. This device only.",
+	"appearance_dark_mode": "Dark Mode",
+	"appearance_dark_mode_hint": "For OLED screens. Applies to this device only.",
+	"appearance_pure_black": "Pure black",
+	"appearance_typeface": "Typeface",
+	"appearance_typeface_hint": "A serif for card prompts and large headers. This device only.",
+	"appearance_serif_accents": "Serif accents"
+}

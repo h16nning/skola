@@ -1,45 +1,47 @@
 <script lang="ts">
-	import { liveQuery } from 'dexie';
-	import { startOverview, type TagOverview } from '#lib/db/queries.ts';
-	import { examCountdown } from '#lib/format.ts';
-	import { greeting, profile } from '#lib/profile.svelte.ts';
+import { liveQuery } from "dexie";
+import { startOverview, type TagOverview } from "#lib/db/queries.ts";
+import { examCountdown } from "#lib/format.ts";
+import { greeting, profile } from "#lib/profile.svelte.ts";
+import { m } from "#lib/paraglide/messages.js";
 
-	// The start of a round: a greeting, every tag with what is due and new in it, and a way
-	// to learn all of them at once or just one.
-	type Props = {
-		left: number;
-		reviewed: number;
-		pinned: string[];
-		onstart: (tags: string[]) => void;
-	};
-	let { left, reviewed, pinned, onstart }: Props = $props();
+type Props = {
+	left: number;
+	reviewed: number;
+	pinned: string[];
+	onstart: (tags: string[]) => void;
+};
+let { left, reviewed, pinned, onstart }: Props = $props();
 
-	const overview = liveQuery(() => startOverview());
-	const title = $derived(
-		profile.name.trim() ? `${greeting()}, ${profile.name.trim()}` : greeting()
-	);
-	const all = $derived($overview?.all);
+const overview = liveQuery(() => startOverview());
+const title = $derived(
+	profile.name.trim()
+		? m.greeting_named({ greeting: greeting(), name: profile.name.trim() })
+		: greeting(),
+);
+const all = $derived($overview?.all);
 </script>
 
 <section class="start">
 	<header>
 		<h1>{title}</h1>
 		{#if reviewed}
-			<p>{left} {left === 1 ? 'card' : 'cards'} left in this round.</p>
+			<p>{m.start_left({ count: left })}</p>
 		{:else if all?.due}
 			<p>
-				{all.due}
-				{all.due === 1 ? 'card' : 'cards'} due today{all.fresh ? `, ${all.fresh} of them new` : ''}.
+				{all.fresh
+					? m.start_due_fresh({ count: all.due, fresh: all.fresh })
+					: m.start_due({ count: all.due })}
 			</p>
 		{:else}
-			<p>Nothing due today.</p>
+			<p>{m.start_nothing_due()}</p>
 		{/if}
 	</header>
 
 	{#if reviewed || all?.due}
 		<div class="buttons">
 			<button class="primary" onclick={() => onstart(reviewed ? pinned : [])}>
-				{reviewed ? 'Resume' : 'Start all'} <kbd>Space</kbd>
+				{reviewed ? m.start_resume() : m.start_all()} <kbd>Space</kbd>
 			</button>
 		</div>
 	{/if}

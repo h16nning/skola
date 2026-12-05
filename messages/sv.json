@@ -1,0 +1,48 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"nav_review": "Repetera",
+	"nav_capture": "Fånga",
+	"nav_cards": "Kort",
+	"nav_settings": "Inställningar",
+
+	"greeting_night": "God natt",
+	"greeting_morning": "God morgon",
+	"greeting_afternoon": "God eftermiddag",
+	"greeting_evening": "God kväll",
+	"greeting_named": "{greeting}, {name}",
+
+	"start_left": "{count} kort kvar i den här omgången.",
+	"start_due": "{count} kort att repetera i dag.",
+	"start_due_fresh": [
+		{
+			"declarations": ["input count", "input fresh", "local freshPlural = fresh: plural"],
+			"selectors": ["freshPlural"],
+			"match": {
+				"freshPlural=one": "{count} kort att repetera i dag, varav {fresh} nytt.",
+				"freshPlural=*": "{count} kort att repetera i dag, varav {fresh} nya."
+			}
+		}
+	],
+	"start_nothing_due": "Inget att repetera i dag.",
+	"start_resume": "Fortsätt",
+	"start_all": "Starta alla",
+
+	"settings_title": "Inställningar",
+	"settings_sync": "Synk",
+	"settings_review": "Repetition",
+	"settings_exams": "Tentor",
+	"settings_appearance": "Utseende",
+	"settings_data": "Data",
+
+	"appearance_language": "Språk",
+	"appearance_language_hint": "Bara på den här enheten.",
+	"appearance_language_system": "System",
+	"appearance_name": "Namn",
+	"appearance_name_hint": "Hälsar dig på startsidan; utan namn står det bara god morgon. Bara på den här enheten.",
+	"appearance_dark_mode": "Mörkt läge",
+	"appearance_dark_mode_hint": "För OLED-skärmar. Bara på den här enheten.",
+	"appearance_pure_black": "Helsvart",
+	"appearance_typeface": "Typsnitt",
+	"appearance_typeface_hint": "Ett serifftypsnitt för kortfrågor och stora rubriker. Bara på den här enheten.",
+	"appearance_serif_accents": "Serifaccenter"
+}

@@ -3,17 +3,18 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { settingsWindow } from '#lib/desktop.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	let { children } = $props();
 
 	// One route per pane. The Mac settings window shows them as icon tabs under its title;
 	// the web as a list beside the pane, or above it on a phone.
 	const panes = [
-		{ href: '/settings/sync', label: 'Sync' },
-		{ href: '/settings/review', label: 'Review' },
-		{ href: '/settings/exams', label: 'Exams' },
-		{ href: '/settings/appearance', label: 'Appearance' },
-		{ href: '/settings/data', label: 'Data' }
+		{ href: '/settings/sync', label: m.settings_sync() },
+		{ href: '/settings/review', label: m.settings_review() },
+		{ href: '/settings/exams', label: m.settings_exams() },
+		{ href: '/settings/appearance', label: m.settings_appearance() },
+		{ href: '/settings/data', label: m.settings_data() }
 	] as const;
 	type Pane = (typeof panes)[number];
 
@@ -45,7 +46,7 @@
 	<!-- The macOS preferences pattern: a centered title over icon tabs, drawn in the overlay
 	     title bar beside the window buttons. -->
 	<header data-tauri-drag-region>
-		<h1 data-tauri-drag-region>Settings</h1>
+		<h1 data-tauri-drag-region>{m.settings_title()}</h1>
 		<nav data-tauri-drag-region>
 			{#each panes as pane (pane.href)}
 				<button
@@ -63,9 +64,9 @@
 		<div class="pane">{@render children()}</div>
 	</div>
 {:else}
-	<h1 class="visually-hidden">Settings</h1>
+	<h1 class="visually-hidden">{m.settings_title()}</h1>
 	<div class="web">
-		<nav aria-label="Settings">
+		<nav aria-label={m.settings_title()}>
 			{#each panes as pane (pane.href)}
 				<a href={resolve(pane.href)} aria-current={current(pane) ? 'page' : undefined}>
 					{pane.label}
@@ -133,13 +134,6 @@
 	.web nav a[aria-current='page'] {
 		color: var(--color-text);
 		font-weight: var(--weight-medium);
-	}
-
-	/* The web's text fields have no frame elsewhere; in a form they need one to be found. */
-	.web .pane :global(.text-field) {
-		padding: var(--space-1) var(--space-2);
-		border: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent);
-		border-radius: var(--radius-md);
 	}
 
 	@media (max-width: 40rem) {

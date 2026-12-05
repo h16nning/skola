@@ -1,4 +1,6 @@
 // The name the start view greets, kept on this device only.
+import { m } from '#lib/paraglide/messages.js';
+
 const NAME_KEY = 'skola.profile.name';
 
 function read() {
@@ -22,8 +24,8 @@ export function setName(name: string) {
 
 export function greeting(date = new Date()) {
 	const hour = date.getHours();
-	if (hour < 5) return 'Good night';
-	if (hour < 11) return 'Good morning';
-	if (hour < 18) return 'Good afternoon';
-	return 'Good evening';
+	if (hour < 5) return m.greeting_night();
+	if (hour < 11) return m.greeting_morning();
+	if (hour < 18) return m.greeting_afternoon();
+	return m.greeting_evening();
 }

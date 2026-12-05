@@ -162,20 +162,88 @@ input[type="checkbox"]:disabled {
 	color: inherit;
 }
 
-input[type="text"],
-input[type="search"],
-input[type="url"],
-input[type="password"],
-textarea {
-	width: 100%;
+/* Browsers draw their own text controls: an inset bezel, rounded corners, a blue focus
+   ring, a tinted autofill, a clear button. Start from nothing, so every field is drawn
+   by these rules and looks the same in Safari, Chrome and Firefox. Zero specificity, so
+   a component's own styles and `.text-field` below win. */
+:where(
+		input:not(
+				[type="checkbox"],
+				[type="radio"],
+				[type="range"],
+				[type="file"],
+				[type="color"],
+				[type="button"],
+				[type="submit"],
+				[type="reset"],
+				[type="image"],
+				[type="hidden"]
+			),
+		textarea
+	) {
+	-webkit-appearance: none;
+	appearance: none;
+	min-width: 0;
 	padding: var(--space-2) 0;
 	background: transparent;
 	border: none;
+	border-radius: 0;
+	line-height: inherit;
+	letter-spacing: inherit;
+}
+
+:where(
+		input[type="text"],
+		input[type="search"],
+		input[type="url"],
+		input[type="email"],
+		input[type="tel"],
+		input[type="password"],
+		textarea
+	) {
+	width: 100%;
 }
 
 textarea {
 	resize: none;
 	field-sizing: content;
+}
+
+/* The search field has its own clear control; a native one would draw a second. */
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+	-webkit-appearance: none;
+	appearance: none;
+	display: none;
+}
+
+/* Safari and Chrome lay a date out as a block of fixed-height parts; make it one line of
+   text like the others. */
+input[type="date"]::-webkit-date-and-time-value {
+	min-height: 1.6em;
+	text-align: start;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+	cursor: pointer;
+	opacity: 0.6;
+}
+
+@media (prefers-color-scheme: dark) {
+	input[type="date"]::-webkit-calendar-picker-indicator {
+		filter: invert(1);
+	}
+}
+
+/* Autofill paints a yellow or blue box over a field. Keep it from taking the background,
+   so the field stays as drawn. */
+input:-webkit-autofill,
+input:-webkit-autofill:focus {
+	-webkit-text-fill-color: var(--color-text);
+	caret-color: var(--color-text);
+	transition: background-color 600000s 0s;
 }
 
 ::placeholder {
@@ -585,10 +653,10 @@ input[type="password"]:focus-visible {
 	display: none;
 }
 
-/* Every text field in the desktop app, tag fields included: a field with a hairline
-   bezel, as tall and as round as the search field in the title bar, a step lighter than
+/* Every text field, tag fields included, on the web and in the desktop app: a field with
+   a hairline bezel, as tall and as round as the search field in the title bar, a step lighter than
    the window in dark mode, with a soft grey focus ring instead of the accent. */
-:root[data-platform="desktop"] .text-field {
+.text-field {
 	box-sizing: border-box;
 	min-height: calc(1.6em + 2 * var(--space-1));
 	padding: 0 var(--space-2);
@@ -601,7 +669,7 @@ input[type="password"]:focus-visible {
 	transition: box-shadow var(--transition-fast);
 }
 
-:root[data-platform="desktop"] .text-field:focus-within {
+.text-field:focus-within {
 	outline: none;
 	box-shadow:
 		inset 0 0 0 1px color-mix(in srgb, var(--color-text) 36%, transparent),
@@ -609,7 +677,7 @@ input[type="password"]:focus-visible {
 }
 
 @media (prefers-color-scheme: dark) {
-	:root[data-platform="desktop"] .text-field {
+	.text-field {
 		background: color-mix(
 			in srgb,
 			var(--color-background) 94%,

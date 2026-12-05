@@ -1,0 +1,66 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"nav_review": "Lernen",
+	"nav_capture": "Erfassen",
+	"nav_cards": "Karten",
+	"nav_settings": "Einstellungen",
+
+	"greeting_night": "Gute Nacht",
+	"greeting_morning": "Guten Morgen",
+	"greeting_afternoon": "Guten Tag",
+	"greeting_evening": "Guten Abend",
+	"greeting_named": "{greeting}, {name}",
+
+	"start_left": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Noch {count} Karte in dieser Runde.",
+				"countPlural=*": "Noch {count} Karten in dieser Runde."
+			}
+		}
+	],
+	"start_due": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Karte heute fällig.",
+				"countPlural=*": "{count} Karten heute fällig."
+			}
+		}
+	],
+	"start_due_fresh": [
+		{
+			"declarations": ["input count", "input fresh", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Karte heute fällig, davon {fresh} neu.",
+				"countPlural=*": "{count} Karten heute fällig, davon {fresh} neu."
+			}
+		}
+	],
+	"start_nothing_due": "Heute ist nichts fällig.",
+	"start_resume": "Fortsetzen",
+	"start_all": "Alle lernen",
+
+	"settings_title": "Einstellungen",
+	"settings_sync": "Sync",
+	"settings_review": "Lernen",
+	"settings_exams": "Prüfungen",
+	"settings_appearance": "Darstellung",
+	"settings_data": "Daten",
+
+	"appearance_language": "Sprache",
+	"appearance_language_hint": "Nur auf diesem Gerät.",
+	"appearance_language_system": "System",
+	"appearance_name": "Name",
+	"appearance_name_hint": "Begrüßt dich auf der Startseite; ohne Namen nur mit „Guten Morgen“. Nur auf diesem Gerät.",
+	"appearance_dark_mode": "Dunkelmodus",
+	"appearance_dark_mode_hint": "Für OLED-Bildschirme. Nur auf diesem Gerät.",
+	"appearance_pure_black": "Reines Schwarz",
+	"appearance_typeface": "Schrift",
+	"appearance_typeface_hint": "Eine Serifenschrift für Kartenfragen und große Überschriften. Nur auf diesem Gerät.",
+	"appearance_serif_accents": "Serifen-Akzente"
+}

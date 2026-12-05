@@ -21,6 +21,8 @@
 	import TitleBar from '#lib/components/shell/TitleBar.svelte';
 	import { appLayout } from '#lib/layout.svelte.ts';
 	import { followAppearance } from '#lib/appearance.svelte.ts';
+	import { followLocale } from '#lib/locale.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -56,10 +58,10 @@
 	});
 
 	const links = [
-		{ href: '/', label: 'Review' },
-		{ href: '/capture', label: 'Capture' },
-		{ href: '/cards', label: 'Cards' },
-		{ href: '/settings', label: 'Settings' }
+		{ href: '/', label: m.nav_review() },
+		{ href: '/capture', label: m.nav_capture() },
+		{ href: '/cards', label: m.nav_cards() },
+		{ href: '/settings', label: m.nav_settings() }
 	] as const;
 
 	const tabs = $derived(desktop ? links.filter((link) => link.href !== '/settings') : links);
@@ -125,6 +127,7 @@
 	}
 
 	$effect(followAppearance);
+	$effect(followLocale);
 
 	// Each pane that scrolls counts for itself, so one at the top doesn't hide the line
 	// while another is scrolled, and a scroll event from anything else is ignored.

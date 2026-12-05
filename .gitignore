@@ -23,6 +23,10 @@ Thumbs.db
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
+# Compiled from messages/ by Paraglide
+/src/lib/paraglide
+/project.inlang/cache
+
 # Sync server data
 /data
 
