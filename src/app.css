@@ -83,12 +83,23 @@
 }
 
 html {
+	--page-height: 100dvh;
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 }
 
+/* A browser with a mouse or trackpad gets a smaller page, as the desktop app does at its
+   default zoom. Touch devices keep their size. The page's height is divided back out. */
+@media (hover: hover) and (pointer: fine) {
+	html:not([data-platform='desktop']) {
+		--page-height: calc(100dvh / 0.85);
+
+		zoom: 0.85;
+	}
+}
+
 body {
-	min-height: 100dvh;
+	min-height: var(--page-height);
 	accent-color: var(--color-text);
 	background: var(--color-background);
 	color: var(--color-text);

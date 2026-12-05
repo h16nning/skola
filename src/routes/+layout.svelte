@@ -274,7 +274,7 @@
 	.shell:has(:global(.action-bar)) {
 		display: flex;
 		flex-direction: column;
-		min-height: 100dvh;
+		min-height: var(--page-height);
 	}
 
 	main:has(:global(.action-bar)) {
@@ -294,12 +294,12 @@
 
 	/* In a browser there are no window buttons to leave room for, and the bar is shorter. */
 	.desktop {
-		--titlebar-height: 44px;
+		--titlebar-height: 52px;
 		--window-buttons-width: var(--space-4);
 
 		display: flex;
 		flex-direction: column;
-		height: 100dvh;
+		height: var(--page-height);
 		overflow: hidden;
 	}
 
@@ -380,7 +380,7 @@
 	.shell.full-page {
 		display: flex;
 		flex-direction: column;
-		height: 100dvh;
+		height: var(--page-height);
 	}
 
 	main.full-page,
@@ -422,7 +422,7 @@
 
 		display: flex;
 		flex-direction: row;
-		height: 100dvh;
+		height: var(--page-height);
 		overflow: hidden;
 	}
 
