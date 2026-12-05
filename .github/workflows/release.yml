@@ -34,8 +34,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: >
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"
-          --title "Skola $GITHUB_REF_NAME"
-          --notes "Unsigned build. On first install, right-click Skola and choose Open. Updates install themselves."
+          --title "Skola $GITHUB_REF_NAME" --prerelease
+          --notes "Unsigned build."
 
   mac:
     needs: release
@@ -65,3 +65,14 @@ jobs:
           tauriScript: pnpm tauri
           args: --target universal-apple-darwin
           tagName: ${{ github.ref_name }}
+
+  feed:
+    needs: mac
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: gh release download "$GITHUB_REF_NAME" --pattern latest.json
+      - run: gh release view updater || gh release create updater --prerelease --title "Update feed" --notes "Update feed."
+      - run: gh release upload updater latest.json --clobber

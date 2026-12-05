@@ -53,7 +53,7 @@
 	"plugins": {
 		"updater": {
 			"pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDJBOTUzMzc3MUNDNUFFN0IKUldSN3JzVWNkek9WS2htK2V4MkQ2aE90bkE5cis1YkFkVEI0K1ZXeDVjR3U2aXpqQkpNdUtQM2QK",
-			"endpoints": ["https://github.com/h16nning/skola/releases/latest/download/latest.json"]
+			"endpoints": ["https://github.com/h16nning/skola/releases/download/updater/latest.json"]
 		}
 	}
 }
