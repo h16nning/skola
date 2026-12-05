@@ -3,6 +3,7 @@
 	import Markdown from '#lib/components/Markdown.svelte';
 	import MarkdownInput from '#lib/components/MarkdownInput.svelte';
 	import { isModEnter } from '#lib/keys.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = {
 		text: string;
@@ -43,7 +44,7 @@
 			bind:element={field}
 			bind:value={draft}
 			rows={1}
-			aria-label="Edit the answer"
+			aria-label={m.form_edit_answer()}
 			{onkeydown}
 			onblur={() => finish(true)}
 		/>

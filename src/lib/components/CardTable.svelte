@@ -12,7 +12,7 @@
 	import { getCards, searchCards } from '#lib/db/queries.ts';
 	import {
 		arrangeCards,
-		dueLabel,
+		dueShortLabel,
 		formatInterval,
 		formatPercent,
 		type CardSort
@@ -24,6 +24,7 @@
 	import KeyStar from '#lib/components/KeyStar.svelte';
 	import { showMenu } from '#lib/menu.ts';
 	import { VirtualRows } from '#lib/virtual.svelte.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	// A compact, Anki-style table of the cards: one line each, with their FSRS numbers in
 	// columns. It shares the filter, order and selection with the list, so switching keeps them.
@@ -57,29 +58,29 @@
 	// `key` names the column's class, which a narrow pane uses to drop the less needed ones.
 	type Column = { key: string; label: string; sort?: CardSort; title?: string };
 	const columns: Column[] = [
-		{ key: 'prompt', label: 'Prompt', sort: 'prompt' },
-		{ key: 'answer', label: 'Answer' },
-		{ key: 'due', label: 'Due', sort: 'due' },
+		{ key: 'prompt', label: m.table_col_prompt(), sort: 'prompt' },
+		{ key: 'answer', label: m.table_col_answer() },
+		{ key: 'due', label: m.table_col_due(), sort: 'due' },
 		{
 			key: 'difficulty',
-			label: 'Difficulty',
+			label: m.table_col_difficulty(),
 			sort: 'difficulty',
-			title: 'From 1, easy, to 10, hard'
+			title: m.table_difficulty_hint()
 		},
 		{
 			key: 'stability',
-			label: 'Stability',
+			label: m.table_col_stability(),
 			sort: 'stability',
-			title: 'How long until recall drops to 90%'
+			title: m.table_stability_hint()
 		},
 		{
 			key: 'recall',
-			label: 'Recall',
+			label: m.table_col_recall(),
 			sort: 'retrievability',
-			title: 'The chance of recalling it now'
+			title: m.table_recall_hint()
 		},
-		{ key: 'reviews', label: 'Reviews', sort: 'reps' },
-		{ key: 'lapses', label: 'Lapses', sort: 'lapses' }
+		{ key: 'reviews', label: m.table_col_reviews(), sort: 'reps' },
+		{ key: 'lapses', label: m.table_col_lapses(), sort: 'lapses' }
 	];
 
 	// A header sorts by its column; clicked again, it turns the order round.
@@ -279,7 +280,9 @@
 						!!$selectedCards?.some((card) => card.tags.length)
 					),
 					{
-						label: `${allRetired ? 'Unretire' : 'Retire'} ${multiSelection.size} Cards`,
+						label: allRetired
+							? m.table_unretire_count({ count: multiSelection.size })
+							: m.table_retire_count({ count: multiSelection.size }),
 						shortcut: 'CmdOrCtrl+Backspace',
 						separatorBefore: true,
 						onSelect: () => void retireSelection()
@@ -311,7 +314,7 @@
 		);
 	}
 
-	const due = (card: Card) => dueLabel(card, now).replace('due ', '').replace(' days', 'd');
+	const due = (card: Card) => dueShortLabel(card, now);
 	const fresh = (card: Card) => card.lastReviewedAt === null;
 </script>
 
@@ -319,7 +322,7 @@
 
 {#if $cards?.length === 0}
 	<div class="empty-state">
-		<p>No cards</p>
+		<p>{m.table_empty()}</p>
 	</div>
 {:else}
 	<div class="card-table">
@@ -381,7 +384,7 @@
 									draggable="false"
 									onclick={(event) => event.preventDefault()}
 								>
-									{toPlainText(card.prompt, { images: false }) || 'Image'}
+									{toPlainText(card.prompt, { images: false }) || m.table_image()}
 								</a>
 								{#if !card.retired}<KeyStar id={card.id} key={card.key} />{/if}
 							</div>

@@ -5,6 +5,7 @@
 	import { exportData } from '#lib/db/queries.ts';
 	import { settingsWindow } from '#lib/desktop.ts';
 	import SettingsRow from '#lib/components/SettingsRow.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	let notice = $state('');
 	let importInput = $state<HTMLInputElement>();
@@ -25,22 +26,18 @@
 		if (!file) return;
 		try {
 			const added = await importData(file);
-			notice = `Imported ${added} ${added === 1 ? 'change' : 'changes'}.`;
+			notice = m.prefs_imported({ count: added });
 		} catch (error) {
-			notice = error instanceof Error ? error.message : 'Could not import the file.';
+			notice = error instanceof Error ? error.message : m.prefs_import_failed();
 		}
 	}
 </script>
 
 <section class="group">
-	<SettingsRow
-		plain
-		label="Backup"
-		hint="Cards and images in one file. Importing only adds what is missing."
-	>
+	<SettingsRow plain label={m.prefs_backup()} hint={m.prefs_backup_hint()}>
 		<span class="buttons">
-			<button onclick={exportFile}>Export</button>
-			<button onclick={() => importInput?.click()}>Import</button>
+			<button onclick={exportFile}>{m.prefs_export()}</button>
+			<button onclick={() => importInput?.click()}>{m.prefs_import()}</button>
 		</span>
 		<input
 			bind:this={importInput}
@@ -57,8 +54,8 @@
 
 {#if !settingsWindow}
 	<section class="group">
-		<SettingsRow plain label="Statistics" hint="Reviews, recall and what is coming up.">
-			<button onclick={() => goto(resolve('/stats'))}>Show Statistics</button>
+		<SettingsRow plain label={m.prefs_statistics()} hint={m.prefs_statistics_hint()}>
+			<button onclick={() => goto(resolve('/stats'))}>{m.prefs_show_statistics()}</button>
 		</SettingsRow>
 	</section>
 {/if}

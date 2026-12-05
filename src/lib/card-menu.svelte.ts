@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { desktop, openCardInfo } from '#lib/desktop.ts';
 import type { MenuItem } from '#lib/menu.ts';
 import { isDueToday } from '#lib/core/project.ts';
@@ -24,12 +25,12 @@ export async function setTagMenu(add: boolean, remove: boolean) {
 export function selectionTagItems(ids: string[], tagged: boolean): MenuItem[] {
 	return [
 		{
-			label: `Add Tags to ${ids.length} Cards…`,
+			label: m.lib_add_tags_to_cards({ count: ids.length }),
 			shortcut: TAG_SHORTCUT,
 			onSelect: () => tagCards(ids)
 		},
 		{
-			label: `Remove Tags from ${ids.length} Cards…`,
+			label: m.lib_remove_tags_from_cards({ count: ids.length }),
 			shortcut: UNTAG_SHORTCUT,
 			disabled: !tagged,
 			onSelect: () => tagCards(ids, 'remove')
@@ -111,40 +112,40 @@ export function cardMenuItems(
 ): MenuItem[] {
 	const tags: MenuItem[] = [
 		{
-			label: 'Add Tags…',
+			label: m.lib_menu_add_tags(),
 			shortcut: TAG_SHORTCUT,
 			separatorBefore: true,
 			onSelect: () => tagCards([card.id])
 		},
 		{
-			label: 'Remove Tags…',
+			label: m.lib_menu_remove_tags(),
 			shortcut: UNTAG_SHORTCUT,
 			disabled: !card.tags.length,
 			onSelect: () => tagCards([card.id], 'remove')
 		}
 	];
 	return [
-		{ label: 'Extend…', shortcut: 'CmdOrCtrl+E', onSelect: actions.extend },
+		{ label: m.lib_menu_extend(), shortcut: 'CmdOrCtrl+E', onSelect: actions.extend },
 		...(card.retired
 			? [
 					...tags,
 					{
-						label: 'Unretire',
+						label: m.lib_menu_unretire(),
 						shortcut: 'CmdOrCtrl+Backspace',
 						separatorBefore: true,
 						onSelect: actions.unretire
 					}
 				]
 			: [
-					{ label: 'Split…', shortcut: 'Shift+CmdOrCtrl+S', onSelect: actions.split },
-					...(isDueToday(card) ? [{ label: 'Skip Today', onSelect: actions.skip }] : []),
+					{ label: m.lib_menu_split(), shortcut: 'Shift+CmdOrCtrl+S', onSelect: actions.split },
+					...(isDueToday(card) ? [{ label: m.lib_menu_skip_today(), onSelect: actions.skip }] : []),
 					{
-						label: card.key ? 'Unmark Key' : 'Mark as Key',
+						label: card.key ? m.lib_menu_unmark_key() : m.lib_menu_mark_key(),
 						onSelect: () => void setKey(card.id, !card.key)
 					},
 					...tags,
 					{
-						label: 'Retire',
+						label: m.lib_menu_retire(),
 						shortcut: 'CmdOrCtrl+Backspace',
 						separatorBefore: true,
 						onSelect: actions.retire
@@ -154,7 +155,7 @@ export function cardMenuItems(
 		...(desktop
 			? [
 					{
-						label: 'Get Info',
+						label: m.lib_menu_get_info(),
 						shortcut: 'CmdOrCtrl+I',
 						separatorBefore: true,
 						onSelect: () => void openCardInfo(card.id)

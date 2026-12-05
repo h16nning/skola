@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { desktop } from './desktop';
 import { request, type SyncServer } from './sync';
 
@@ -23,11 +24,11 @@ async function call(path: string, init: RequestInit, token?: string) {
 			...(token ? { authorization: `Bearer ${token}` } : {})
 		}
 	}).catch(() => {
-		throw new Error('Could not reach the Skola server');
+		throw new Error(m.lib_server_unreachable());
 	});
 	if (!response.ok) {
 		const body = (await response.json().catch(() => null)) as { error?: string } | null;
-		throw new Error(body?.error ?? `The Skola server answered ${response.status}`);
+		throw new Error(body?.error ?? m.lib_server_answered({ status: response.status }));
 	}
 	return response;
 }
@@ -71,12 +72,12 @@ export function deviceLabel(agent = navigator.userAgent) {
 				? 'Chrome'
 				: /Safari\//.test(agent)
 					? 'Safari'
-					: 'Browser';
-	return system ? `${browser} on ${system}` : browser;
+					: m.lib_device_browser();
+	return system ? m.lib_device_on({ browser, system }) : browser;
 }
 
 export async function exchangeSignInToken(token: string) {
-	if (!token) throw new Error('This is not a sign-in link');
+	if (!token) throw new Error(m.lib_not_sign_in_link());
 	const response = await call('/auth/exchange', {
 		method: 'POST',
 		body: JSON.stringify({ token, label: deviceLabel() })

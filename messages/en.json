@@ -4,13 +4,11 @@
 	"nav_capture": "Capture",
 	"nav_cards": "Cards",
 	"nav_settings": "Settings",
-
 	"greeting_night": "Good night",
 	"greeting_morning": "Good morning",
 	"greeting_afternoon": "Good afternoon",
 	"greeting_evening": "Good evening",
 	"greeting_named": "{greeting}, {name}",
-
 	"start_left": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -44,14 +42,12 @@
 	"start_nothing_due": "Nothing due today.",
 	"start_resume": "Resume",
 	"start_all": "Start all",
-
 	"settings_title": "Settings",
 	"settings_sync": "Sync",
 	"settings_review": "Review",
 	"settings_exams": "Exams",
 	"settings_appearance": "Appearance",
 	"settings_data": "Data",
-
 	"appearance_language": "Language",
 	"appearance_language_hint": "This device only.",
 	"appearance_language_system": "System",
@@ -62,5 +58,826 @@
 	"appearance_pure_black": "Pure black",
 	"appearance_typeface": "Typeface",
 	"appearance_typeface_hint": "A serif for card prompts and large headers. This device only.",
-	"appearance_serif_accents": "Serif accents"
+	"appearance_serif_accents": "Serif accents",
+	"capture_title": "Capture",
+	"capture_prompt": "Prompt",
+	"capture_answer": "Answer",
+	"capture_answer_placeholder": "Answer, or leave empty to answer it later",
+	"capture_tags": "Tags",
+	"common_save": "Save",
+	"capture_sign_in": "Sign in",
+	"capture_sign_in_busy": "Signing in…",
+	"capture_login_no_code": "This link has no sign-in code in it. Ask for a new link in Settings, under Sync.",
+	"capture_login_intro": "Sign in to your Skola account in this browser. Cards already here are added to it.",
+	"capture_login_signed_in_as": "This browser is signed in as {email}. Signing in again switches it to the account the link was sent to.",
+	"capture_login_mac_app": "Signing in the Mac app instead? Copy this page's address and paste it in the app under Settings, Sync.",
+	"capture_seed_title": "Dev: seed and profile",
+	"capture_seed_intro": "Only in pnpm dev on localhost with no sync server. Writes to this origin’s database alone; production keeps its own.",
+	"capture_seed_stats": [
+		{
+			"declarations": [
+				"input cards",
+				"input events",
+				"input megabytes",
+				"local cardsPlural = cards: plural"
+			],
+			"selectors": ["cardsPlural"],
+			"match": {
+				"cardsPlural=one": "{cards} card · {events} events · {megabytes} MB stored",
+				"cardsPlural=*": "{cards} cards · {events} events · {megabytes} MB stored"
+			}
+		}
+	],
+	"capture_seed_cards": "Cards",
+	"capture_seed_button": "Seed",
+	"capture_seed_model_button": "Seed cards for the model",
+	"capture_seed_remove_button": "Remove seeded cards",
+	"capture_seed_fake_vectors_label": "Cards with fake vectors",
+	"capture_seed_run_benchmarks": "Run benchmarks",
+	"capture_seed_seeded": [
+		{
+			"declarations": ["input count", "input ms", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Seeded {count} card in {ms} ms",
+				"countPlural=*": "Seeded {count} cards in {ms} ms"
+			}
+		}
+	],
+	"capture_seed_model_seeded": "Seeded cards for the language model",
+	"capture_seed_removed": "Removed seeded cards",
+	"capture_seed_bench_todays_queue": "Today’s queue",
+	"capture_seed_bench_todays_queue_tag": "Today’s queue, one tag",
+	"capture_seed_bench_all_cards": "All cards (list view)",
+	"capture_seed_bench_search": "Search \"zelle\"",
+	"capture_seed_bench_tag_tree": "Tag tree",
+	"capture_seed_bench_load_all": "Load every card into memory",
+	"capture_seed_bench_hint_first": "Writing hint, first pause (builds index)",
+	"capture_seed_bench_hint_next": "Writing hint, next pause (per keystroke)",
+	"capture_seed_bench_hint_vectors": "Writing hint with vectors, all cards (desktop)",
+	"capture_seed_bench_related_words": "Related cards, words only (all cards)",
+	"capture_seed_bench_related_vectors": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Related cards with vectors ({count} card, desktop)",
+				"countPlural=*": "Related cards with vectors ({count} cards, desktop)"
+			}
+		}
+	],
+	"capture_seed_results": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} result",
+				"countPlural=*": "{count} results"
+			}
+		}
+	],
+	"card_not_found": "Card not found.",
+	"card_skipped_until_tomorrow": "Skipped until tomorrow.",
+	"card_prompt": "Prompt",
+	"common_remove": "Remove",
+	"card_tags": "Tags",
+	"card_follow_up_added": "Follow-up card added.",
+	"card_split_done": "Card split.",
+	"card_no_answer_yet": "No answer yet.",
+	"card_extend": "Extend",
+	"card_split": "Split",
+	"card_skip_today": "Skip today",
+	"card_retire": "Retire",
+	"card_unretire": "Unretire",
+	"card_info_button": "Info",
+	"card_info_dialog": "Card info",
+	"common_done": "Done",
+	"card_related": "Related",
+	"card_parent": "Parent",
+	"card_child": "Child",
+	"card_past_answers": "Past answers",
+	"card_got_it": "Got it",
+	"card_missed": "Missed",
+	"card_mark_as_right": "Mark as right",
+	"card_no_answer": "No answer",
+	"card_got_wrong": "Got wrong",
+	"card_recall": "Recall",
+	"card_recall_title": "The chance of recalling it now",
+	"card_stability": "Stability",
+	"card_stability_title": "How long until recall drops to 90%",
+	"card_difficulty": "Difficulty",
+	"card_difficulty_title": "From 1 (easy) to 10 (hard)",
+	"card_difficulty_value": "{difficulty} of 10",
+	"card_reviews": "Reviews",
+	"card_reviews_missed": "{reps}, {lapses} missed",
+	"card_last_reviewed": "Last reviewed",
+	"card_created": "Created",
+	"card_info_window_title": "Card Info",
+	"card_info_title": "{prompt} Info",
+	"cards_all_cards": "All cards",
+	"cards_tag_count": "{count} tags",
+	"cards_reverse_order": "Reverse Order",
+	"cards_show_retired": "Show Retired Cards",
+	"cards_sort_by": "By {sort}",
+	"cards_view_label": "View",
+	"cards_view_list": "List",
+	"cards_view_table": "Table",
+	"cards_resize_list": "Resize list",
+	"cards_resize_hint": "Drag to resize, double-click to reset",
+	"cards_selected_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} card selected",
+				"countPlural=*": "{count} cards selected"
+			}
+		}
+	],
+	"cards_heading": "Cards",
+	"cards_none_selected": "No card selected",
+	"form_recent_searches": "Recent Searches",
+	"form_clear_recent_searches": "Clear Recent Searches",
+	"common_search": "Search",
+	"form_search_cards": "Search cards",
+	"form_split_into_cards": "Split into cards",
+	"form_card_number": "Card {number}",
+	"form_prompt": "Prompt",
+	"form_prompt_number": "Prompt {number}",
+	"form_answer": "Answer",
+	"form_answer_number": "Answer {number}",
+	"form_add_card": "Add card",
+	"form_split": "Split",
+	"common_cancel": "Cancel",
+	"form_add_image": "Add image",
+	"form_follow_up_card": "Follow-up card",
+	"form_edit_answer": "Edit the answer",
+	"home_reworded_notice": "Reworded. Its misses start afresh.",
+	"home_follow_up_added": "Follow-up card added.",
+	"home_review_title": "Review",
+	"home_position": "{current} of {total}",
+	"home_loading": "Loading",
+	"home_done_esc_title": "Done (Esc)",
+	"home_cards_reviewed": "Cards reviewed",
+	"home_your_answer": "Your answer",
+	"home_note_prompt": "What did you get wrong?",
+	"lib_add_tags_to_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Add Tags to {count} Card…",
+				"countPlural=*": "Add Tags to {count} Cards…"
+			}
+		}
+	],
+	"lib_remove_tags_from_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Remove Tags from {count} Card…",
+				"countPlural=*": "Remove Tags from {count} Cards…"
+			}
+		}
+	],
+	"lib_cards_selected": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Card",
+				"countPlural=*": "{count} Cards"
+			}
+		}
+	],
+	"lib_check_part_missing": "Part of it seems to be missing.",
+	"lib_check_same_meaning": "Same meaning, in other words.",
+	"lib_check_same_part_missing": "Close, but a part may be missing.",
+	"lib_check_wrong": "Not what the card says.",
+	"lib_could_not_encode_image": "Could not encode image",
+	"lib_detail_difficulty": "difficulty {value}",
+	"lib_detail_lapses": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} lapse",
+				"countPlural=*": "{count} lapses"
+			}
+		}
+	],
+	"lib_detail_recall": "recall {percent}",
+	"lib_detail_reviews": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} review",
+				"countPlural=*": "{count} reviews"
+			}
+		}
+	],
+	"lib_detail_stable": "stable {interval}",
+	"lib_differs_from_card": "Differs from the card: {parts}",
+	"lib_due_in_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "due in {count} day",
+				"countPlural=*": "due in {count} days"
+			}
+		}
+	],
+	"lib_due_today": "due today",
+	"lib_due_tomorrow": "due tomorrow",
+	"lib_group_later": "Later",
+	"lib_group_new": "New",
+	"lib_group_retired": "Retired",
+	"lib_group_today": "Today",
+	"lib_group_tomorrow": "Tomorrow",
+	"lib_hint_close_card": "Close to a card you have. Similar cards get mixed up:",
+	"lib_hint_definition": "A definition. A second card the other way round helps it stick.",
+	"lib_hint_gives_away": "The prompt gives the answer away.",
+	"lib_hint_list": "Lists are hard to remember. One card per item is easier to keep.",
+	"lib_hint_long_answer": "Long answers are hard to keep. Could it be shorter, or two cards?",
+	"lib_hint_two_questions": "Two questions in one prompt. One per card is easier to keep.",
+	"lib_hint_yes_no": "Yes or no is easy to guess. Asking for the thing itself is harder to fake.",
+	"lib_image": "Image",
+	"lib_in_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "in {count} day",
+				"countPlural=*": "in {count} days"
+			}
+		}
+	],
+	"lib_interval_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} day",
+				"countPlural=*": "{count} days"
+			}
+		}
+	],
+	"lib_interval_months": "{count} mo",
+	"lib_interval_years": "{count} y",
+	"lib_menu_add_tags": "Add Tags…",
+	"lib_menu_extend": "Extend…",
+	"lib_menu_get_info": "Get Info",
+	"lib_menu_mark_key": "Mark as Key",
+	"lib_menu_remove_tags": "Remove Tags…",
+	"lib_menu_retire": "Retire",
+	"lib_menu_skip_today": "Skip Today",
+	"lib_menu_split": "Split…",
+	"lib_menu_unmark_key": "Unmark Key",
+	"lib_menu_unretire": "Unretire",
+	"lib_missing_list": "Missing: {parts}",
+	"lib_missing_list_end": "Missing: {parts}.",
+	"lib_missing_list_spelled": "Missing: {parts}. {spelled}",
+	"lib_not_sign_in_link": "This is not a sign-in link",
+	"lib_not_signed_in": "This device is not signed in to a Skola account",
+	"lib_not_skola_export": "This is not a Skola export",
+	"lib_server_answered": "The Skola server answered {status}",
+	"lib_server_unreachable": "Could not reach the Skola server",
+	"lib_same_as_card": "Same as the card.",
+	"lib_spelled": "Spelled {slips}.",
+	"lib_spelled_not": "{right}, not {wrong}",
+	"lib_sort_created": "Date Added",
+	"lib_sort_difficulty": "Difficulty",
+	"lib_sort_due": "Due Date",
+	"lib_sort_lapses": "Lapses",
+	"lib_sort_prompt": "Prompt",
+	"lib_sort_recall": "Recall",
+	"lib_sort_reviewed": "Last Reviewed",
+	"lib_sort_reviews": "Reviews",
+	"lib_sort_stability": "Stability",
+	"lib_status_new": "new",
+	"lib_status_retired": "retired",
+	"lib_sync_no_events_accepted": "Server accepted none of the events",
+	"lib_sync_server_answered": "Server answered {status} for {path}",
+	"lib_sync_signed_out": "This device is no longer signed in. Sign in again.",
+	"lib_sync_token_rejected": "{url} did not accept the token",
+	"lib_sync_unreachable": "Could not reach the server",
+	"lib_today": "today",
+	"lib_tomorrow": "tomorrow",
+	"lib_voice_answer": "Voice answer",
+	"list_no_cards": "No cards",
+	"list_no_answer": "No answer",
+	"list_retire": "Retire",
+	"list_unretire": "Unretire",
+	"list_retire_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Retire {count} Card",
+				"countPlural=*": "Retire {count} Cards"
+			}
+		}
+	],
+	"list_unretire_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Unretire {count} Card",
+				"countPlural=*": "Unretire {count} Cards"
+			}
+		}
+	],
+	"misc_exam_no_cards": "No cards yet. Drop cards on the exam to add them.",
+	"misc_exam_unseen": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} card still to learn. Start them soon.",
+				"countPlural=*": "{count} cards still to learn. Start them soon."
+			}
+		}
+	],
+	"misc_exam_on_track": "On track. Keep up the daily reviews.",
+	"misc_exam_getting_there": "Getting there. Review what is due each day.",
+	"misc_exam_behind": "Behind for now. Review what is due each day.",
+	"misc_exam_label": "Exam",
+	"misc_exam_recall_title": "Expected recall on the day of the exam",
+	"misc_key_card_label": "Key card",
+	"misc_key_card_unmark": "Key card: aims for 95% recall. Click to unmark.",
+	"misc_key_card_mark": "Mark as key card",
+	"prefs_target_recall": "Target recall",
+	"prefs_target_recall_hint": "Chance you still remember a card when it is due. Higher means more reviews.",
+	"prefs_longest_interval": "Longest interval",
+	"prefs_longest_interval_hint": "Cards come back at least this often, for example before an exam.",
+	"prefs_save_reschedules": "Saving reschedules every card, on all your devices.",
+	"prefs_saving": "Saving…",
+	"prefs_use_defaults": "Use defaults",
+	"prefs_range_error": "Recall: {recall_min}–{recall_max}%. Interval: {interval_min}–{interval_max} days.",
+	"prefs_days": "days",
+	"prefs_speaking_time": "Speaking time",
+	"prefs_speaking_time_hint": "How long a spoken answer should take. Nudges come faster as it nears, then twice a second past it.",
+	"prefs_seconds": "seconds",
+	"prefs_exams": "Exams",
+	"prefs_over": " · over",
+	"common_name": "Name",
+	"prefs_exam_name_hint": "Cards under the tag come back in time, and aim for 95% recall in the last {weeks} weeks.",
+	"prefs_tag": "Tag",
+	"prefs_date": "Date",
+	"prefs_save_exam": "Save exam",
+	"prefs_add_exam": "Add exam",
+	"prefs_clear": "Clear",
+	"prefs_imported": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Imported {count} change.",
+				"countPlural=*": "Imported {count} changes."
+			}
+		}
+	],
+	"prefs_import_failed": "Could not import the file.",
+	"prefs_backup": "Backup",
+	"prefs_backup_hint": "Cards and images in one file. Importing only adds what is missing.",
+	"prefs_export": "Export",
+	"prefs_import": "Import",
+	"prefs_statistics": "Statistics",
+	"prefs_statistics_hint": "Reviews, recall and what is coming up.",
+	"prefs_show_statistics": "Show Statistics",
+	"prompt_label": "Prompt",
+	"prompt_click_to_edit": "Click to edit",
+	"prompt_too_much": "That is a lot for one card. Smaller cards are easier to keep.",
+	"prompt_missed_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Missed on {count} day now.",
+				"countPlural=*": "Missed on {count} days now."
+			}
+		}
+	],
+	"prompt_confused_intro": "Your answers belong to another card; sharper prompts keep the two apart:",
+	"prompt_ambiguous": "Your answers fit the prompt too. A prompt that asks for exactly this should help.",
+	"prompt_too_big": "Each time you had part of it. Split into smaller cards, it should stick.",
+	"prompt_not_understood": "It may not be understood yet. An example in the answer can help, or retire it for now.",
+	"prompt_keeps_slipping": "A card that keeps slipping usually needs rewording, not more practice.",
+	"prompt_reword": "Reword",
+	"prompt_split": "Split",
+	"prompt_retire": "Retire",
+	"prompt_your_answer": "Your answer",
+	"prompt_no_answer": "No answer",
+	"prompt_answer": "Answer",
+	"prompt_no_answer_add_one": "No answer yet. Add one to the card.",
+	"prompt_no_answer_yours_reference": "No answer yet. Yours becomes the reference.",
+	"prompt_last_mistake": "Last time you got wrong",
+	"review_new_count": "{count} new",
+	"review_due_count": "{count} due",
+	"review_exams_heading": "Exams",
+	"review_tags_heading": "Tags",
+	"review_hold_to_speak": "Hold to speak",
+	"review_hold_to_speak_answer": "Hold to speak your answer",
+	"review_no_microphone": "No microphone access",
+	"review_release_to_reveal": "Release to reveal",
+	"review_more": "More",
+	"review_use_my_answer": "Use my answer",
+	"review_reword": "Reword",
+	"review_extend": "Extend",
+	"review_split": "Split",
+	"review_retire": "Retire",
+	"review_missed": "Missed",
+	"review_interval_minutes": "{count} min",
+	"review_got_it": "Got it",
+	"review_next": "Next",
+	"review_reveal": "Reveal",
+	"common_undo": "Undo",
+	"review_paused": "Paused",
+	"review_left": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} card left.",
+				"countPlural=*": "{count} cards left."
+			}
+		}
+	],
+	"review_left_in_tags": [
+		{
+			"declarations": ["input count", "input tags", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} card left in {tags}.",
+				"countPlural=*": "{count} cards left in {tags}."
+			}
+		}
+	],
+	"review_due_heading": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} card due",
+				"countPlural=*": "{count} cards due"
+			}
+		}
+	],
+	"review_todays_review": "Today's review.",
+	"review_todays_review_in_tags": "Today's review in {tags}.",
+	"review_break_title": "Take a break",
+	"review_break_back": [
+		{
+			"declarations": [
+				"input count",
+				"input minutes",
+				"local countPlural = count: plural",
+				"local minutesPlural = minutes: plural"
+			],
+			"selectors": ["countPlural", "minutesPlural"],
+			"match": {
+				"countPlural=one minutesPlural=one": "{count} card comes back in {minutes} minute.",
+				"countPlural=one minutesPlural=*": "{count} card comes back in {minutes} minutes.",
+				"countPlural=* minutesPlural=one": "{count} cards come back in {minutes} minute.",
+				"countPlural=* minutesPlural=*": "{count} cards come back in {minutes} minutes."
+			}
+		}
+	],
+	"review_review_now": "Review now",
+	"review_done_in_tags_title": "Done with {tags} for today",
+	"review_done_title": "Done for today",
+	"review_done_hint": "Cards that come due will appear here.",
+	"review_all_tags": "All tags",
+	"review_new_card": "New card",
+	"review_start": "Start",
+	"review_written_in": "Written in {date}. It may have changed since.",
+	"sidebar_hide_sidebar": "Hide Sidebar",
+	"sidebar_show_sidebar": "Show Sidebar",
+	"sidebar_hide_sidebar_shortcut": "Hide Sidebar (⌃⌘S)",
+	"sidebar_show_sidebar_shortcut": "Show Sidebar (⌃⌘S)",
+	"sidebar_resize": "Resize sidebar",
+	"sidebar_offline": "offline",
+	"sidebar_syncing": "syncing",
+	"sidebar_sync_failed": "sync failed",
+	"sidebar_to_sync": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} to sync",
+				"countPlural=*": "{count} to sync"
+			}
+		}
+	],
+	"sidebar_synced": "synced",
+	"sidebar_last_synced": "Last synced {time}",
+	"sidebar_statistics": "Statistics",
+	"sidebar_due_today": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} due today",
+				"countPlural=*": "{count} due today"
+			}
+		}
+	],
+	"sidebar_nothing_due": "Nothing due",
+	"sidebar_selected": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} selected",
+				"countPlural=*": "{count} selected"
+			}
+		}
+	],
+	"sidebar_set_up_sync": "Set up sync",
+	"stats_title": "Statistics",
+	"stats_year_heading": "The past year",
+	"stats_cards_heading": "Cards",
+	"stats_coming_heading": "Coming up",
+	"stats_tomorrow": "Tomorrow",
+	"stats_tomorrow_short": "Tmrw",
+	"stats_lead_reviewed": "Today you reviewed {cards} and recalled {recall}.",
+	"stats_lead_none": "Nothing reviewed today yet.",
+	"stats_lead_added": "{cards} added.",
+	"stats_heatmap_label": "Reviews per day over the past year: studied on {days}",
+	"stats_day_reviewed": "{date}: {reviews}, {recall} recalled",
+	"stats_day_none": "{date}: no reviews",
+	"stats_legend_less": "Less",
+	"stats_legend_more": "More",
+	"stats_caption_studied": "Studied on {days} in the past year.",
+	"stats_caption_recalled": "Studied on {days} in the past year, recalling {recall} of {reviews}.",
+	"stats_streak": "{days} in a row.",
+	"stats_split_label": "Of {cards} in review: {fresh} new, {learning} learning, {mature} known well",
+	"stats_key_new": "{count} new",
+	"stats_key_learning": "{count} learning",
+	"stats_key_mature": "{count} known well",
+	"stats_key_mature_title": "Remembered for {days} days or more",
+	"stats_struggling": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} card keeps slipping and may need rewording.",
+				"countPlural=*": "{count} cards keep slipping and may need rewording."
+			}
+		}
+	],
+	"stats_struggling_title": "Missed on three study days since last reworded",
+	"stats_cards_none": "No cards in review yet.",
+	"stats_forecast_label": "{cards} due over the next week",
+	"stats_forecast_title": "{day}: {cards} due",
+	"stats_all_time": "{reviews} over {days} in all, {recall} recalled.",
+	"stats_retired": "{cards} retired.",
+	"stats_card_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} card",
+				"countPlural=*": "{count} cards"
+			}
+		}
+	],
+	"stats_review_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} review",
+				"countPlural=*": "{count} reviews"
+			}
+		}
+	],
+	"stats_day_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} day",
+				"countPlural=*": "{count} days"
+			}
+		}
+	],
+	"stats_study_day_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} study day",
+				"countPlural=*": "{count} study days"
+			}
+		}
+	],
+	"sync_account": "Account",
+	"sync_plan": "Plan",
+	"sync_storage": "Storage",
+	"sync_storage_used": "{used} of {limit}",
+	"sync_shared_model": "Shared model",
+	"sync_model_resets": "Counts start over at {time}.",
+	"sync_calls_today_unlimited": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} call today, no limit",
+				"countPlural=*": "{count} calls today, no limit"
+			}
+		}
+	],
+	"sync_calls_today_limited": [
+		{
+			"declarations": ["input used", "input limit", "local limitPlural = limit: plural"],
+			"selectors": ["limitPlural"],
+			"match": {
+				"limitPlural=one": "{used} of {limit} call today",
+				"limitPlural=*": "{used} of {limit} calls today"
+			}
+		}
+	],
+	"sync_syncing": "Syncing…",
+	"sync_now": "Sync now",
+	"sync_sign_out": "Sign out",
+	"sync_devices": "Devices",
+	"sync_this_device": "this device",
+	"sync_device_last_synced": "last synced {date}",
+	"sync_device_not_synced": "not synced yet",
+	"sync_skola_account": "Skola account",
+	"sync_link_sent": "If {address} has an account, a sign-in link is on its way.",
+	"sync_sign_in_hint": "We mail you a link that signs this device in. No password.",
+	"sync_send_again": "Send again",
+	"sync_send_link": "Send link",
+	"sync_link": "Link",
+	"sync_link_hint_desktop": "Copy the link from the mail and paste it here.",
+	"sync_link_hint_browser": "Open the link from the mail in this browser, or paste it here.",
+	"sync_sign_in": "Sign in",
+	"sync_own_server": "Own server",
+	"sync_token": "Token",
+	"sync_token_placeholder": "SKOLA_SYNC_TOKEN on the server",
+	"sync_save_and_sync": "Save and sync",
+	"sync_synced_at": "Synced {date}",
+	"sync_not_synced_yet": "Not synced yet",
+	"sync_changes_waiting": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} change waiting",
+				"countPlural=*": "{count} changes waiting"
+			}
+		}
+	],
+	"sync_all_up_to_date": "all up to date",
+	"sync_local_only": "Without an account or a server, cards stay on this device.",
+	"sync_failed": "Sync failed: {error}",
+	"table_col_prompt": "Prompt",
+	"table_col_answer": "Answer",
+	"table_col_due": "Due",
+	"table_col_difficulty": "Difficulty",
+	"table_col_stability": "Stability",
+	"table_col_recall": "Recall",
+	"table_col_reviews": "Reviews",
+	"table_col_lapses": "Lapses",
+	"table_difficulty_hint": "From 1, easy, to 10, hard",
+	"table_stability_hint": "How long until recall drops to 90%",
+	"table_recall_hint": "The chance of recalling it now",
+	"table_empty": "No cards",
+	"table_image": "Image",
+	"table_retire_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Retire {count} Card",
+				"countPlural=*": "Retire {count} Cards"
+			}
+		}
+	],
+	"table_unretire_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Unretire {count} Card",
+				"countPlural=*": "Unretire {count} Cards"
+			}
+		}
+	],
+	"tagfield_placeholder": "Add a tag",
+	"tagfield_pin": "Pin",
+	"tagfield_unpin": "Unpin",
+	"tagfield_remove_tag": "Remove Tag",
+	"tagfield_pinned_title": "Pinned: stays for the next card and for Review",
+	"tagfield_pin_hint_desktop": "Double-click to pin for the next card and for Review",
+	"tagfield_pin_hint_touch": "Tap to pin for the next card and for Review",
+	"tagfield_pin_aria": "Pin {tag}",
+	"tagfield_remove_aria": "Remove {tag}",
+	"tagfield_new_tag": "New Tag “{tag}”",
+	"tagfield_suggestion_label": "Tag suggestion",
+	"tagfield_looks_like": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} card looks like",
+				"countPlural=*": "{count} cards look like"
+			}
+		}
+	],
+	"tagfield_review": "Review",
+	"tagfield_review_label": "Review tag suggestion",
+	"tagfield_not_these": "Not these",
+	"common_add": "Add",
+	"tagfield_add_heading": "Add {tag}",
+	"tagfield_add_to_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Add to {count} card",
+				"countPlural=*": "Add to {count} cards"
+			}
+		}
+	],
+	"tags_exams": "Exams",
+	"tags_label": "Tags",
+	"tags_rename": "Rename Tag",
+	"tags_delete": "Delete Tag",
+	"tags_all_cards": "All Cards",
+	"tags_nesting_hint": "Tags with a slash nest, like biologie/zellbiologie.",
+	"tags_collapse": "Collapse {name}",
+	"tags_expand": "Expand {name}",
+	"tags_name_label": "Tag name",
+	"tags_delete_title": "Delete the tag “{path}”?",
+	"tags_delete_message": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "It comes off {count} card. The card itself stays.",
+				"countPlural=*": "It comes off {count} cards. The cards themselves stay."
+			}
+		}
+	],
+	"tags_delete_message_nested": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "It and the tags under it come off {count} card. The card itself stays.",
+				"countPlural=*": "It and the tags under it come off {count} cards. The cards themselves stay."
+			}
+		}
+	],
+	"tags_remove_label": "Remove tags",
+	"tags_add_label": "Add tags",
+	"tags_remove_heading": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Remove Tags from Card",
+				"countPlural=*": "Remove Tags from {count} Cards"
+			}
+		}
+	],
+	"tags_add_heading": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Add Tags to Card",
+				"countPlural=*": "Add Tags to {count} Cards"
+			}
+		}
+	],
+	"tags_no_tags": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "This card has no tags.",
+				"countPlural=*": "These cards have no tags."
+			}
+		}
+	],
+	"tags_count_all": "all",
+	"tags_count_of": "{count} of {total}",
+	"tags_add_field_label": "Tags to add",
+	"tags_add_placeholder": "Type a tag",
+	"common_delete": "Delete",
+	"lib_due_today_short": "today",
+	"lib_due_tomorrow_short": "tomorrow",
+	"lib_due_in_days_short": "in {count}d",
+	"lib_device_browser": "Browser",
+	"lib_device_on": "{browser} on {system}",
+	"prefs_exam_name_placeholder": "e.g. Anatomy final",
+	"prefs_exam_tag_placeholder": "e.g. anatomy"
 }

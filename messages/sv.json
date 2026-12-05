@@ -4,36 +4,50 @@
 	"nav_capture": "Fånga",
 	"nav_cards": "Kort",
 	"nav_settings": "Inställningar",
-
 	"greeting_night": "God natt",
 	"greeting_morning": "God morgon",
 	"greeting_afternoon": "God eftermiddag",
 	"greeting_evening": "God kväll",
 	"greeting_named": "{greeting}, {name}",
-
-	"start_left": "{count} kort kvar i den här omgången.",
-	"start_due": "{count} kort att repetera i dag.",
+	"start_left": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort kvar i den här omgången.",
+				"countPlural=*": "{count} kort kvar i den här omgången."
+			}
+		}
+	],
+	"start_due": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort att repetera i dag.",
+				"countPlural=*": "{count} kort att repetera i dag."
+			}
+		}
+	],
 	"start_due_fresh": [
 		{
-			"declarations": ["input count", "input fresh", "local freshPlural = fresh: plural"],
-			"selectors": ["freshPlural"],
+			"declarations": ["input count", "input fresh", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
 			"match": {
-				"freshPlural=one": "{count} kort att repetera i dag, varav {fresh} nytt.",
-				"freshPlural=*": "{count} kort att repetera i dag, varav {fresh} nya."
+				"countPlural=one": "{count} kort att repetera i dag, varav {fresh} nytt.",
+				"countPlural=*": "{count} kort att repetera i dag, varav {fresh} nya."
 			}
 		}
 	],
 	"start_nothing_due": "Inget att repetera i dag.",
 	"start_resume": "Fortsätt",
 	"start_all": "Starta alla",
-
 	"settings_title": "Inställningar",
 	"settings_sync": "Synk",
 	"settings_review": "Repetition",
 	"settings_exams": "Tentor",
 	"settings_appearance": "Utseende",
 	"settings_data": "Data",
-
 	"appearance_language": "Språk",
 	"appearance_language_hint": "Bara på den här enheten.",
 	"appearance_language_system": "System",
@@ -44,5 +58,826 @@
 	"appearance_pure_black": "Helsvart",
 	"appearance_typeface": "Typsnitt",
 	"appearance_typeface_hint": "Ett serifftypsnitt för kortfrågor och stora rubriker. Bara på den här enheten.",
-	"appearance_serif_accents": "Serifaccenter"
+	"appearance_serif_accents": "Serifaccenter",
+	"capture_title": "Fånga",
+	"capture_prompt": "Fråga",
+	"capture_answer": "Svar",
+	"capture_answer_placeholder": "Svar, eller lämna tomt och svara senare",
+	"capture_tags": "Taggar",
+	"common_save": "Spara",
+	"capture_sign_in": "Logga in",
+	"capture_sign_in_busy": "Loggar in…",
+	"capture_login_no_code": "Den här länken innehåller ingen inloggningskod. Be om en ny länk i Inställningar, under Synk.",
+	"capture_login_intro": "Logga in på ditt Skola-konto i den här webbläsaren. Kort som redan finns här läggs till i kontot.",
+	"capture_login_signed_in_as": "Den här webbläsaren är inloggad som {email}. Om du loggar in igen byter den till kontot som länken skickades till.",
+	"capture_login_mac_app": "Loggar du in i Mac-appen i stället? Kopiera den här sidans adress och klistra in den i appen under Inställningar, Synk.",
+	"capture_seed_title": "Dev: seed och profil",
+	"capture_seed_intro": "Bara i pnpm dev på localhost utan synkserver. Skriver enbart till den här origins databas; produktion har sin egen.",
+	"capture_seed_stats": [
+		{
+			"declarations": [
+				"input cards",
+				"input events",
+				"input megabytes",
+				"local cardsPlural = cards: plural"
+			],
+			"selectors": ["cardsPlural"],
+			"match": {
+				"cardsPlural=one": "{cards} kort · {events} händelser · {megabytes} MB lagrat",
+				"cardsPlural=*": "{cards} kort · {events} händelser · {megabytes} MB lagrat"
+			}
+		}
+	],
+	"capture_seed_cards": "Kort",
+	"capture_seed_button": "Seeda",
+	"capture_seed_model_button": "Seeda kort för modellen",
+	"capture_seed_remove_button": "Ta bort seedade kort",
+	"capture_seed_fake_vectors_label": "Kort med falska vektorer",
+	"capture_seed_run_benchmarks": "Kör benchmarks",
+	"capture_seed_seeded": [
+		{
+			"declarations": ["input count", "input ms", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Seedade {count} kort på {ms} ms",
+				"countPlural=*": "Seedade {count} kort på {ms} ms"
+			}
+		}
+	],
+	"capture_seed_model_seeded": "Seedade kort för språkmodellen",
+	"capture_seed_removed": "Tog bort seedade kort",
+	"capture_seed_bench_todays_queue": "Dagens kö",
+	"capture_seed_bench_todays_queue_tag": "Dagens kö, en tagg",
+	"capture_seed_bench_all_cards": "Alla kort (listvy)",
+	"capture_seed_bench_search": "Sök \"zelle\"",
+	"capture_seed_bench_tag_tree": "Taggträd",
+	"capture_seed_bench_load_all": "Läs in alla kort i minnet",
+	"capture_seed_bench_hint_first": "Skrivtips, första pausen (bygger index)",
+	"capture_seed_bench_hint_next": "Skrivtips, nästa paus (per tangenttryckning)",
+	"capture_seed_bench_hint_vectors": "Skrivtips med vektorer, alla kort (dator)",
+	"capture_seed_bench_related_words": "Relaterade kort, bara ord (alla kort)",
+	"capture_seed_bench_related_vectors": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Relaterade kort med vektorer ({count} kort, dator)",
+				"countPlural=*": "Relaterade kort med vektorer ({count} kort, dator)"
+			}
+		}
+	],
+	"capture_seed_results": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} resultat",
+				"countPlural=*": "{count} resultat"
+			}
+		}
+	],
+	"card_not_found": "Kortet hittades inte.",
+	"card_skipped_until_tomorrow": "Hoppat över till i morgon.",
+	"card_prompt": "Fråga",
+	"common_remove": "Ta bort",
+	"card_tags": "Taggar",
+	"card_follow_up_added": "Uppföljningskort tillagt.",
+	"card_split_done": "Kortet delades.",
+	"card_no_answer_yet": "Inget svar än.",
+	"card_extend": "Utöka",
+	"card_split": "Dela",
+	"card_skip_today": "Hoppa över i dag",
+	"card_retire": "Arkivera",
+	"card_unretire": "Avarkivera",
+	"card_info_button": "Info",
+	"card_info_dialog": "Kortinfo",
+	"common_done": "Klar",
+	"card_related": "Relaterade",
+	"card_parent": "Överordnat",
+	"card_child": "Underordnat",
+	"card_past_answers": "Tidigare svar",
+	"card_got_it": "Kunde det",
+	"card_missed": "Missade",
+	"card_mark_as_right": "Markera som rätt",
+	"card_no_answer": "Inget svar",
+	"card_got_wrong": "Svarade fel",
+	"card_recall": "Minne",
+	"card_recall_title": "Chansen att minnas det just nu",
+	"card_stability": "Stabilitet",
+	"card_stability_title": "Hur länge tills minnet sjunker till 90 %",
+	"card_difficulty": "Svårighet",
+	"card_difficulty_title": "Från 1 (lätt) till 10 (svårt)",
+	"card_difficulty_value": "{difficulty} av 10",
+	"card_reviews": "Repetitioner",
+	"card_reviews_missed": "{reps}, {lapses} missade",
+	"card_last_reviewed": "Senast repeterat",
+	"card_created": "Skapat",
+	"card_info_window_title": "Kortinfo",
+	"card_info_title": "Info om {prompt}",
+	"cards_all_cards": "Alla kort",
+	"cards_tag_count": "{count} taggar",
+	"cards_reverse_order": "Omvänd ordning",
+	"cards_show_retired": "Visa arkiverade kort",
+	"cards_sort_by": "Efter {sort}",
+	"cards_view_label": "Vy",
+	"cards_view_list": "Lista",
+	"cards_view_table": "Tabell",
+	"cards_resize_list": "Ändra listans storlek",
+	"cards_resize_hint": "Dra för att ändra storlek, dubbelklicka för att återställa",
+	"cards_selected_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort markerat",
+				"countPlural=*": "{count} kort markerade"
+			}
+		}
+	],
+	"cards_heading": "Kort",
+	"cards_none_selected": "Inget kort markerat",
+	"form_recent_searches": "Senaste sökningar",
+	"form_clear_recent_searches": "Rensa senaste sökningar",
+	"common_search": "Sök",
+	"form_search_cards": "Sök kort",
+	"form_split_into_cards": "Dela upp i kort",
+	"form_card_number": "Kort {number}",
+	"form_prompt": "Fråga",
+	"form_prompt_number": "Fråga {number}",
+	"form_answer": "Svar",
+	"form_answer_number": "Svar {number}",
+	"form_add_card": "Lägg till kort",
+	"form_split": "Dela",
+	"common_cancel": "Avbryt",
+	"form_add_image": "Lägg till bild",
+	"form_follow_up_card": "Uppföljningskort",
+	"form_edit_answer": "Redigera svaret",
+	"home_reworded_notice": "Omformulerat. Missarna börjar om.",
+	"home_follow_up_added": "Uppföljningskort tillagt.",
+	"home_review_title": "Repetera",
+	"home_position": "{current} av {total}",
+	"home_loading": "Laddar",
+	"home_done_esc_title": "Klar (Esc)",
+	"home_cards_reviewed": "Repeterade kort",
+	"home_your_answer": "Ditt svar",
+	"home_note_prompt": "Vad svarade du fel på?",
+	"lib_add_tags_to_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Lägg till taggar på {count} kort…",
+				"countPlural=*": "Lägg till taggar på {count} kort…"
+			}
+		}
+	],
+	"lib_remove_tags_from_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Ta bort taggar från {count} kort…",
+				"countPlural=*": "Ta bort taggar från {count} kort…"
+			}
+		}
+	],
+	"lib_cards_selected": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort",
+				"countPlural=*": "{count} kort"
+			}
+		}
+	],
+	"lib_check_part_missing": "Det verkar saknas en del.",
+	"lib_check_same_meaning": "Samma betydelse, med andra ord.",
+	"lib_check_same_part_missing": "Nära, men en del kan saknas.",
+	"lib_check_wrong": "Inte vad kortet säger.",
+	"lib_could_not_encode_image": "Det gick inte att koda bilden",
+	"lib_detail_difficulty": "svårighet {value}",
+	"lib_detail_lapses": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} miss",
+				"countPlural=*": "{count} missar"
+			}
+		}
+	],
+	"lib_detail_recall": "minne {percent}",
+	"lib_detail_reviews": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} repetition",
+				"countPlural=*": "{count} repetitioner"
+			}
+		}
+	],
+	"lib_detail_stable": "stabil {interval}",
+	"lib_differs_from_card": "Skiljer sig från kortet: {parts}",
+	"lib_due_in_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "ska repeteras om {count} dag",
+				"countPlural=*": "ska repeteras om {count} dagar"
+			}
+		}
+	],
+	"lib_due_today": "ska repeteras i dag",
+	"lib_due_tomorrow": "ska repeteras i morgon",
+	"lib_group_later": "Senare",
+	"lib_group_new": "Nya",
+	"lib_group_retired": "Arkiverade",
+	"lib_group_today": "I dag",
+	"lib_group_tomorrow": "I morgon",
+	"lib_hint_close_card": "Liknar ett kort du har. Liknande kort blandas lätt ihop:",
+	"lib_hint_definition": "En definition. Ett andra kort åt andra hållet hjälper den att fastna.",
+	"lib_hint_gives_away": "Frågan avslöjar svaret.",
+	"lib_hint_list": "Listor är svåra att komma ihåg. Ett kort per punkt är lättare att behålla.",
+	"lib_hint_long_answer": "Långa svar är svåra att behålla. Kan det vara kortare, eller bli två kort?",
+	"lib_hint_two_questions": "Två frågor i en. En per kort är lättare att behålla.",
+	"lib_hint_yes_no": "Ja eller nej är lätt att gissa. Att fråga efter själva saken är svårare att gissa sig till.",
+	"lib_image": "Bild",
+	"lib_in_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "om {count} dag",
+				"countPlural=*": "om {count} dagar"
+			}
+		}
+	],
+	"lib_interval_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} dag",
+				"countPlural=*": "{count} dagar"
+			}
+		}
+	],
+	"lib_interval_months": "{count} mån",
+	"lib_interval_years": "{count} år",
+	"lib_menu_add_tags": "Lägg till taggar…",
+	"lib_menu_extend": "Utöka…",
+	"lib_menu_get_info": "Visa info",
+	"lib_menu_mark_key": "Markera som nyckelkort",
+	"lib_menu_remove_tags": "Ta bort taggar…",
+	"lib_menu_retire": "Arkivera",
+	"lib_menu_skip_today": "Hoppa över i dag",
+	"lib_menu_split": "Dela…",
+	"lib_menu_unmark_key": "Avmarkera nyckelkort",
+	"lib_menu_unretire": "Avarkivera",
+	"lib_missing_list": "Saknas: {parts}",
+	"lib_missing_list_end": "Saknas: {parts}.",
+	"lib_missing_list_spelled": "Saknas: {parts}. {spelled}",
+	"lib_not_sign_in_link": "Det här är inte en inloggningslänk",
+	"lib_not_signed_in": "Den här enheten är inte inloggad på ett Skola-konto",
+	"lib_not_skola_export": "Det här är inte en Skola-export",
+	"lib_server_answered": "Skola-servern svarade {status}",
+	"lib_server_unreachable": "Det gick inte att nå Skola-servern",
+	"lib_same_as_card": "Samma som kortet.",
+	"lib_spelled": "Stavat {slips}.",
+	"lib_spelled_not": "{right}, inte {wrong}",
+	"lib_sort_created": "Tillagd",
+	"lib_sort_difficulty": "Svårighet",
+	"lib_sort_due": "Förfallodatum",
+	"lib_sort_lapses": "Missar",
+	"lib_sort_prompt": "Fråga",
+	"lib_sort_recall": "Minne",
+	"lib_sort_reviewed": "Senast repeterad",
+	"lib_sort_reviews": "Repetitioner",
+	"lib_sort_stability": "Stabilitet",
+	"lib_status_new": "nytt",
+	"lib_status_retired": "arkiverat",
+	"lib_sync_no_events_accepted": "Servern accepterade inga av händelserna",
+	"lib_sync_server_answered": "Servern svarade {status} för {path}",
+	"lib_sync_signed_out": "Den här enheten är inte längre inloggad. Logga in igen.",
+	"lib_sync_token_rejected": "{url} accepterade inte token",
+	"lib_sync_unreachable": "Det gick inte att nå servern",
+	"lib_today": "i dag",
+	"lib_tomorrow": "i morgon",
+	"lib_voice_answer": "Röstsvar",
+	"list_no_cards": "Inga kort",
+	"list_no_answer": "Inget svar",
+	"list_retire": "Arkivera",
+	"list_unretire": "Avarkivera",
+	"list_retire_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Arkivera {count} kort",
+				"countPlural=*": "Arkivera {count} kort"
+			}
+		}
+	],
+	"list_unretire_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Avarkivera {count} kort",
+				"countPlural=*": "Avarkivera {count} kort"
+			}
+		}
+	],
+	"misc_exam_no_cards": "Inga kort än. Släpp kort på tentan för att lägga till dem.",
+	"misc_exam_unseen": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort återstår att lära sig. Börja snart.",
+				"countPlural=*": "{count} kort återstår att lära sig. Börja snart."
+			}
+		}
+	],
+	"misc_exam_on_track": "På rätt väg. Fortsätt med de dagliga repetitionerna.",
+	"misc_exam_getting_there": "Det går framåt. Repetera det som ska repeteras varje dag.",
+	"misc_exam_behind": "Efter just nu. Repetera det som ska repeteras varje dag.",
+	"misc_exam_label": "Tenta",
+	"misc_exam_recall_title": "Förväntat minne på tentadagen",
+	"misc_key_card_label": "Nyckelkort",
+	"misc_key_card_unmark": "Nyckelkort: siktar på 95 % minne. Klicka för att avmarkera.",
+	"misc_key_card_mark": "Markera som nyckelkort",
+	"prefs_target_recall": "Målminne",
+	"prefs_target_recall_hint": "Chansen att du fortfarande minns ett kort när det ska repeteras. Högre ger fler repetitioner.",
+	"prefs_longest_interval": "Längsta intervall",
+	"prefs_longest_interval_hint": "Korten kommer tillbaka minst så här ofta, till exempel inför en tenta.",
+	"prefs_save_reschedules": "När du sparar planeras alla kort om, på alla dina enheter.",
+	"prefs_saving": "Sparar…",
+	"prefs_use_defaults": "Använd standard",
+	"prefs_range_error": "Minne: {recall_min}–{recall_max} %. Intervall: {interval_min}–{interval_max} dagar.",
+	"prefs_days": "dagar",
+	"prefs_speaking_time": "Taltid",
+	"prefs_speaking_time_hint": "Hur lång tid ett muntligt svar ska ta. Påminnelserna kommer tätare när tiden närmar sig, och två gånger i sekunden efter den.",
+	"prefs_seconds": "sekunder",
+	"prefs_exams": "Tentor",
+	"prefs_over": " · över",
+	"common_name": "Namn",
+	"prefs_exam_name_hint": "Kort under taggen kommer tillbaka i tid och siktar på 95 % minne de sista {weeks} veckorna.",
+	"prefs_tag": "Tagg",
+	"prefs_date": "Datum",
+	"prefs_save_exam": "Spara tenta",
+	"prefs_add_exam": "Lägg till tenta",
+	"prefs_clear": "Rensa",
+	"prefs_imported": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Importerade {count} ändring.",
+				"countPlural=*": "Importerade {count} ändringar."
+			}
+		}
+	],
+	"prefs_import_failed": "Det gick inte att importera filen.",
+	"prefs_backup": "Säkerhetskopia",
+	"prefs_backup_hint": "Kort och bilder i en fil. Import lägger bara till det som saknas.",
+	"prefs_export": "Exportera",
+	"prefs_import": "Importera",
+	"prefs_statistics": "Statistik",
+	"prefs_statistics_hint": "Repetitioner, minne och vad som väntar.",
+	"prefs_show_statistics": "Visa statistik",
+	"prompt_label": "Fråga",
+	"prompt_click_to_edit": "Klicka för att redigera",
+	"prompt_too_much": "Det är mycket för ett kort. Mindre kort är lättare att behålla.",
+	"prompt_missed_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Missad {count} dag nu.",
+				"countPlural=*": "Missad {count} dagar nu."
+			}
+		}
+	],
+	"prompt_confused_intro": "Dina svar hör till ett annat kort; skarpare frågor håller isär de två:",
+	"prompt_ambiguous": "Dina svar passar även den här frågan. En fråga som ber om exakt det här borde hjälpa.",
+	"prompt_too_big": "Varje gång kunde du en del. Delat i mindre kort borde det fastna.",
+	"prompt_not_understood": "Det kanske inte är förstått än. Ett exempel i svaret kan hjälpa, eller arkivera kortet tills vidare.",
+	"prompt_keeps_slipping": "Ett kort som ständigt glider undan behöver oftast formuleras om, inte övas mer.",
+	"prompt_reword": "Formulera om",
+	"prompt_split": "Dela",
+	"prompt_retire": "Arkivera",
+	"prompt_your_answer": "Ditt svar",
+	"prompt_no_answer": "Inget svar",
+	"prompt_answer": "Svar",
+	"prompt_no_answer_add_one": "Inget svar än. Lägg till ett på kortet.",
+	"prompt_no_answer_yours_reference": "Inget svar än. Ditt blir referensen.",
+	"prompt_last_mistake": "Senast svarade du fel",
+	"review_new_count": "{count} nya",
+	"review_due_count": "{count} att repetera",
+	"review_exams_heading": "Tentor",
+	"review_tags_heading": "Taggar",
+	"review_hold_to_speak": "Håll för att tala",
+	"review_hold_to_speak_answer": "Håll för att tala ditt svar",
+	"review_no_microphone": "Ingen mikrofonåtkomst",
+	"review_release_to_reveal": "Släpp för att visa",
+	"review_more": "Mer",
+	"review_use_my_answer": "Använd mitt svar",
+	"review_reword": "Formulera om",
+	"review_extend": "Utöka",
+	"review_split": "Dela",
+	"review_retire": "Arkivera",
+	"review_missed": "Missade",
+	"review_interval_minutes": "{count} min",
+	"review_got_it": "Kunde det",
+	"review_next": "Nästa",
+	"review_reveal": "Visa",
+	"common_undo": "Ångra",
+	"review_paused": "Pausad",
+	"review_left": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort kvar.",
+				"countPlural=*": "{count} kort kvar."
+			}
+		}
+	],
+	"review_left_in_tags": [
+		{
+			"declarations": ["input count", "input tags", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort kvar i {tags}.",
+				"countPlural=*": "{count} kort kvar i {tags}."
+			}
+		}
+	],
+	"review_due_heading": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort att repetera",
+				"countPlural=*": "{count} kort att repetera"
+			}
+		}
+	],
+	"review_todays_review": "Dagens repetition.",
+	"review_todays_review_in_tags": "Dagens repetition i {tags}.",
+	"review_break_title": "Ta en paus",
+	"review_break_back": [
+		{
+			"declarations": [
+				"input count",
+				"input minutes",
+				"local countPlural = count: plural",
+				"local minutesPlural = minutes: plural"
+			],
+			"selectors": ["countPlural", "minutesPlural"],
+			"match": {
+				"countPlural=one minutesPlural=one": "{count} kort kommer tillbaka om {minutes} minut.",
+				"countPlural=one minutesPlural=*": "{count} kort kommer tillbaka om {minutes} minuter.",
+				"countPlural=* minutesPlural=one": "{count} kort kommer tillbaka om {minutes} minut.",
+				"countPlural=* minutesPlural=*": "{count} kort kommer tillbaka om {minutes} minuter."
+			}
+		}
+	],
+	"review_review_now": "Repetera nu",
+	"review_done_in_tags_title": "Klar med {tags} för i dag",
+	"review_done_title": "Klart för i dag",
+	"review_done_hint": "Kort som ska repeteras dyker upp här.",
+	"review_all_tags": "Alla taggar",
+	"review_new_card": "Nytt kort",
+	"review_start": "Starta",
+	"review_written_in": "Skrivet {date}. Det kan ha ändrats sedan dess.",
+	"sidebar_hide_sidebar": "Dölj sidofält",
+	"sidebar_show_sidebar": "Visa sidofält",
+	"sidebar_hide_sidebar_shortcut": "Dölj sidofält (⌃⌘S)",
+	"sidebar_show_sidebar_shortcut": "Visa sidofält (⌃⌘S)",
+	"sidebar_resize": "Ändra sidofältets storlek",
+	"sidebar_offline": "offline",
+	"sidebar_syncing": "synkar",
+	"sidebar_sync_failed": "synk misslyckades",
+	"sidebar_to_sync": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} att synka",
+				"countPlural=*": "{count} att synka"
+			}
+		}
+	],
+	"sidebar_synced": "synkad",
+	"sidebar_last_synced": "Senast synkad {time}",
+	"sidebar_statistics": "Statistik",
+	"sidebar_due_today": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} att repetera i dag",
+				"countPlural=*": "{count} att repetera i dag"
+			}
+		}
+	],
+	"sidebar_nothing_due": "Inget att repetera",
+	"sidebar_selected": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} markerat",
+				"countPlural=*": "{count} markerade"
+			}
+		}
+	],
+	"sidebar_set_up_sync": "Ställ in synk",
+	"stats_title": "Statistik",
+	"stats_year_heading": "Det senaste året",
+	"stats_cards_heading": "Kort",
+	"stats_coming_heading": "Kommande",
+	"stats_tomorrow": "I morgon",
+	"stats_tomorrow_short": "I morgon",
+	"stats_lead_reviewed": "I dag repeterade du {cards} och mindes {recall}.",
+	"stats_lead_none": "Inget repeterat i dag än.",
+	"stats_lead_added": "{cards} tillagda.",
+	"stats_heatmap_label": "Repetitioner per dag under det senaste året: pluggat {days}",
+	"stats_day_reviewed": "{date}: {reviews}, {recall} mindes",
+	"stats_day_none": "{date}: inga repetitioner",
+	"stats_legend_less": "Färre",
+	"stats_legend_more": "Fler",
+	"stats_caption_studied": "Pluggat {days} under det senaste året.",
+	"stats_caption_recalled": "Pluggat {days} under det senaste året, mindes {recall} av {reviews}.",
+	"stats_streak": "{days} i rad.",
+	"stats_split_label": "Av {cards} i repetition: {fresh} nya, {learning} under inlärning, {mature} kan du väl",
+	"stats_key_new": "{count} nya",
+	"stats_key_learning": "{count} under inlärning",
+	"stats_key_mature": "{count} kan du väl",
+	"stats_key_mature_title": "Ihågkommet i {days} dagar eller mer",
+	"stats_struggling": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort glider ständigt undan och kan behöva formuleras om.",
+				"countPlural=*": "{count} kort glider ständigt undan och kan behöva formuleras om."
+			}
+		}
+	],
+	"stats_struggling_title": "Missad på tre plugg�dagar sedan senaste omformulering",
+	"stats_cards_none": "Inga kort i repetition än.",
+	"stats_forecast_label": "{cards} att repetera den kommande veckan",
+	"stats_forecast_title": "{day}: {cards} att repetera",
+	"stats_all_time": "{reviews} under {days} totalt, {recall} mindes.",
+	"stats_retired": "{cards} arkiverade.",
+	"stats_card_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort",
+				"countPlural=*": "{count} kort"
+			}
+		}
+	],
+	"stats_review_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} repetition",
+				"countPlural=*": "{count} repetitioner"
+			}
+		}
+	],
+	"stats_day_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} dag",
+				"countPlural=*": "{count} dagar"
+			}
+		}
+	],
+	"stats_study_day_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} pluggdag",
+				"countPlural=*": "{count} pluggdagar"
+			}
+		}
+	],
+	"sync_account": "Konto",
+	"sync_plan": "Abonnemang",
+	"sync_storage": "Lagring",
+	"sync_storage_used": "{used} av {limit}",
+	"sync_shared_model": "Delad modell",
+	"sync_model_resets": "Räknarna nollställs {time}.",
+	"sync_calls_today_unlimited": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} anrop i dag, ingen gräns",
+				"countPlural=*": "{count} anrop i dag, ingen gräns"
+			}
+		}
+	],
+	"sync_calls_today_limited": [
+		{
+			"declarations": ["input used", "input limit", "local limitPlural = limit: plural"],
+			"selectors": ["limitPlural"],
+			"match": {
+				"limitPlural=one": "{used} av {limit} anrop i dag",
+				"limitPlural=*": "{used} av {limit} anrop i dag"
+			}
+		}
+	],
+	"sync_syncing": "Synkar…",
+	"sync_now": "Synka nu",
+	"sync_sign_out": "Logga ut",
+	"sync_devices": "Enheter",
+	"sync_this_device": "den här enheten",
+	"sync_device_last_synced": "senast synkad {date}",
+	"sync_device_not_synced": "inte synkad än",
+	"sync_skola_account": "Skola-konto",
+	"sync_link_sent": "Om {address} har ett konto är en inloggningslänk på väg.",
+	"sync_sign_in_hint": "Vi mejlar en länk som loggar in den här enheten. Inget lösenord.",
+	"sync_send_again": "Skicka igen",
+	"sync_send_link": "Skicka länk",
+	"sync_link": "Länk",
+	"sync_link_hint_desktop": "Kopiera länken från mejlet och klistra in den här.",
+	"sync_link_hint_browser": "Öppna länken från mejlet i den här webbläsaren, eller klistra in den här.",
+	"sync_sign_in": "Logga in",
+	"sync_own_server": "Egen server",
+	"sync_token": "Token",
+	"sync_token_placeholder": "SKOLA_SYNC_TOKEN på servern",
+	"sync_save_and_sync": "Spara och synka",
+	"sync_synced_at": "Synkad {date}",
+	"sync_not_synced_yet": "Inte synkad än",
+	"sync_changes_waiting": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} ändring väntar",
+				"countPlural=*": "{count} ändringar väntar"
+			}
+		}
+	],
+	"sync_all_up_to_date": "allt är uppdaterat",
+	"sync_local_only": "Utan konto eller server stannar korten på den här enheten.",
+	"sync_failed": "Synken misslyckades: {error}",
+	"table_col_prompt": "Fråga",
+	"table_col_answer": "Svar",
+	"table_col_due": "Förfaller",
+	"table_col_difficulty": "Svårighet",
+	"table_col_stability": "Stabilitet",
+	"table_col_recall": "Minne",
+	"table_col_reviews": "Repetitioner",
+	"table_col_lapses": "Missar",
+	"table_difficulty_hint": "Från 1, lätt, till 10, svårt",
+	"table_stability_hint": "Hur länge tills minnet sjunker till 90 %",
+	"table_recall_hint": "Chansen att minnas det just nu",
+	"table_empty": "Inga kort",
+	"table_image": "Bild",
+	"table_retire_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Arkivera {count} kort",
+				"countPlural=*": "Arkivera {count} kort"
+			}
+		}
+	],
+	"table_unretire_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Avarkivera {count} kort",
+				"countPlural=*": "Avarkivera {count} kort"
+			}
+		}
+	],
+	"tagfield_placeholder": "Lägg till en tagg",
+	"tagfield_pin": "Fäst",
+	"tagfield_unpin": "Lossa",
+	"tagfield_remove_tag": "Ta bort tagg",
+	"tagfield_pinned_title": "Fäst: stannar kvar för nästa kort och för repetition",
+	"tagfield_pin_hint_desktop": "Dubbelklicka för att fästa för nästa kort och för repetition",
+	"tagfield_pin_hint_touch": "Tryck för att fästa för nästa kort och för repetition",
+	"tagfield_pin_aria": "Fäst {tag}",
+	"tagfield_remove_aria": "Ta bort {tag}",
+	"tagfield_new_tag": "Ny tagg ”{tag}”",
+	"tagfield_suggestion_label": "Taggförslag",
+	"tagfield_looks_like": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort ser ut som",
+				"countPlural=*": "{count} kort ser ut som"
+			}
+		}
+	],
+	"tagfield_review": "Granska",
+	"tagfield_review_label": "Granska taggförslag",
+	"tagfield_not_these": "Inte dessa",
+	"common_add": "Lägg till",
+	"tagfield_add_heading": "Lägg till {tag}",
+	"tagfield_add_to_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Lägg till på {count} kort",
+				"countPlural=*": "Lägg till på {count} kort"
+			}
+		}
+	],
+	"tags_exams": "Tentor",
+	"tags_label": "Taggar",
+	"tags_rename": "Byt namn på tagg",
+	"tags_delete": "Ta bort tagg",
+	"tags_all_cards": "Alla kort",
+	"tags_nesting_hint": "Taggar med snedstreck nästlas, som biologie/zellbiologie.",
+	"tags_collapse": "Fäll ihop {name}",
+	"tags_expand": "Fäll ut {name}",
+	"tags_name_label": "Taggnamn",
+	"tags_delete_title": "Ta bort taggen ”{path}”?",
+	"tags_delete_message": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Den tas bort från {count} kort. Själva kortet finns kvar.",
+				"countPlural=*": "Den tas bort från {count} kort. Själva korten finns kvar."
+			}
+		}
+	],
+	"tags_delete_message_nested": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Den och taggarna under den tas bort från {count} kort. Själva kortet finns kvar.",
+				"countPlural=*": "Den och taggarna under den tas bort från {count} kort. Själva korten finns kvar."
+			}
+		}
+	],
+	"tags_remove_label": "Ta bort taggar",
+	"tags_add_label": "Lägg till taggar",
+	"tags_remove_heading": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Ta bort taggar från kortet",
+				"countPlural=*": "Ta bort taggar från {count} kort"
+			}
+		}
+	],
+	"tags_add_heading": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Lägg till taggar på kortet",
+				"countPlural=*": "Lägg till taggar på {count} kort"
+			}
+		}
+	],
+	"tags_no_tags": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Det här kortet har inga taggar.",
+				"countPlural=*": "De här korten har inga taggar."
+			}
+		}
+	],
+	"tags_count_all": "alla",
+	"tags_count_of": "{count} av {total}",
+	"tags_add_field_label": "Taggar att lägga till",
+	"tags_add_placeholder": "Skriv en tagg",
+	"common_delete": "Ta bort",
+	"lib_due_today_short": "idag",
+	"lib_due_tomorrow_short": "imorgon",
+	"lib_due_in_days_short": "om {count} d",
+	"lib_device_browser": "Webbläsare",
+	"lib_device_on": "{browser} på {system}",
+	"prefs_exam_name_placeholder": "t.ex. Slutprov i anatomi",
+	"prefs_exam_tag_placeholder": "t.ex. anatomi"
 }

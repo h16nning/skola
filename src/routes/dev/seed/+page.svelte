@@ -5,6 +5,7 @@
 	import { closestCard } from '#lib/hints.ts';
 	import { closeness } from '#lib/similarity.ts';
 	import { clearSeededCards, localCounts, seedCards, seedModelCards } from '#lib/dev/seed.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	let count = $state(20000);
 	let vectorCards = $state(2000);
@@ -34,26 +35,29 @@
 		run(async () => {
 			const started = performance.now();
 			await seedCards({ count }, (done) => (progress = `${done} / ${count}`));
-			progress = `Seeded ${count} cards in ${Math.round(performance.now() - started)} ms`;
+			progress = m.capture_seed_seeded({
+				count,
+				ms: Math.round(performance.now() - started)
+			});
 		});
 
 	const seedModel = () =>
 		run(async () => {
 			await seedModelCards();
-			progress = 'Seeded cards for the language model';
+			progress = m.capture_seed_model_seeded();
 		});
 
 	const clear = () =>
 		run(async () => {
 			await clearSeededCards();
-			progress = 'Removed seeded cards';
+			progress = m.capture_seed_removed();
 		});
 
 	async function time(name: string, task: () => unknown) {
 		const started = performance.now();
 		const result = await task();
 		const ms = Math.round(performance.now() - started);
-		const note = Array.isArray(result) ? `${result.length} results` : '';
+		const note = Array.isArray(result) ? m.capture_seed_results({ count: result.length }) : '';
 		timings = [...timings, { name, ms, note }];
 		console.log(`[bench] ${name}: ${ms} ms ${note}`);
 	}
@@ -72,62 +76,67 @@
 	const bench = () =>
 		run(async () => {
 			timings = [];
-			await time('Today’s queue', () => todaysQueue());
-			await time('Today’s queue, one tag', () => todaysQueue(['biochemie']));
-			await time('All cards (list view)', () => searchCards(''));
-			await time('Search "zelle"', () => searchCards('zelle'));
-			await time('Tag tree', async () => (await tagTreeOf()).total);
+			await time(m.capture_seed_bench_todays_queue(), () => todaysQueue());
+			await time(m.capture_seed_bench_todays_queue_tag(), () => todaysQueue(['biochemie']));
+			await time(m.capture_seed_bench_all_cards(), () => searchCards(''));
+			await time(m.capture_seed_bench_search(), () => searchCards('zelle'));
+			await time(m.capture_seed_bench_tag_tree(), async () => (await tagTreeOf()).total);
 			const cards = await db.cards.toArray();
-			await time('Load every card into memory', async () => db.cards.toArray());
+			await time(m.capture_seed_bench_load_all(), async () => db.cards.toArray());
 			const draft = { prompt: 'Wie wirkt insulin auf die leber zelle', answer: '' };
-			await time('Writing hint, first pause (builds index)', () => {
+			await time(m.capture_seed_bench_hint_first(), () => {
 				closestCard(draft, cards);
 				return [];
 			});
-			await time('Writing hint, next pause (per keystroke)', () => {
+			await time(m.capture_seed_bench_hint_next(), () => {
 				closestCard({ ...draft, prompt: `${draft.prompt} niere` }, cards);
 				return [];
 			});
 			const allVectors = fakeVectors(cards.map((card) => card.id));
-			await time('Writing hint with vectors, all cards (desktop)', () => {
+			await time(m.capture_seed_bench_hint_vectors(), () => {
 				closestCard(draft, cards, allVectors);
 				return [];
 			});
-			await time('Related cards, words only (all cards)', () => closeness(cards));
+			await time(m.capture_seed_bench_related_words(), () => closeness(cards));
 			const subset = cards.slice(0, vectorCards);
 			const vectors = fakeVectors(subset.map((card) => card.id));
-			await time(`Related cards with vectors (${subset.length} cards, desktop)`, () =>
+			await time(m.capture_seed_bench_related_vectors({ count: subset.length }), () =>
 				closeness(subset, {}, vectors)
 			);
 		});
 </script>
 
 <main>
-	<h1>Dev: seed and profile</h1>
+	<h1>{m.capture_seed_title()}</h1>
 	<p>
-		Only in <code>pnpm dev</code> on localhost with no sync server. Writes to this origin’s database alone;
-		production keeps its own.
+		{m.capture_seed_intro()}
 	</p>
 
 	{#if counts}
 		<p>
-			{counts.cards} cards · {counts.events} events · {(counts.bytes / 1e6).toFixed(1)} MB stored
+			{m.capture_seed_stats({
+				cards: counts.cards,
+				events: counts.events,
+				megabytes: (counts.bytes / 1e6).toFixed(1)
+			})}
 		</p>
 	{/if}
 
 	<p>
-		<label>Cards <input type="number" bind:value={count} min="1" step="1000" /></label>
-		<button onclick={seed} disabled={busy}>Seed</button>
-		<button onclick={seedModel} disabled={busy}>Seed cards for the model</button>
-		<button onclick={clear} disabled={busy}>Remove seeded cards</button>
+		<label>
+			{m.capture_seed_cards()} <input type="number" bind:value={count} min="1" step="1000" />
+		</label>
+		<button onclick={seed} disabled={busy}>{m.capture_seed_button()}</button>
+		<button onclick={seedModel} disabled={busy}>{m.capture_seed_model_button()}</button>
+		<button onclick={clear} disabled={busy}>{m.capture_seed_remove_button()}</button>
 	</p>
 
 	<p>
 		<label>
-			Cards with fake vectors
+			{m.capture_seed_fake_vectors_label()}
 			<input type="number" bind:value={vectorCards} min="0" step="500" />
 		</label>
-		<button onclick={bench} disabled={busy}>Run benchmarks</button>
+		<button onclick={bench} disabled={busy}>{m.capture_seed_run_benchmarks()}</button>
 	</p>
 
 	{#if progress}<p>{progress}</p>{/if}

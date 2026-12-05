@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { addTagsToCards } from './actions.ts';
 import { cardsView, multiSelection } from './cards-view.svelte.ts';
 import type { Card } from './core/types.ts';
@@ -101,8 +102,8 @@ export function pullCards(
 	const ids = picked ? [...multiSelection] : [card.id];
 	const label =
 		ids.length === 1
-			? toPlainText(card.prompt, { images: false }) || 'Image'
-			: `${ids.length} Cards`;
+			? toPlainText(card.prompt, { images: false }) || m.lib_image()
+			: m.lib_cards_selected({ count: ids.length });
 	startCardDrag(ids, label, move);
 	return true;
 }

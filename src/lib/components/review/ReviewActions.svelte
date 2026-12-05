@@ -2,6 +2,7 @@
 	import Menu from '#lib/components/Menu.svelte';
 	import VoiceButton from '#lib/components/review/VoiceButton.svelte';
 	import { COOLDOWN_MINUTES as cooldown } from '#lib/core/scheduler.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	// The bar at the bottom of the card: what can be done at each step, with its key.
 	type Props = {
@@ -41,39 +42,48 @@
 	}: Props = $props();
 
 	const cardItems = $derived([
-		{ label: 'Reword', shortcut: 'r', onSelect: onreword },
-		{ label: 'Extend', shortcut: 'e', onSelect: onextend },
-		{ label: 'Split', shortcut: 's', onSelect: onsplit },
-		{ label: 'Retire', shortcut: 'x', onSelect: onretire }
+		{ label: m.review_reword(), shortcut: 'r', onSelect: onreword },
+		{ label: m.review_extend(), shortcut: 'e', onSelect: onextend },
+		{ label: m.review_split(), shortcut: 's', onSelect: onsplit },
+		{ label: m.review_retire(), shortcut: 'x', onSelect: onretire }
 	]);
 </script>
 
 <div class="buttons action-bar">
 	{#if step === 'recall'}
 		<VoiceButton onrecorded={onvoice} />
-		<button type="submit" form="recall" class="primary">Reveal <kbd>⌘ Enter</kbd></button>
+		<button type="submit" form="recall" class="primary">
+			{m.review_reveal()} <kbd>⌘ Enter</kbd>
+		</button>
 	{:else if step === 'compare'}
 		<Menu
-			label="More"
+			label={m.review_more()}
 			items={[
-				...(canUseMine ? [{ label: 'Use my answer', shortcut: 'u', onSelect: onusemine }] : []),
+				...(canUseMine
+					? [{ label: m.review_use_my_answer(), shortcut: 'u', onSelect: onusemine }]
+					: []),
 				...cardItems
 			]}
 		/>
 		<button onclick={() => ongrade(false)}>
-			Missed <span class="interval">{cooldown} min</span> <kbd>n</kbd>
+			{m.review_missed()}
+			<span class="interval">{m.review_interval_minutes({ count: cooldown })}</span>
+			<kbd>n</kbd>
 		</button>
 		<button class="primary" disabled={!hasAnswer} onclick={() => ongrade(true)}>
-			Got it <span class="interval">{gotItIn}</span> <kbd>y</kbd>
+			{m.review_got_it()} <span class="interval">{gotItIn}</span> <kbd>y</kbd>
 		</button>
 	{:else if needsNote}
-		<button onclick={onundo}>Undo <kbd>⌘ Z</kbd></button>
+		<button onclick={onundo}>{m.common_undo()} <kbd>⌘ Z</kbd></button>
 		<button type="submit" form="note" class="primary" disabled={!noteReady}>
-			Save <kbd>⌘ Enter</kbd>
+			{m.common_save()} <kbd>⌘ Enter</kbd>
 		</button>
 	{:else}
-		<Menu label="More" items={[{ label: 'Undo', onSelect: onundo }, ...cardItems]} />
-		<button class="primary" onclick={onnext}>Next <kbd>Space</kbd></button>
+		<Menu
+			label={m.review_more()}
+			items={[{ label: m.common_undo(), onSelect: onundo }, ...cardItems]}
+		/>
+		<button class="primary" onclick={onnext}>{m.review_next()} <kbd>Space</kbd></button>
 	{/if}
 </div>
 

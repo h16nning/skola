@@ -12,6 +12,7 @@
 	import { isModEnter } from '#lib/keys.ts';
 	import { readCard } from '#lib/model.ts';
 	import { toPlainText } from '#lib/markdown.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	type Captured = { id: string; prompt: string; answer: string; tags: string[] };
 
@@ -97,7 +98,7 @@
 
 <svelte:window {onkeydown} />
 
-<h1 class="visually-hidden">Capture</h1>
+<h1 class="visually-hidden">{m.capture_title()}</h1>
 
 <form
 	id="capture"
@@ -112,15 +113,15 @@
 		singleLine
 		onenter={() => answerInput?.focus()}
 		class="prompt-text"
-		placeholder="Prompt"
-		aria-label="Prompt"
+		placeholder={m.capture_prompt()}
+		aria-label={m.capture_prompt()}
 	/>
 
 	<MarkdownInput
 		bind:element={answerInput}
 		bind:value={answer}
-		placeholder="Answer, or leave empty to answer it later"
-		aria-label="Answer"
+		placeholder={m.capture_answer_placeholder()}
+		aria-label={m.capture_answer()}
 	/>
 
 	{#if hint}
@@ -137,12 +138,12 @@
 
 	<div class="field">
 		<TagInput
-			label="Tags"
+			label={m.capture_tags()}
 			bind:value={tags}
 			pinned={$pinned ?? []}
 			onpin={togglePin}
 			onchange={onTagsChange}
-			placeholder="Tags"
+			placeholder={m.capture_tags()}
 			bare
 		/>
 	</div>
@@ -174,7 +175,7 @@
 
 <div class="buttons action-bar">
 	<button type="submit" form="capture" class="primary" disabled={!canSave}>
-		Save <kbd>⌘ Enter</kbd>
+		{m.common_save()} <kbd>⌘ Enter</kbd>
 	</button>
 </div>
 

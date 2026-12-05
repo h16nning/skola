@@ -1,3 +1,5 @@
+import { m } from '#lib/paraglide/messages.js';
+
 const MAX_SIDE = 1600;
 const KEEP_BELOW_BYTES = 500_000;
 
@@ -21,7 +23,7 @@ export async function shrinkImage(file: Blob): Promise<Blob> {
 
 	return new Promise((resolve, reject) =>
 		canvas.toBlob(
-			(blob) => (blob ? resolve(blob) : reject(new Error('Could not encode image'))),
+			(blob) => (blob ? resolve(blob) : reject(new Error(m.lib_could_not_encode_image()))),
 			'image/jpeg',
 			0.85
 		)

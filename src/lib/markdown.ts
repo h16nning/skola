@@ -1,3 +1,5 @@
+import { m } from '#lib/paraglide/messages.js';
+
 // A small markdown subset. All text is HTML-escaped, so the output is safe for {@html}.
 
 type ImageUrl = (id: string) => string | undefined;
@@ -41,7 +43,7 @@ export function withoutImages(text: string) {
 // With images: false, images are left out instead of named, for a list that shows them itself.
 export function toPlainText(text: string, { images = true } = {}) {
 	return text
-		.replace(/!\[([^\]]*)\]\([^)]*\)/g, (_, alt) => (images ? ` ${alt || 'Image'} ` : ' '))
+		.replace(/!\[([^\]]*)\]\([^)]*\)/g, (_, alt) => (images ? ` ${alt || m.lib_image()} ` : ' '))
 		.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
 		.replace(/^(#{1,3}|[-*]|\d+\.)\s+/gm, '')
 		.replace(/\*\*|`|\*/g, '')
@@ -123,7 +125,7 @@ function image(alt: string, src: string, imageUrl: ImageUrl) {
 		// Until the recording has synced to this device, its name stands in for it.
 		return url
 			? `<audio controls preload="metadata" src="${escape(url)}"></audio>`
-			: `<span class="muted">${escape(alt || 'Voice answer')}</span>`;
+			: `<span class="muted">${escape(m.lib_voice_answer())}</span>`;
 	}
 	const url = src.startsWith('image:')
 		? imageUrl(src.slice('image:'.length))

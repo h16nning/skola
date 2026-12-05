@@ -48,13 +48,13 @@
 
 	{#snippet counts(entry: TagOverview)}
 		<span class="counts">
-			{#if entry.fresh}<span class="new">{entry.fresh} new</span>{/if}
-			<span>{entry.due} due</span>
+			{#if entry.fresh}<span class="new">{m.review_new_count({ count: entry.fresh })}</span>{/if}
+			<span>{m.review_due_count({ count: entry.due })}</span>
 		</span>
 	{/snippet}
 
 	{#if $overview?.exams.length}
-		<h2>Exams</h2>
+		<h2>{m.review_exams_heading()}</h2>
 		<ul class="tags">
 			{#each $overview.exams as entry (entry.tag)}
 				<li>
@@ -71,7 +71,7 @@
 	{/if}
 
 	{#if $overview?.tags.some((entry) => entry.due)}
-		<h2>Tags</h2>
+		<h2>{m.review_tags_heading()}</h2>
 		<ul class="tags">
 			{#each $overview.tags.filter((entry) => entry.due) as entry (entry.tag)}
 				<li>

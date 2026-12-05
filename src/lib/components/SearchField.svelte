@@ -6,6 +6,7 @@
 	import { desktop } from '#lib/desktop.ts';
 	import { showMenu } from '#lib/menu.ts';
 	import { clearRecentSearches, recentSearches, rememberSearch } from '#lib/recent-searches.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	let { input = $bindable(), wide = false }: { input?: HTMLInputElement; wide?: boolean } =
 		$props();
@@ -40,7 +41,7 @@
 		const rect = input.getBoundingClientRect();
 		void showMenu(
 			[
-				{ label: 'Recent Searches', disabled: true, onSelect: () => {} },
+				{ label: m.form_recent_searches(), disabled: true, onSelect: () => {} },
 				...items.map((query) => ({
 					label: query,
 					onSelect: () => {
@@ -51,7 +52,7 @@
 					}
 				})),
 				{
-					label: 'Clear Recent Searches',
+					label: m.form_clear_recent_searches(),
 					separatorBefore: true,
 					onSelect: () => {
 						clearRecentSearches();
@@ -74,8 +75,8 @@
 		{onchange}
 		{onkeydown}
 		list={desktop ? undefined : listId}
-		placeholder="Search"
-		aria-label="Search cards"
+		placeholder={m.common_search()}
+		aria-label={m.form_search_cards()}
 	/>
 	<kbd>⌘ F</kbd>
 	{#if !desktop}

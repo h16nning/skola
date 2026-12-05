@@ -5,6 +5,7 @@
 	import MarkdownInput from '#lib/components/MarkdownInput.svelte';
 	import type { Card } from '#lib/core/types.ts';
 	import { isModEnter } from '#lib/keys.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = {
 		card: Card;
@@ -46,7 +47,7 @@
 			{onkeydown}
 			onblur={() => (editing = false)}
 			class="prompt-text"
-			aria-label="Prompt"
+			aria-label={m.prompt_label()}
 		/>
 	{:else}
 		<!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -54,7 +55,7 @@
 			class="prompt-view"
 			role="button"
 			tabindex="-1"
-			title="Click to edit"
+			title={m.prompt_click_to_edit()}
 			onclick={(event) => {
 				if (!(event.target as HTMLElement).closest('a, img')) onedit();
 			}}

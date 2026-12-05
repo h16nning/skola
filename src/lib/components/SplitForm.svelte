@@ -5,6 +5,7 @@
 	import type { Card } from '#lib/core/types.ts';
 	import { submitOnModEnter } from '#lib/keys.ts';
 	import MarkdownInput from './MarkdownInput.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = { card: Card; ondone: () => void; oncancel: () => void };
 	let { card, ondone, oncancel }: Props = $props();
@@ -35,10 +36,10 @@
 </script>
 
 <form onsubmit={save}>
-	<h2>Split into cards</h2>
+	<h2>{m.form_split_into_cards()}</h2>
 	{#each parts as part, i (i)}
 		<fieldset>
-			<legend class="muted">Card {i + 1}</legend>
+			<legend class="muted">{m.form_card_number({ number: i + 1 })}</legend>
 			<MarkdownInput
 				bind:element={prompts[i]}
 				bind:value={part.prompt}
@@ -46,24 +47,28 @@
 				onenter={() => answers[i]?.focus()}
 				onkeydown={submitOnModEnter}
 				class="prompt-text"
-				placeholder="Prompt"
-				aria-label="Prompt {i + 1}"
+				placeholder={m.form_prompt()}
+				aria-label={m.form_prompt_number({ number: i + 1 })}
 			/>
 			<MarkdownInput
 				bind:element={answers[i]}
 				bind:value={part.answer}
 				onkeydown={submitOnModEnter}
-				placeholder="Answer"
-				aria-label="Answer {i + 1}"
+				placeholder={m.form_answer()}
+				aria-label={m.form_answer_number({ number: i + 1 })}
 			/>
 		</fieldset>
 	{/each}
 	<div class="buttons">
-		<button type="button" onclick={() => parts.push({ prompt: '', answer: '' })}>Add card</button>
+		<button type="button" onclick={() => parts.push({ prompt: '', answer: '' })}>
+			{m.form_add_card()}
+		</button>
 	</div>
 	<div class="buttons">
-		<button class="primary" disabled={filled.length < 2}>Split <kbd>⌘ Enter</kbd></button>
-		<button type="button" onclick={oncancel}>Cancel</button>
+		<button class="primary" disabled={filled.length < 2}>
+			{m.form_split()} <kbd>⌘ Enter</kbd>
+		</button>
+		<button type="button" onclick={oncancel}>{m.common_cancel()}</button>
 	</div>
 </form>
 

@@ -3,6 +3,7 @@
 	import { extendCard } from '#lib/actions.ts';
 	import { submitOnModEnter } from '#lib/keys.ts';
 	import MarkdownInput from './MarkdownInput.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = { cardId: string; prompt?: string; ondone: () => void; oncancel: () => void };
 	let { cardId, prompt: initialPrompt = '', ondone, oncancel }: Props = $props();
@@ -23,7 +24,7 @@
 </script>
 
 <form onsubmit={save}>
-	<h2>Follow-up card</h2>
+	<h2>{m.form_follow_up_card()}</h2>
 	<MarkdownInput
 		bind:element={promptInput}
 		bind:value={prompt}
@@ -31,19 +32,21 @@
 		onenter={() => answerInput?.focus()}
 		onkeydown={submitOnModEnter}
 		class="prompt-text"
-		placeholder="Prompt"
-		aria-label="Prompt"
+		placeholder={m.form_prompt()}
+		aria-label={m.form_prompt()}
 	/>
 	<MarkdownInput
 		bind:element={answerInput}
 		bind:value={answer}
 		onkeydown={submitOnModEnter}
-		placeholder="Answer"
-		aria-label="Answer"
+		placeholder={m.form_answer()}
+		aria-label={m.form_answer()}
 	/>
 	<div class="buttons">
-		<button class="primary" disabled={!prompt.trim()}>Add card <kbd>⌘ Enter</kbd></button>
-		<button type="button" onclick={oncancel}>Cancel</button>
+		<button class="primary" disabled={!prompt.trim()}>
+			{m.form_add_card()} <kbd>⌘ Enter</kbd>
+		</button>
+		<button type="button" onclick={oncancel}>{m.common_cancel()}</button>
 	</div>
 </form>
 

@@ -28,6 +28,7 @@
 	import { isModEnter, isRetireKey, isTyping } from '#lib/keys.ts';
 	import { imageIds, imageSnippet, toPlainText, withoutImages } from '#lib/markdown.ts';
 	import { showMenu } from '#lib/menu.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
@@ -167,7 +168,7 @@
 	const unretire = () => void unretireCard(id);
 	const skip = () => {
 		void skipCard(id);
-		notice = 'Skipped until tomorrow.';
+		notice = m.card_skipped_until_tomorrow();
 	};
 	const canSkip = $derived(!!$card && isDueToday($card));
 
@@ -255,7 +256,7 @@
 
 <!-- null means not found; undefined means still loading. -->
 {#if $card === null}
-	<p class="muted">Card not found.</p>
+	<p class="muted">{m.card_not_found()}</p>
 {:else if $card}
 	<p class="muted small">{dueLabel($card)}</p>
 
@@ -269,8 +270,8 @@
 			onkeydown={blurOnModEnter}
 			class="prompt-text"
 			style="padding-right: {STAR_ROOM}"
-			placeholder={promptImages.length ? undefined : 'Prompt'}
-			aria-label="Prompt"
+			placeholder={promptImages.length ? undefined : m.card_prompt()}
+			aria-label={m.card_prompt()}
 		/>
 		{#if !$card.retired}
 			<!-- An invisible copy of the field's words, wrapped the same way, shows where they end. -->
@@ -296,7 +297,7 @@
 				<figure>
 					<Markdown text={imageSnippet(imageId)} />
 					<button type="button" class="quiet remove-image" onclick={() => removeImage(imageId)}>
-						Remove
+						{m.common_remove()}
 					</button>
 				</figure>
 			{/each}
@@ -311,14 +312,14 @@
 				onsave={(text: string) => editAnswer(id, chosenAnswer.id, text)}
 			/>
 		{:else}
-			<p class="muted">No answer yet.</p>
+			<p class="muted">{m.card_no_answer_yet()}</p>
 		{/if}
 	</div>
 
 	<div class="field tags">
-		<span>Tags</span>
+		<span>{m.card_tags()}</span>
 		<TagInput
-			label="Tags"
+			label={m.card_tags()}
 			bare
 			value={$card.tags}
 			onchange={(tags: string[]) => editCard(id, { tags })}
@@ -330,13 +331,13 @@
 			{#if form === 'extend'}
 				<ExtendForm
 					cardId={id}
-					ondone={() => closeForm('Follow-up card added.')}
+					ondone={() => closeForm(m.card_follow_up_added())}
 					oncancel={() => closeForm()}
 				/>
 			{:else if form === 'split'}
 				<SplitForm
 					card={$card}
-					ondone={() => closeForm('Card split.')}
+					ondone={() => closeForm(m.card_split_done())}
 					oncancel={() => closeForm()}
 				/>
 			{:else}
@@ -346,15 +347,15 @@
 				<!-- The desktop app has these in the Card menu and on right-click instead. -->
 				{#if !desktop}
 					<div class="buttons">
-						<button onclick={() => (form = 'extend')}>Extend <kbd>e</kbd></button>
+						<button onclick={() => (form = 'extend')}>{m.card_extend()} <kbd>e</kbd></button>
 						{#if !$card.retired}
-							<button onclick={() => (form = 'split')}>Split <kbd>s</kbd></button>
-							{#if canSkip}<button onclick={skip}>Skip today <kbd>-</kbd></button>{/if}
-							<button onclick={retire}>Retire <kbd>x</kbd></button>
+							<button onclick={() => (form = 'split')}>{m.card_split()} <kbd>s</kbd></button>
+							{#if canSkip}<button onclick={skip}>{m.card_skip_today()} <kbd>-</kbd></button>{/if}
+							<button onclick={retire}>{m.card_retire()} <kbd>x</kbd></button>
 						{:else}
-							<button onclick={unretire}>Unretire <kbd>x</kbd></button>
+							<button onclick={unretire}>{m.card_unretire()} <kbd>x</kbd></button>
 						{/if}
-						<button onclick={showInfo}>Info <kbd>i</kbd></button>
+						<button onclick={showInfo}>{m.card_info_button()} <kbd>i</kbd></button>
 					</div>
 				{/if}
 			{/if}
@@ -363,17 +364,17 @@
 
 	{#if $parent || $children?.length}
 		<section>
-			<h2>Related</h2>
+			<h2>{m.card_related()}</h2>
 			<ul class="related">
 				{#if $parent}
 					<li>
-						<span class="muted small">Parent</span>
+						<span class="muted small">{m.card_parent()}</span>
 						<a href={resolve('/cards/[id]', { id: $parent.id })}>{toPlainText($parent.prompt)}</a>
 					</li>
 				{/if}
 				{#each $children ?? [] as child (child.id)}
 					<li>
-						<span class="muted small">Child</span>
+						<span class="muted small">{m.card_child()}</span>
 						<a href={resolve('/cards/[id]', { id: child.id })}>{toPlainText(child.prompt)}</a>
 					</li>
 				{/each}
@@ -383,7 +384,7 @@
 
 	{#if pastAnswers.length}
 		<section>
-			<h2>Past answers</h2>
+			<h2>{m.card_past_answers()}</h2>
 			<!-- Newest first; each starts with its date and outcome, so you see where one ends. -->
 			<ol class="history">
 				{#each pastAnswers as answer (answer.id)}
@@ -392,22 +393,22 @@
 						<p class="muted small meta">
 							<span>{formatDate(answer.at)}</span>
 							{#if recalled !== undefined}
-								<span>{recalled ? 'Got it' : 'Missed'}</span>
+								<span>{recalled ? m.card_got_it() : m.card_missed()}</span>
 							{/if}
 							{#if answer.text}
 								<button class="quiet mark" onclick={() => chooseAnswer(id, answer.id)}>
-									Mark as right
+									{m.card_mark_as_right()}
 								</button>
 							{/if}
 						</p>
 						{#if answer.text}
 							<Markdown text={answer.text} />
 						{:else}
-							<p class="muted">No answer</p>
+							<p class="muted">{m.card_no_answer()}</p>
 						{/if}
 						{#if answer.mistake}
 							<div class="mistake">
-								<p class="muted small">Got wrong</p>
+								<p class="muted small">{m.card_got_wrong()}</p>
 								<Markdown text={answer.mistake} />
 							</div>
 						{/if}
@@ -422,12 +423,12 @@
 		<dialog
 			class="info-dialog"
 			bind:this={infoDialog}
-			aria-label="Card info"
+			aria-label={m.card_info_dialog()}
 			onclick={(event) => event.target === infoDialog && infoDialog.close()}
 		>
 			<CardInfo card={$card} />
 			<form method="dialog">
-				<button>Done</button>
+				<button>{m.common_done()}</button>
 			</form>
 		</dialog>
 	{/if}

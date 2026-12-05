@@ -7,6 +7,7 @@
 	import { syncStatus } from '#lib/db/queries.ts';
 	import { desktop, openSettings } from '#lib/desktop.ts';
 	import { formatDateTime } from '#lib/format.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	// What is due and selected at the left, the sync status at the right.
 	type Props = { due?: number; online: boolean; syncing: boolean; onsync: () => void };
@@ -15,19 +16,21 @@
 	const sync = liveQuery(() => syncStatus());
 
 	const status = $derived.by(() => {
-		if (!online) return { label: 'offline', tone: 'warning' };
+		if (!online) return { label: m.sidebar_offline(), tone: 'warning' };
 		if (!$sync?.url) return undefined;
-		if (syncing) return { label: 'syncing', tone: '' };
-		if ($sync.lastError) return { label: 'sync failed', tone: 'error' };
+		if (syncing) return { label: m.sidebar_syncing(), tone: '' };
+		if ($sync.lastError) return { label: m.sidebar_sync_failed(), tone: 'error' };
 		const pending = $sync.pendingEvents + $sync.pendingImages;
 		return pending
-			? { label: `${pending} to sync`, tone: '' }
-			: { label: 'synced', tone: 'success' };
+			? { label: m.sidebar_to_sync({ count: pending }), tone: '' }
+			: { label: m.sidebar_synced(), tone: 'success' };
 	});
 
 	const statusDetail = $derived(
 		$sync?.lastError ??
-			($sync?.lastSyncedAt ? `Last synced ${formatDateTime($sync.lastSyncedAt)}` : undefined)
+			($sync?.lastSyncedAt
+				? m.sidebar_last_synced({ time: formatDateTime($sync.lastSyncedAt) })
+				: undefined)
 	);
 </script>
 
@@ -35,14 +38,14 @@
 	<span class="stats">
 		<a
 			href={resolve('/stats')}
-			title="Statistics"
+			title={m.sidebar_statistics()}
 			tabindex="-1"
 			onmousedown={(e) => e.preventDefault()}
 		>
-			{due ? `${due} due today` : 'Nothing due'}
+			{due ? m.sidebar_due_today({ count: due }) : m.sidebar_nothing_due()}
 		</a>
 		{#if multiSelection.size && page.route.id?.startsWith('/cards')}
-			<span>{multiSelection.size} selected</span>
+			<span>{m.sidebar_selected({ count: multiSelection.size })}</span>
 		{/if}
 	</span>
 	{#if status}
@@ -62,7 +65,7 @@
 			onmousedown={(e) => e.preventDefault()}
 			onclick={() => (desktop ? openSettings() : goto(resolve('/settings')))}
 		>
-			Set up sync
+			{m.sidebar_set_up_sync()}
 		</button>
 	{/if}
 </footer>

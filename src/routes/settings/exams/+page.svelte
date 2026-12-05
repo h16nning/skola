@@ -7,6 +7,7 @@
 	import { allExams, allTags } from '#lib/db/queries.ts';
 	import { formatDate } from '#lib/format.ts';
 	import SettingsRow from '#lib/components/SettingsRow.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const exams = liveQuery(() => allExams());
 	const tagNames = liveQuery(() => allTags());
@@ -25,15 +26,15 @@
 
 {#if $exams?.length}
 	<section class="group">
-		<SettingsRow plain label="Exams">
+		<SettingsRow plain label={m.prefs_exams()}>
 			<ul>
 				{#each $exams as exam (exam.tag)}
 					<li class:muted={isOver(exam)}>
 						<button class="quiet" onclick={() => (draft = { ...exam })}>{exam.name}</button>
 						<span class="muted">
-							{exam.tag} · {formatDate(examDay(exam))}{isOver(exam) ? ' · over' : ''}
+							{exam.tag} · {formatDate(examDay(exam))}{isOver(exam) ? m.prefs_over() : ''}
 						</span>
-						<button class="quiet" onclick={() => removeExam(exam.tag)}>Remove</button>
+						<button class="quiet" onclick={() => removeExam(exam.tag)}>{m.common_remove()}</button>
 					</li>
 				{/each}
 			</ul>
@@ -42,19 +43,19 @@
 {/if}
 
 <section class="group">
-	<SettingsRow
-		label="Name"
-		hint="Cards under the tag come back in time, and aim for 95% recall in the last {EXAM_RAMP_DAYS /
-			7} weeks."
-	>
-		<input class="text-field" bind:value={draft.name} placeholder="Semesterabschlussklausur" />
+	<SettingsRow label={m.common_name()} hint={m.prefs_exam_name_hint({ weeks: EXAM_RAMP_DAYS / 7 })}>
+		<input
+			class="text-field"
+			bind:value={draft.name}
+			placeholder={m.prefs_exam_name_placeholder()}
+		/>
 	</SettingsRow>
-	<SettingsRow label="Tag">
+	<SettingsRow label={m.prefs_tag()}>
 		<input
 			class="text-field"
 			bind:value={draft.tag}
 			list="exam-tags"
-			placeholder="anatomie"
+			placeholder={m.prefs_exam_tag_placeholder()}
 			autocomplete="off"
 			autocapitalize="off"
 		/>
@@ -62,16 +63,16 @@
 			{#each $tagNames ?? [] as tag (tag)}<option value={tag}></option>{/each}
 		</datalist>
 	</SettingsRow>
-	<SettingsRow label="Date">
+	<SettingsRow label={m.prefs_date()}>
 		<input class="text-field" type="date" bind:value={draft.date} />
 	</SettingsRow>
 	<SettingsRow>
 		<span class="buttons">
 			<button class="primary" disabled={!valid} onclick={add}>
-				{replacing ? 'Save exam' : 'Add exam'}
+				{replacing ? m.prefs_save_exam() : m.prefs_add_exam()}
 			</button>
 			{#if draft.name || draft.tag || draft.date}
-				<button onclick={() => (draft = blank())}>Clear</button>
+				<button onclick={() => (draft = blank())}>{m.prefs_clear()}</button>
 			{/if}
 		</span>
 	</SettingsRow>

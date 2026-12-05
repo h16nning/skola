@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import type { CardEvent } from './core/types';
 import { getMeta, setMeta } from './db/meta';
 import { desktop } from './desktop';
@@ -24,17 +25,15 @@ async function api(server: SyncServer, path: string, init: RequestInit = {}) {
 		...init,
 		headers: { authorization: `Bearer ${server.token}`, ...init.headers }
 	}).catch(() => {
-		throw new Error('Could not reach the server');
+		throw new Error(m.lib_sync_unreachable());
 	});
 	if (response.status === 401)
 		throw new Error(
-			server.email
-				? 'This device is no longer signed in. Sign in again.'
-				: `${server.url} did not accept the token`
+			server.email ? m.lib_sync_signed_out() : m.lib_sync_token_rejected({ url: server.url })
 		);
 	if (!response.ok) {
 		const body = (await response.json().catch(() => null)) as { error?: string } | null;
-		throw new Error(body?.error ?? `Server answered ${response.status} for ${path}`);
+		throw new Error(body?.error ?? m.lib_sync_server_answered({ status: response.status, path }));
 	}
 	return response;
 }
@@ -69,7 +68,7 @@ export async function pushEvents(server: SyncServer) {
 			.anyOf(accepted.filter((id) => ids.has(id)))
 			.modify({ synced: 1 });
 		// Guards against looping forever if the server stores nothing.
-		if (marked === 0) throw new Error('Server accepted none of the events');
+		if (marked === 0) throw new Error(m.lib_sync_no_events_accepted());
 	}
 }
 

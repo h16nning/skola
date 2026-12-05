@@ -34,6 +34,7 @@
 	import { isModEnter, isTyping, submitOnModEnter } from '#lib/keys.ts';
 	import { hasVoice, voiceSnippet, withoutVoice } from '#lib/markdown.ts';
 	import { session } from '#lib/session.svelte.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const pinned = liveQuery(() => pinnedTags());
 	const exams = liveQuery(() => allExams());
@@ -317,7 +318,7 @@
 		const [cardId, wasStruggling] = [card.id, struggling];
 		await editCard(cardId, { prompt });
 		await refresh(cardId);
-		if (wasStruggling) notice = 'Reworded. Its misses start afresh.';
+		if (wasStruggling) notice = m.home_reworded_notice();
 	}
 
 	async function saveAnswer(text: string) {
@@ -456,19 +457,26 @@
 
 <!-- As a Mac toolbar ends a mode: a plain Done at the trailing edge. -->
 {#snippet doneButton()}
-	<button type="button" class="quiet" title="Done (Esc)" onclick={() => (focused = false)}>
-		Done
+	<button
+		type="button"
+		class="quiet"
+		title={m.home_done_esc_title()}
+		onclick={() => (focused = false)}
+	>
+		{m.common_done()}
 	</button>
 {/snippet}
 
 <!-- A window title and subtitle: what is being reviewed, and how far along. -->
 {#snippet count()}
-	<span class="window-title">{$pinned?.length ? $pinned.join(', ') : 'Review'}</span>
-	<span class="window-subtitle">{Math.min(reviewed + 1, total)} of {total}</span>
+	<span class="window-title">{$pinned?.length ? $pinned.join(', ') : m.home_review_title()}</span>
+	<span class="window-subtitle">
+		{m.home_position({ current: Math.min(reviewed + 1, total), total })}
+	</span>
 {/snippet}
 
 {#if !queue}
-	<p class="muted">Loading</p>
+	<p class="muted">{m.home_loading()}</p>
 {:else if !card || !focused}
 	{#if queue.length && !focused}
 		<StartView left={queue.length} {reviewed} pinned={$pinned ?? []} onstart={startWith} />
@@ -489,7 +497,7 @@
 	<div
 		class="progress"
 		role="progressbar"
-		aria-label="Cards reviewed"
+		aria-label={m.home_cards_reviewed()}
 		aria-valuemin={0}
 		aria-valuemax={total}
 		aria-valuenow={reviewed}
@@ -517,8 +525,8 @@
 			<MarkdownInput
 				bind:element={answerInput}
 				bind:value={answer}
-				placeholder="Your answer"
-				aria-label="Your answer"
+				placeholder={m.home_your_answer()}
+				aria-label={m.home_your_answer()}
 			/>
 		</form>
 	{:else}
@@ -536,7 +544,7 @@
 				prompt={noted}
 				ondone={() => {
 					form = null;
-					notice = 'Follow-up card added.';
+					notice = m.home_follow_up_added();
 				}}
 				oncancel={() => (form = null)}
 			/>
@@ -556,8 +564,8 @@
 						bind:element={noteInput}
 						bind:value={note}
 						onkeydown={submitOnModEnter}
-						placeholder="What did you get wrong?"
-						aria-label="What did you get wrong?"
+						placeholder={m.home_note_prompt()}
+						aria-label={m.home_note_prompt()}
 					/>
 				</form>
 			{/if}

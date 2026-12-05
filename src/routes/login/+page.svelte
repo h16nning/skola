@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import { signIn } from '#lib/actions.ts';
 	import { syncStatus } from '#lib/db/queries.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	// The link from the sign-in mail. It only signs in on a click, so a link opened in the
 	// browser by mistake can still be pasted into the Mac app instead: it works once.
@@ -28,27 +29,25 @@
 </script>
 
 <section class="login">
-	<h1>Sign in</h1>
+	<h1>{m.capture_sign_in()}</h1>
 	{#if !token}
-		<p>This link has no sign-in code in it. Ask for a new link in Settings, under Sync.</p>
+		<p>{m.capture_login_no_code()}</p>
 	{:else}
-		<p>Sign in to your Skola account in this browser. Cards already here are added to it.</p>
+		<p>{m.capture_login_intro()}</p>
 		{#if $status?.email}
 			<p class="muted">
-				This browser is signed in as {$status.email}. Signing in again switches it to the account
-				the link was sent to.
+				{m.capture_login_signed_in_as({ email: $status?.email ?? '' })}
 			</p>
 		{/if}
 		<span class="buttons">
 			<button class="primary" disabled={busy} onclick={go}>
-				{busy ? 'Signing in…' : 'Sign in'}
+				{busy ? m.capture_sign_in_busy() : m.capture_sign_in()}
 			</button>
 		</span>
 		{#if error}<p class="error">{error}</p>{/if}
 		<p class="muted">
 			<small>
-				Signing in the Mac app instead? Copy this page's address and paste it in the app under
-				Settings, Sync.
+				{m.capture_login_mac_app()}
 			</small>
 		</p>
 	{/if}

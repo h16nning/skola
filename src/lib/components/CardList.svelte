@@ -19,6 +19,7 @@
 	import { imageIds, toPlainText } from '#lib/markdown.ts';
 	import { VirtualRows } from '#lib/virtual.svelte.ts';
 	import { swipeAction } from '#lib/swipe.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	// Beside an open card, picking a card shows it in the pane next to the list.
 	let { split = false }: { split?: boolean } = $props();
@@ -288,7 +289,7 @@
 						!!$selectedCards?.some((card) => card.tags.length)
 					),
 					{
-						label: `${allRetired ? 'Unretire' : 'Retire'} ${count} Cards`,
+						label: allRetired ? m.list_unretire_cards({ count }) : m.list_retire_cards({ count }),
 						shortcut: 'CmdOrCtrl+Backspace',
 						separatorBefore: true,
 						onSelect: () => void retireSelection()
@@ -325,7 +326,7 @@
 
 {#if $cards?.length === 0}
 	<div class="empty-state">
-		<p>No cards</p>
+		<p>{m.list_no_cards()}</p>
 	</div>
 {/if}
 
@@ -346,7 +347,7 @@
 				cardsView.sort !== 'due'
 					? sortDetail(card, cardsView.sort)
 					: group === 'Later'
-						? dueLabel(card).replace('due ', '')
+						? dueLabel(card)
 						: ''
 			]
 				.filter(Boolean)
@@ -372,7 +373,7 @@
 						{/if}
 						{#if detail}<span class="muted detail">{detail}</span>{/if}
 						<span class="muted line answer">
-							{answer ? toPlainText(answer, { images: false }) : 'No answer'}
+							{answer ? toPlainText(answer, { images: false }) : m.list_no_answer()}
 						</span>
 					</span>
 				</a>
@@ -386,7 +387,7 @@
 								<path d="M3 6v8.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6M7.75 9.5h4.5" />
 							</svg>
 						</span>
-						<span class="label">{card.retired ? 'Unretire' : 'Retire'}</span>
+						<span class="label">{card.retired ? m.list_unretire() : m.list_retire()}</span>
 					</button>
 				</span>
 			</li>

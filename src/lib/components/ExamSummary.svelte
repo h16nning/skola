@@ -3,6 +3,7 @@
 	import { cardsView } from '#lib/cards-view.svelte.ts';
 	import { examReadiness, type ExamReadiness } from '#lib/db/queries.ts';
 	import { examCountdown, formatPercent } from '#lib/format.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	// Above the list while an exam is picked in the sidebar: how its cards would go on the day.
 
@@ -15,17 +16,16 @@
 
 	// One short sentence on where you stand, and what helps most from here.
 	function verdict({ cards, unseen, recall }: ExamReadiness) {
-		if (!cards) return 'No cards yet. Drop cards on the exam to add them.';
-		if (unseen / cards > 0.2)
-			return `${unseen} ${unseen === 1 ? 'card' : 'cards'} still to learn. Start them soon.`;
-		if (recall === null || recall >= 0.9) return 'On track. Keep up the daily reviews.';
-		if (recall >= 0.75) return 'Getting there. Review what is due each day.';
-		return 'Behind for now. Review what is due each day.';
+		if (!cards) return m.misc_exam_no_cards();
+		if (unseen / cards > 0.2) return m.misc_exam_unseen({ count: unseen });
+		if (recall === null || recall >= 0.9) return m.misc_exam_on_track();
+		if (recall >= 0.75) return m.misc_exam_getting_there();
+		return m.misc_exam_behind();
 	}
 </script>
 
 {#if exam}
-	<section class="exam-summary" aria-label="Exam" title="Expected recall on the day of the exam">
+	<section class="exam-summary" aria-label={m.misc_exam_label()} title={m.misc_exam_recall_title()}>
 		{#if exam.recall !== null}
 			<span class="percent">{formatPercent(exam.recall)}</span>
 		{/if}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
 	import { toPlainText } from '#lib/markdown.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import { readCard } from '#lib/model.ts';
 
 	type Props = { prompt: string; reference: string; createdAt: number };
@@ -31,7 +32,7 @@
 
 {#if writtenIn}
 	<p class="written muted" in:fade={{ duration: 160 }}>
-		Written in {writtenIn}. It may have changed since.
+		{m.review_written_in({ date: writtenIn })}
 	</p>
 {/if}
 

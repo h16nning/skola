@@ -15,6 +15,7 @@
 	import { formatBytes, formatDateTime } from '#lib/format.ts';
 	import type { Device, Usage } from '#lib/account.ts';
 	import SettingsRow from '#lib/components/SettingsRow.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const status = liveQuery(() => syncStatus());
 	let url = $state('');
@@ -92,54 +93,66 @@
 
 {#if email}
 	<section class="group">
-		<SettingsRow label="Account">
+		<SettingsRow label={m.sync_account()}>
 			<span>{email}</span>
 		</SettingsRow>
 		{#if usage}
-			<SettingsRow label="Plan">
+			<SettingsRow label={m.sync_plan()}>
 				<span class="plan">{usage.plan}</span>
 			</SettingsRow>
-			<SettingsRow label="Storage">
-				<span>{formatBytes(usage.storage.used)} of {formatBytes(usage.storage.limit)}</span>
+			<SettingsRow label={m.sync_storage()}>
+				<span>
+					{m.sync_storage_used({
+						used: formatBytes(usage.storage.used),
+						limit: formatBytes(usage.storage.limit)
+					})}
+				</span>
 			</SettingsRow>
 			<SettingsRow
-				label="Shared model"
+				label={m.sync_shared_model()}
 				hint={usage.model.limit === null
 					? undefined
-					: `Counts start over at ${new Date(usage.model.resetsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`}
+					: m.sync_model_resets({
+							time: new Date(usage.model.resetsAt).toLocaleTimeString([], {
+								hour: '2-digit',
+								minute: '2-digit'
+							})
+						})}
 			>
 				<span>
 					{usage.model.limit === null
-						? `${usage.model.used} calls today, no limit`
-						: `${usage.model.used} of ${usage.model.limit} calls today`}
+						? m.sync_calls_today_unlimited({ count: usage.model.used })
+						: m.sync_calls_today_limited({ used: usage.model.used, limit: usage.model.limit })}
 				</span>
 			</SettingsRow>
 		{/if}
 		<SettingsRow plain>
 			<span class="buttons">
 				<button disabled={syncing} onclick={() => run(false)}>
-					{syncing ? 'Syncing…' : 'Sync now'}
+					{syncing ? m.sync_syncing() : m.sync_now()}
 				</button>
-				<button disabled={busy} onclick={() => account(signOut)}>Sign out</button>
+				<button disabled={busy} onclick={() => account(signOut)}>{m.sync_sign_out()}</button>
 			</span>
 		</SettingsRow>
 	</section>
 	{#if devices}
 		<section class="group">
 			{#each devices as device, i (device.id)}
-				<SettingsRow plain label={i === 0 ? 'Devices' : undefined}>
+				<SettingsRow plain label={i === 0 ? m.sync_devices() : undefined}>
 					<span>
 						{device.label}
 						<small class="muted">
 							{device.current
-								? 'this device'
+								? m.sync_this_device()
 								: device.last_used_at
-									? `last synced ${formatDateTime(device.last_used_at)}`
-									: 'not synced yet'}
+									? m.sync_device_last_synced({ date: formatDateTime(device.last_used_at) })
+									: m.sync_device_not_synced()}
 						</small>
 					</span>
 					{#if !device.current}
-						<button disabled={busy} onclick={() => removeDevice(device)}>Sign out</button>
+						<button disabled={busy} onclick={() => removeDevice(device)}>
+							{m.sync_sign_out()}
+						</button>
 					{/if}
 				</SettingsRow>
 			{/each}
@@ -148,10 +161,8 @@
 {:else}
 	<section class="group">
 		<SettingsRow
-			label="Skola account"
-			hint={sentTo
-				? `If ${sentTo} has an account, a sign-in link is on its way.`
-				: 'We mail you a link that signs this device in. No password.'}
+			label={m.sync_skola_account()}
+			hint={sentTo ? m.sync_link_sent({ address: sentTo }) : m.sync_sign_in_hint()}
 		>
 			<input
 				class="text-field"
@@ -170,16 +181,14 @@
 					disabled={busy || !address.trim()}
 					onclick={sendLink}
 				>
-					{sentTo ? 'Send again' : 'Send link'}
+					{sentTo ? m.sync_send_again() : m.sync_send_link()}
 				</button>
 			</span>
 		</SettingsRow>
 		{#if sentTo}
 			<SettingsRow
-				label="Link"
-				hint={desktop
-					? 'Copy the link from the mail and paste it here.'
-					: 'Open the link from the mail in this browser, or paste it here.'}
+				label={m.sync_link()}
+				hint={desktop ? m.sync_link_hint_desktop() : m.sync_link_hint_browser()}
 			>
 				<input
 					class="text-field"
@@ -198,7 +207,7 @@
 						disabled={busy || !link.trim()}
 						onclick={() => account(() => signIn(link))}
 					>
-						Sign in
+						{m.sync_sign_in()}
 					</button>
 				</span>
 			</SettingsRow>
@@ -206,7 +215,7 @@
 	</section>
 
 	<section class="group">
-		<SettingsRow label="Own server">
+		<SettingsRow label={m.sync_own_server()}>
 			<input
 				class="text-field"
 				type="url"
@@ -216,12 +225,12 @@
 				autocapitalize="off"
 			/>
 		</SettingsRow>
-		<SettingsRow label="Token">
+		<SettingsRow label={m.sync_token()}>
 			<input
 				class="text-field"
 				type="password"
 				bind:value={token}
-				placeholder="SKOLA_SYNC_TOKEN on the server"
+				placeholder={m.sync_token_placeholder()}
 				autocomplete="off"
 			/>
 		</SettingsRow>
@@ -233,11 +242,11 @@
 						disabled={syncing || !url.trim() || !token.trim()}
 						onclick={() => run(true)}
 					>
-						Save and sync
+						{m.sync_save_and_sync()}
 					</button>
 				{:else}
 					<button disabled={syncing || !$status?.url} onclick={() => run(false)}>
-						{syncing ? 'Syncing…' : 'Sync now'}
+						{syncing ? m.sync_syncing() : m.sync_now()}
 					</button>
 				{/if}
 			</span>
@@ -249,16 +258,20 @@
 	<SettingsRow>
 		{#if $status?.url}
 			<small class="muted">
-				{$status.lastSyncedAt ? `Synced ${formatDateTime($status.lastSyncedAt)}` : 'Not synced yet'}
+				{$status.lastSyncedAt
+					? m.sync_synced_at({ date: formatDateTime($status.lastSyncedAt) })
+					: m.sync_not_synced_yet()}
 				·
-				{pending ? `${pending} ${pending === 1 ? 'change' : 'changes'} waiting` : 'all up to date'}
+				{pending ? m.sync_changes_waiting({ count: pending }) : m.sync_all_up_to_date()}
 			</small>
 		{:else}
-			<small class="muted">Without an account or a server, cards stay on this device.</small>
+			<small class="muted">{m.sync_local_only()}</small>
 		{/if}
 	</SettingsRow>
 	{#if $status?.lastError}
-		<SettingsRow><small class="error">Sync failed: {$status.lastError}</small></SettingsRow>
+		<SettingsRow>
+			<small class="error">{m.sync_failed({ error: $status.lastError })}</small>
+		</SettingsRow>
 	{/if}
 	{#if accountError}
 		<SettingsRow><small class="error">{accountError}</small></SettingsRow>

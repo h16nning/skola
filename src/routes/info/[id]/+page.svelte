@@ -4,6 +4,7 @@
 	import { getCard } from '#lib/db/queries.ts';
 	import { desktop } from '#lib/desktop.ts';
 	import { toPlainText } from '#lib/markdown.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
 	// The desktop app's Get Info window for one card (⌘I), kept up to date as you review it.
@@ -12,7 +13,9 @@
 	const card = $derived(liveQuery(async () => (await getCard(params.id)) ?? null));
 
 	// Titled like a Finder info window: the card's prompt, then "Info".
-	const title = $derived($card ? `${toPlainText($card.prompt)} Info` : 'Card Info');
+	const title = $derived(
+		$card ? m.card_info_title({ prompt: toPlainText($card.prompt) }) : m.card_info_window_title()
+	);
 	$effect(() => {
 		const text = title;
 		if (!desktop) return;
@@ -38,7 +41,7 @@
 
 <div class="panel">
 	{#if $card === null}
-		<p class="muted">Card not found.</p>
+		<p class="muted">{m.card_not_found()}</p>
 	{:else if $card}
 		<p class="prompt">{toPlainText($card.prompt)}</p>
 		<CardInfo card={$card} />

@@ -5,6 +5,7 @@
 	import Modal from '#lib/components/Modal.svelte';
 	import { openTagSuggestions } from '#lib/db/queries.ts';
 	import { toPlainText } from '#lib/markdown.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	// Above the list: the tags the model found for cards, one at a time, the one on most cards
 	// first. Nothing is tagged until you say so; "Not these" keeps the tag off those cards for good.
@@ -49,20 +50,22 @@
 </script>
 
 {#if group}
-	<section class="suggestion" aria-label="Tag suggestion">
+	<section class="suggestion" aria-label={m.tagfield_suggestion_label()}>
 		<p>
-			<span class="muted">{count === 1 ? '1 card looks' : `${count} cards look`} like</span>
+			<span class="muted">{m.tagfield_looks_like({ count })}</span>
 			<span class="tag">{group.tag}</span>
 		</p>
 		<div class="actions">
-			<button type="button" class="quiet" onclick={() => (reviewing = true)}>Review</button>
-			<button type="button" class="quiet" onclick={turnDown}>Not these</button>
-			<button type="button" class="quiet" onclick={() => add()}>Add</button>
+			<button type="button" class="quiet" onclick={() => (reviewing = true)}>
+				{m.tagfield_review()}
+			</button>
+			<button type="button" class="quiet" onclick={turnDown}>{m.tagfield_not_these()}</button>
+			<button type="button" class="quiet" onclick={() => add()}>{m.common_add()}</button>
 		</div>
 	</section>
 
-	<Modal open={reviewing} label="Review tag suggestion" onclose={() => (reviewing = false)}>
-		<h2>Add {group.tag}</h2>
+	<Modal open={reviewing} label={m.tagfield_review_label()} onclose={() => (reviewing = false)}>
+		<h2>{m.tagfield_add_heading({ tag: group.tag })}</h2>
 		<ul class="choices">
 			{#each group.cards as card (card.id)}
 				<li>
@@ -78,14 +81,14 @@
 			{/each}
 		</ul>
 		<div class="buttons">
-			<button type="button" onclick={() => (reviewing = false)}>Cancel</button>
+			<button type="button" onclick={() => (reviewing = false)}>{m.common_cancel()}</button>
 			<button
 				type="button"
 				class="default"
 				disabled={!picked.length}
 				onclick={() => add(picked.map((card) => card.id))}
 			>
-				Add to {picked.length === 1 ? '1 card' : `${picked.length} cards`}
+				{m.tagfield_add_to_cards({ count: picked.length })}
 			</button>
 		</div>
 	</Modal>

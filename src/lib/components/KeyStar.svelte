@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { setKey } from '#lib/actions.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	// A star beside a card's prompt: filled for a key card, one you must know, which aims for
 	// higher recall. Clicking it marks or unmarks the card without opening it.
@@ -17,8 +18,8 @@
 	class="key-star {className}"
 	class:on={key}
 	aria-pressed={key}
-	aria-label="Key card"
-	title={key ? 'Key card: aims for 95% recall. Click to unmark.' : 'Mark as key card'}
+	aria-label={m.misc_key_card_label()}
+	title={key ? m.misc_key_card_unmark() : m.misc_key_card_mark()}
 	tabindex="-1"
 	onpointerdown={(event) => event.stopPropagation()}
 	ondblclick={(event) => event.stopPropagation()}

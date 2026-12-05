@@ -3,6 +3,7 @@
 	import type { HTMLTextareaAttributes } from 'svelte/elements';
 	import { addImage } from '#lib/actions.ts';
 	import { imageSnippet } from '#lib/markdown.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = Omit<HTMLTextareaAttributes, 'value'> & {
 		value?: string;
@@ -102,7 +103,7 @@
 			void insertImages(event.dataTransfer?.files);
 		}}></textarea>
 	<button type="button" class="quiet add-image" tabindex="-1" onclick={() => fileInput.click()}>
-		Add image
+		{m.form_add_image()}
 	</button>
 	<input
 		bind:this={fileInput}

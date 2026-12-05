@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { db } from './db/schema';
 import { pinnedTags, unusedImages, type ExportFile } from './db/queries';
 import {
@@ -332,7 +333,7 @@ export async function signIn(link: string) {
 
 async function accountServer() {
 	const server = await getMeta<SyncServer | null>('syncServer');
-	if (!server?.email) throw new Error('This device is not signed in to a Skola account');
+	if (!server?.email) throw new Error(m.lib_not_signed_in());
 	return server;
 }
 
@@ -371,7 +372,7 @@ export async function importData(file: Blob) {
 		.then((text) => JSON.parse(text) as ExportFile)
 		.catch(() => null);
 	if ((data?.app !== 'skola' && data?.app !== 'duva') || data.version !== 1)
-		throw new Error('This is not a Skola export');
+		throw new Error(m.lib_not_skola_export());
 	const images = await Promise.all(
 		data.images.map(async (image) => ({
 			id: image.id,

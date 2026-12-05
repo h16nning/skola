@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { desktop } from './desktop.ts';
 
 // Asks before something that can't be undone. The desktop app shows the system's own
@@ -22,7 +23,7 @@ export async function confirm(question: Confirmation): Promise<boolean> {
 			title: question.title,
 			kind: 'warning',
 			okLabel: question.action,
-			cancelLabel: 'Cancel'
+			cancelLabel: m.common_cancel()
 		});
 	}
 	// A question still open is answered no, so only one shows at a time.

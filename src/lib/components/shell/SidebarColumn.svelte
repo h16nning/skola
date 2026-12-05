@@ -7,6 +7,7 @@
 	} from '#lib/cards-view.svelte.ts';
 	import { desktop } from '#lib/desktop.ts';
 	import { session } from '#lib/session.svelte.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	// A page's sidebar, such as the cards' tags, from the window's top to its bottom, with the
 	// title bar button that shows and hides it. The shell animates --sidebar-progress.
@@ -40,9 +41,13 @@
 <button
 	type="button"
 	class="sidebar-toggle"
-	aria-label={sidebar.open ? 'Hide Sidebar' : 'Show Sidebar'}
+	aria-label={sidebar.open ? m.sidebar_hide_sidebar() : m.sidebar_show_sidebar()}
 	aria-pressed={sidebar.open}
-	title={desktop ? `${sidebar.open ? 'Hide' : 'Show'} Sidebar (⌃⌘S)` : undefined}
+	title={desktop
+		? sidebar.open
+			? m.sidebar_hide_sidebar_shortcut()
+			: m.sidebar_show_sidebar_shortcut()
+		: undefined}
 	onclick={() => toggleSidebar()}
 >
 	<svg viewBox="0 0 20 16" aria-hidden="true">
@@ -61,7 +66,7 @@
 		class="sidebar-edge"
 		role="separator"
 		aria-orientation="vertical"
-		aria-label="Resize sidebar"
+		aria-label={m.sidebar_resize()}
 		aria-valuenow={sidebar.width ?? SIDEBAR_WIDTH.default}
 		aria-valuemin={SIDEBAR_WIDTH.min}
 		aria-valuemax={SIDEBAR_WIDTH.max}

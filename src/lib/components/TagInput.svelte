@@ -4,6 +4,7 @@
 	import { allTags } from '#lib/db/queries.ts';
 	import { desktop } from '#lib/desktop.ts';
 	import { showMenu } from '#lib/menu.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import { parseTags } from '#lib/tags.ts';
 
 	type Props = {
@@ -26,7 +27,7 @@
 		onpin,
 		onchange,
 		onenter,
-		placeholder = 'Add a tag',
+		placeholder = m.tagfield_placeholder(),
 		bare = false
 	}: Props = $props();
 
@@ -90,8 +91,15 @@
 		const isPinned = pinned.includes(tag);
 		void showMenu(
 			[
-				...(onpin ? [{ label: isPinned ? 'Unpin' : 'Pin', onSelect: () => onpin(tag) }] : []),
-				{ label: 'Remove Tag', separatorBefore: !!onpin, onSelect: () => remove(tag) }
+				...(onpin
+					? [
+							{
+								label: isPinned ? m.tagfield_unpin() : m.tagfield_pin(),
+								onSelect: () => onpin(tag)
+							}
+						]
+					: []),
+				{ label: m.tagfield_remove_tag(), separatorBefore: !!onpin, onSelect: () => remove(tag) }
 			],
 			event.clientX,
 			event.clientY
@@ -153,10 +161,10 @@
 				class:pinned={isPinned}
 				title={onpin
 					? isPinned
-						? 'Pinned: stays for the next card and for Review'
+						? m.tagfield_pinned_title()
 						: desktop
-							? 'Double-click to pin for the next card and for Review'
-							: 'Tap to pin for the next card and for Review'
+							? m.tagfield_pin_hint_desktop()
+							: m.tagfield_pin_hint_touch()
 					: undefined}
 				class:selected={selected === tag}
 				onpointerdown={(event) => onpointerdownTag(event, tag)}
@@ -167,7 +175,7 @@
 					<button
 						type="button"
 						aria-pressed={isPinned}
-						aria-label="Pin {tag}"
+						aria-label={m.tagfield_pin_aria({ tag })}
 						onclick={() => onpin(tag)}
 					>
 						{tag}
@@ -180,7 +188,7 @@
 					<button
 						type="button"
 						class="remove"
-						aria-label="Remove {tag}"
+						aria-label={m.tagfield_remove_aria({ tag })}
 						onclick={() => remove(tag)}
 					>
 						<!-- Drawn rather than typed: the × glyph sits on the font's math axis, below centre. -->
@@ -229,7 +237,7 @@
 			{/each}
 			{#if canCreate}
 				<Combobox.Item class="menu-item" value={typed} label={typed}>
-					<span class="path">New Tag “{typed}”</span>
+					<span class="path">{m.tagfield_new_tag({ tag: typed })}</span>
 				</Combobox.Item>
 			{/if}
 		</Combobox.Content>

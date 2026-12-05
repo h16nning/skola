@@ -4,13 +4,11 @@
 	"nav_capture": "Capturar",
 	"nav_cards": "Cartões",
 	"nav_settings": "Ajustes",
-
 	"greeting_night": "Boa noite",
 	"greeting_morning": "Bom dia",
 	"greeting_afternoon": "Boa tarde",
 	"greeting_evening": "Boa noite",
 	"greeting_named": "{greeting}, {name}",
-
 	"start_left": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -33,31 +31,23 @@
 	],
 	"start_due_fresh": [
 		{
-			"declarations": [
-				"input count",
-				"input fresh",
-				"local countPlural = count: plural",
-				"local freshPlural = fresh: plural"
-			],
-			"selectors": ["countPlural", "freshPlural"],
+			"declarations": ["input count", "input fresh", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one, freshPlural=*": "{count} cartão para revisar hoje, e é novo.",
-				"countPlural=*, freshPlural=one": "{count} cartões para revisar hoje, {fresh} deles novo.",
-				"countPlural=*, freshPlural=*": "{count} cartões para revisar hoje, {fresh} deles novos."
+				"countPlural=one": "{count} cartão para revisar hoje, {fresh} deles novo.",
+				"countPlural=*": "{count} cartões para revisar hoje, {fresh} deles novos."
 			}
 		}
 	],
 	"start_nothing_due": "Nada para revisar hoje.",
 	"start_resume": "Continuar",
 	"start_all": "Começar tudo",
-
 	"settings_title": "Ajustes",
 	"settings_sync": "Sincronizar",
 	"settings_review": "Revisão",
 	"settings_exams": "Exames",
 	"settings_appearance": "Aparência",
 	"settings_data": "Dados",
-
 	"appearance_language": "Idioma",
 	"appearance_language_hint": "Só neste dispositivo.",
 	"appearance_language_system": "Sistema",
@@ -68,5 +58,826 @@
 	"appearance_pure_black": "Preto puro",
 	"appearance_typeface": "Fonte",
 	"appearance_typeface_hint": "Uma fonte serifada para perguntas dos cartões e títulos grandes. Só neste dispositivo.",
-	"appearance_serif_accents": "Detalhes serifados"
+	"appearance_serif_accents": "Detalhes serifados",
+	"capture_title": "Capturar",
+	"capture_prompt": "Pergunta",
+	"capture_answer": "Resposta",
+	"capture_answer_placeholder": "Resposta, ou deixe em branco para responder depois",
+	"capture_tags": "Etiquetas",
+	"common_save": "Salvar",
+	"capture_sign_in": "Entrar",
+	"capture_sign_in_busy": "Entrando…",
+	"capture_login_no_code": "Este link não tem código de login. Peça um novo link em Ajustes, em Sincronizar.",
+	"capture_login_intro": "Entre na sua conta do Skola neste navegador. Os cartões que já estão aqui serão adicionados a ela.",
+	"capture_login_signed_in_as": "Este navegador está conectado como {email}. Entrar de novo troca para a conta à qual o link foi enviado.",
+	"capture_login_mac_app": "Quer entrar no app para Mac? Copie o endereço desta página e cole no app, em Ajustes, Sincronizar.",
+	"capture_seed_title": "Dev: dados de teste e perfil",
+	"capture_seed_intro": "Só em pnpm dev no localhost, sem servidor de sincronização. Grava apenas no banco de dados desta origem; a produção mantém o seu próprio.",
+	"capture_seed_stats": [
+		{
+			"declarations": [
+				"input cards",
+				"input events",
+				"input megabytes",
+				"local cardsPlural = cards: plural"
+			],
+			"selectors": ["cardsPlural"],
+			"match": {
+				"cardsPlural=one": "{cards} cartão · {events} eventos · {megabytes} MB armazenados",
+				"cardsPlural=*": "{cards} cartões · {events} eventos · {megabytes} MB armazenados"
+			}
+		}
+	],
+	"capture_seed_cards": "Cartões",
+	"capture_seed_button": "Gerar",
+	"capture_seed_model_button": "Gerar cartões para o modelo",
+	"capture_seed_remove_button": "Remover cartões gerados",
+	"capture_seed_fake_vectors_label": "Cartões com vetores falsos",
+	"capture_seed_run_benchmarks": "Executar benchmarks",
+	"capture_seed_seeded": [
+		{
+			"declarations": ["input count", "input ms", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} cartão gerado em {ms} ms",
+				"countPlural=*": "{count} cartões gerados em {ms} ms"
+			}
+		}
+	],
+	"capture_seed_model_seeded": "Cartões gerados para o modelo de linguagem",
+	"capture_seed_removed": "Cartões gerados removidos",
+	"capture_seed_bench_todays_queue": "Fila de hoje",
+	"capture_seed_bench_todays_queue_tag": "Fila de hoje, uma etiqueta",
+	"capture_seed_bench_all_cards": "Todos os cartões (lista)",
+	"capture_seed_bench_search": "Buscar \"zelle\"",
+	"capture_seed_bench_tag_tree": "Árvore de etiquetas",
+	"capture_seed_bench_load_all": "Carregar todos os cartões na memória",
+	"capture_seed_bench_hint_first": "Dica de escrita, primeira pausa (cria o índice)",
+	"capture_seed_bench_hint_next": "Dica de escrita, próxima pausa (por tecla)",
+	"capture_seed_bench_hint_vectors": "Dica de escrita com vetores, todos os cartões (desktop)",
+	"capture_seed_bench_related_words": "Cartões relacionados, só palavras (todos os cartões)",
+	"capture_seed_bench_related_vectors": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Cartões relacionados com vetores ({count} cartão, desktop)",
+				"countPlural=*": "Cartões relacionados com vetores ({count} cartões, desktop)"
+			}
+		}
+	],
+	"capture_seed_results": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} resultado",
+				"countPlural=*": "{count} resultados"
+			}
+		}
+	],
+	"card_not_found": "Cartão não encontrado.",
+	"card_skipped_until_tomorrow": "Adiado para amanhã.",
+	"card_prompt": "Pergunta",
+	"common_remove": "Remover",
+	"card_tags": "Etiquetas",
+	"card_follow_up_added": "Cartão complementar adicionado.",
+	"card_split_done": "Cartão dividido.",
+	"card_no_answer_yet": "Ainda sem resposta.",
+	"card_extend": "Ampliar",
+	"card_split": "Dividir",
+	"card_skip_today": "Pular hoje",
+	"card_retire": "Aposentar",
+	"card_unretire": "Reativar",
+	"card_info_button": "Info",
+	"card_info_dialog": "Info do cartão",
+	"common_done": "Concluir",
+	"card_related": "Relacionados",
+	"card_parent": "Origem",
+	"card_child": "Derivado",
+	"card_past_answers": "Respostas anteriores",
+	"card_got_it": "Acertei",
+	"card_missed": "Errei",
+	"card_mark_as_right": "Marcar como certa",
+	"card_no_answer": "Sem resposta",
+	"card_got_wrong": "Errou",
+	"card_recall": "Lembrança",
+	"card_recall_title": "A chance de lembrar agora",
+	"card_stability": "Estabilidade",
+	"card_stability_title": "Quanto tempo até a lembrança cair para 90%",
+	"card_difficulty": "Dificuldade",
+	"card_difficulty_title": "De 1 (fácil) a 10 (difícil)",
+	"card_difficulty_value": "{difficulty} de 10",
+	"card_reviews": "Revisões",
+	"card_reviews_missed": "{reps}, {lapses} erradas",
+	"card_last_reviewed": "Última revisão",
+	"card_created": "Criado",
+	"card_info_window_title": "Info do cartão",
+	"card_info_title": "Info de {prompt}",
+	"cards_all_cards": "Todos os cartões",
+	"cards_tag_count": "{count} etiquetas",
+	"cards_reverse_order": "Inverter ordem",
+	"cards_show_retired": "Mostrar cartões aposentados",
+	"cards_sort_by": "Por {sort}",
+	"cards_view_label": "Visualização",
+	"cards_view_list": "Lista",
+	"cards_view_table": "Tabela",
+	"cards_resize_list": "Redimensionar lista",
+	"cards_resize_hint": "Arraste para redimensionar, clique duas vezes para redefinir",
+	"cards_selected_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} cartão selecionado",
+				"countPlural=*": "{count} cartões selecionados"
+			}
+		}
+	],
+	"cards_heading": "Cartões",
+	"cards_none_selected": "Nenhum cartão selecionado",
+	"form_recent_searches": "Buscas recentes",
+	"form_clear_recent_searches": "Limpar buscas recentes",
+	"common_search": "Buscar",
+	"form_search_cards": "Buscar cartões",
+	"form_split_into_cards": "Dividir em cartões",
+	"form_card_number": "Cartão {number}",
+	"form_prompt": "Pergunta",
+	"form_prompt_number": "Pergunta {number}",
+	"form_answer": "Resposta",
+	"form_answer_number": "Resposta {number}",
+	"form_add_card": "Adicionar cartão",
+	"form_split": "Dividir",
+	"common_cancel": "Cancelar",
+	"form_add_image": "Adicionar imagem",
+	"form_follow_up_card": "Cartão complementar",
+	"form_edit_answer": "Editar a resposta",
+	"home_reworded_notice": "Reformulado. Os erros recomeçam do zero.",
+	"home_follow_up_added": "Cartão complementar adicionado.",
+	"home_review_title": "Revisão",
+	"home_position": "{current} de {total}",
+	"home_loading": "Carregando",
+	"home_done_esc_title": "Concluir (Esc)",
+	"home_cards_reviewed": "Cartões revisados",
+	"home_your_answer": "Sua resposta",
+	"home_note_prompt": "O que você errou?",
+	"lib_add_tags_to_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Adicionar etiquetas a {count} cartão…",
+				"countPlural=*": "Adicionar etiquetas a {count} cartões…"
+			}
+		}
+	],
+	"lib_remove_tags_from_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Remover etiquetas de {count} cartão…",
+				"countPlural=*": "Remover etiquetas de {count} cartões…"
+			}
+		}
+	],
+	"lib_cards_selected": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} cartão",
+				"countPlural=*": "{count} cartões"
+			}
+		}
+	],
+	"lib_check_part_missing": "Parece que falta uma parte.",
+	"lib_check_same_meaning": "Mesmo sentido, com outras palavras.",
+	"lib_check_same_part_missing": "Quase, mas pode faltar uma parte.",
+	"lib_check_wrong": "Não é o que o cartão diz.",
+	"lib_could_not_encode_image": "Não foi possível codificar a imagem",
+	"lib_detail_difficulty": "dificuldade {value}",
+	"lib_detail_lapses": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} falha",
+				"countPlural=*": "{count} falhas"
+			}
+		}
+	],
+	"lib_detail_recall": "lembrança {percent}",
+	"lib_detail_reviews": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} revisão",
+				"countPlural=*": "{count} revisões"
+			}
+		}
+	],
+	"lib_detail_stable": "estável {interval}",
+	"lib_differs_from_card": "Difere do cartão: {parts}",
+	"lib_due_in_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "vence em {count} dia",
+				"countPlural=*": "vence em {count} dias"
+			}
+		}
+	],
+	"lib_due_today": "vence hoje",
+	"lib_due_tomorrow": "vence amanhã",
+	"lib_group_later": "Depois",
+	"lib_group_new": "Novos",
+	"lib_group_retired": "Aposentados",
+	"lib_group_today": "Hoje",
+	"lib_group_tomorrow": "Amanhã",
+	"lib_hint_close_card": "Parecido com um cartão que você já tem. Cartões semelhantes se confundem:",
+	"lib_hint_definition": "Uma definição. Um segundo cartão no sentido inverso ajuda a fixar.",
+	"lib_hint_gives_away": "A pergunta entrega a resposta.",
+	"lib_hint_list": "Listas são difíceis de lembrar. Um cartão por item é mais fácil de manter.",
+	"lib_hint_long_answer": "Respostas longas são difíceis de manter. Dá para encurtar ou fazer dois cartões?",
+	"lib_hint_two_questions": "Duas perguntas em uma. Uma por cartão é mais fácil de manter.",
+	"lib_hint_yes_no": "Sim ou não é fácil de chutar. Pedir a própria coisa é mais difícil de fingir.",
+	"lib_image": "Imagem",
+	"lib_in_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "em {count} dia",
+				"countPlural=*": "em {count} dias"
+			}
+		}
+	],
+	"lib_interval_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} dia",
+				"countPlural=*": "{count} dias"
+			}
+		}
+	],
+	"lib_interval_months": "{count} m",
+	"lib_interval_years": "{count} a",
+	"lib_menu_add_tags": "Adicionar etiquetas…",
+	"lib_menu_extend": "Ampliar…",
+	"lib_menu_get_info": "Obter informações",
+	"lib_menu_mark_key": "Marcar como chave",
+	"lib_menu_remove_tags": "Remover etiquetas…",
+	"lib_menu_retire": "Aposentar",
+	"lib_menu_skip_today": "Pular hoje",
+	"lib_menu_split": "Dividir…",
+	"lib_menu_unmark_key": "Desmarcar chave",
+	"lib_menu_unretire": "Reativar",
+	"lib_missing_list": "Faltando: {parts}",
+	"lib_missing_list_end": "Faltando: {parts}.",
+	"lib_missing_list_spelled": "Faltando: {parts}. {spelled}",
+	"lib_not_sign_in_link": "Este não é um link de login",
+	"lib_not_signed_in": "Este dispositivo não está conectado a uma conta do Skola",
+	"lib_not_skola_export": "Esta não é uma exportação do Skola",
+	"lib_server_answered": "O servidor do Skola respondeu {status}",
+	"lib_server_unreachable": "Não foi possível acessar o servidor do Skola",
+	"lib_same_as_card": "Igual ao cartão.",
+	"lib_spelled": "Grafia: {slips}.",
+	"lib_spelled_not": "{right}, não {wrong}",
+	"lib_sort_created": "Data de criação",
+	"lib_sort_difficulty": "Dificuldade",
+	"lib_sort_due": "Vencimento",
+	"lib_sort_lapses": "Falhas",
+	"lib_sort_prompt": "Pergunta",
+	"lib_sort_recall": "Lembrança",
+	"lib_sort_reviewed": "Última revisão",
+	"lib_sort_reviews": "Revisões",
+	"lib_sort_stability": "Estabilidade",
+	"lib_status_new": "novo",
+	"lib_status_retired": "aposentado",
+	"lib_sync_no_events_accepted": "O servidor não aceitou nenhum dos eventos",
+	"lib_sync_server_answered": "O servidor respondeu {status} para {path}",
+	"lib_sync_signed_out": "Este dispositivo não está mais conectado. Entre novamente.",
+	"lib_sync_token_rejected": "{url} não aceitou o token",
+	"lib_sync_unreachable": "Não foi possível acessar o servidor",
+	"lib_today": "hoje",
+	"lib_tomorrow": "amanhã",
+	"lib_voice_answer": "Resposta por voz",
+	"list_no_cards": "Nenhum cartão",
+	"list_no_answer": "Sem resposta",
+	"list_retire": "Aposentar",
+	"list_unretire": "Reativar",
+	"list_retire_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Aposentar {count} cartão",
+				"countPlural=*": "Aposentar {count} cartões"
+			}
+		}
+	],
+	"list_unretire_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Reativar {count} cartão",
+				"countPlural=*": "Reativar {count} cartões"
+			}
+		}
+	],
+	"misc_exam_no_cards": "Ainda não há cartões. Solte cartões no exame para adicioná-los.",
+	"misc_exam_unseen": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} cartão ainda por aprender. Comece logo.",
+				"countPlural=*": "{count} cartões ainda por aprender. Comece logo."
+			}
+		}
+	],
+	"misc_exam_on_track": "No caminho certo. Continue as revisões diárias.",
+	"misc_exam_getting_there": "Quase lá. Revise o que vence a cada dia.",
+	"misc_exam_behind": "Atrasado por enquanto. Revise o que vence a cada dia.",
+	"misc_exam_label": "Exame",
+	"misc_exam_recall_title": "Lembrança esperada no dia do exame",
+	"misc_key_card_label": "Cartão-chave",
+	"misc_key_card_unmark": "Cartão-chave: busca 95% de lembrança. Clique para desmarcar.",
+	"misc_key_card_mark": "Marcar como cartão-chave",
+	"prefs_target_recall": "Lembrança desejada",
+	"prefs_target_recall_hint": "Chance de você ainda lembrar de um cartão quando ele vence. Mais alto significa mais revisões.",
+	"prefs_longest_interval": "Maior intervalo",
+	"prefs_longest_interval_hint": "Os cartões voltam pelo menos com esta frequência, por exemplo antes de um exame.",
+	"prefs_save_reschedules": "Salvar reagenda todos os cartões, em todos os seus dispositivos.",
+	"prefs_saving": "Salvando…",
+	"prefs_use_defaults": "Usar padrões",
+	"prefs_range_error": "Lembrança: {recall_min}–{recall_max}%. Intervalo: {interval_min}–{interval_max} dias.",
+	"prefs_days": "dias",
+	"prefs_speaking_time": "Tempo de fala",
+	"prefs_speaking_time_hint": "Quanto tempo uma resposta falada deve levar. Os avisos ficam mais rápidos ao se aproximar e, depois disso, vêm duas vezes por segundo.",
+	"prefs_seconds": "segundos",
+	"prefs_exams": "Exames",
+	"prefs_over": " · acima",
+	"common_name": "Nome",
+	"prefs_exam_name_hint": "Os cartões da etiqueta voltam a tempo e buscam 95% de lembrança nas últimas {weeks} semanas.",
+	"prefs_tag": "Etiqueta",
+	"prefs_date": "Data",
+	"prefs_save_exam": "Salvar exame",
+	"prefs_add_exam": "Adicionar exame",
+	"prefs_clear": "Limpar",
+	"prefs_imported": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} alteração importada.",
+				"countPlural=*": "{count} alterações importadas."
+			}
+		}
+	],
+	"prefs_import_failed": "Não foi possível importar o arquivo.",
+	"prefs_backup": "Backup",
+	"prefs_backup_hint": "Cartões e imagens em um só arquivo. A importação só adiciona o que falta.",
+	"prefs_export": "Exportar",
+	"prefs_import": "Importar",
+	"prefs_statistics": "Estatísticas",
+	"prefs_statistics_hint": "Revisões, lembrança e o que vem por aí.",
+	"prefs_show_statistics": "Mostrar estatísticas",
+	"prompt_label": "Pergunta",
+	"prompt_click_to_edit": "Clique para editar",
+	"prompt_too_much": "É muita coisa para um cartão. Cartões menores são mais fáceis de manter.",
+	"prompt_missed_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Errado em {count} dia agora.",
+				"countPlural=*": "Errado em {count} dias agora."
+			}
+		}
+	],
+	"prompt_confused_intro": "Suas respostas pertencem a outro cartão; perguntas mais precisas mantêm os dois separados:",
+	"prompt_ambiguous": "Suas respostas também servem para a pergunta. Uma pergunta que peça exatamente isto deve ajudar.",
+	"prompt_too_big": "Toda vez você sabia só uma parte. Dividido em cartões menores, deve fixar.",
+	"prompt_not_understood": "Talvez ainda não tenha sido entendido. Um exemplo na resposta pode ajudar, ou aposente o cartão por enquanto.",
+	"prompt_keeps_slipping": "Um cartão que sempre escapa costuma precisar de nova redação, não de mais prática.",
+	"prompt_reword": "Reformular",
+	"prompt_split": "Dividir",
+	"prompt_retire": "Aposentar",
+	"prompt_your_answer": "Sua resposta",
+	"prompt_no_answer": "Sem resposta",
+	"prompt_answer": "Resposta",
+	"prompt_no_answer_add_one": "Ainda sem resposta. Adicione uma ao cartão.",
+	"prompt_no_answer_yours_reference": "Ainda sem resposta. A sua se torna a referência.",
+	"prompt_last_mistake": "Da última vez você errou",
+	"review_new_count": "{count} novos",
+	"review_due_count": "{count} para hoje",
+	"review_exams_heading": "Exames",
+	"review_tags_heading": "Etiquetas",
+	"review_hold_to_speak": "Segure para falar",
+	"review_hold_to_speak_answer": "Segure para falar sua resposta",
+	"review_no_microphone": "Sem acesso ao microfone",
+	"review_release_to_reveal": "Solte para revelar",
+	"review_more": "Mais",
+	"review_use_my_answer": "Usar minha resposta",
+	"review_reword": "Reformular",
+	"review_extend": "Ampliar",
+	"review_split": "Dividir",
+	"review_retire": "Aposentar",
+	"review_missed": "Errei",
+	"review_interval_minutes": "{count} min",
+	"review_got_it": "Acertei",
+	"review_next": "Próximo",
+	"review_reveal": "Revelar",
+	"common_undo": "Desfazer",
+	"review_paused": "Pausado",
+	"review_left": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Falta {count} cartão.",
+				"countPlural=*": "Faltam {count} cartões."
+			}
+		}
+	],
+	"review_left_in_tags": [
+		{
+			"declarations": ["input count", "input tags", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Falta {count} cartão em {tags}.",
+				"countPlural=*": "Faltam {count} cartões em {tags}."
+			}
+		}
+	],
+	"review_due_heading": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} cartão para hoje",
+				"countPlural=*": "{count} cartões para hoje"
+			}
+		}
+	],
+	"review_todays_review": "Revisão de hoje.",
+	"review_todays_review_in_tags": "Revisão de hoje em {tags}.",
+	"review_break_title": "Faça uma pausa",
+	"review_break_back": [
+		{
+			"declarations": [
+				"input count",
+				"input minutes",
+				"local countPlural = count: plural",
+				"local minutesPlural = minutes: plural"
+			],
+			"selectors": ["countPlural", "minutesPlural"],
+			"match": {
+				"countPlural=one minutesPlural=one": "{count} cartão volta em {minutes} minuto.",
+				"countPlural=one minutesPlural=*": "{count} cartão volta em {minutes} minutos.",
+				"countPlural=* minutesPlural=one": "{count} cartões voltam em {minutes} minuto.",
+				"countPlural=* minutesPlural=*": "{count} cartões voltam em {minutes} minutos."
+			}
+		}
+	],
+	"review_review_now": "Revisar agora",
+	"review_done_in_tags_title": "Concluído em {tags} por hoje",
+	"review_done_title": "Concluído por hoje",
+	"review_done_hint": "Os cartões que vencerem aparecerão aqui.",
+	"review_all_tags": "Todas as etiquetas",
+	"review_new_card": "Novo cartão",
+	"review_start": "Começar",
+	"review_written_in": "Escrito em {date}. Pode ter mudado desde então.",
+	"sidebar_hide_sidebar": "Ocultar barra lateral",
+	"sidebar_show_sidebar": "Mostrar barra lateral",
+	"sidebar_hide_sidebar_shortcut": "Ocultar barra lateral (⌃⌘S)",
+	"sidebar_show_sidebar_shortcut": "Mostrar barra lateral (⌃⌘S)",
+	"sidebar_resize": "Redimensionar barra lateral",
+	"sidebar_offline": "offline",
+	"sidebar_syncing": "sincronizando",
+	"sidebar_sync_failed": "falha na sincronização",
+	"sidebar_to_sync": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} para sincronizar",
+				"countPlural=*": "{count} para sincronizar"
+			}
+		}
+	],
+	"sidebar_synced": "sincronizado",
+	"sidebar_last_synced": "Última sincronização {time}",
+	"sidebar_statistics": "Estatísticas",
+	"sidebar_due_today": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} para hoje",
+				"countPlural=*": "{count} para hoje"
+			}
+		}
+	],
+	"sidebar_nothing_due": "Nada a revisar",
+	"sidebar_selected": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} selecionado",
+				"countPlural=*": "{count} selecionados"
+			}
+		}
+	],
+	"sidebar_set_up_sync": "Configurar sincronização",
+	"stats_title": "Estatísticas",
+	"stats_year_heading": "O último ano",
+	"stats_cards_heading": "Cartões",
+	"stats_coming_heading": "Próximos dias",
+	"stats_tomorrow": "Amanhã",
+	"stats_tomorrow_short": "Amanhã",
+	"stats_lead_reviewed": "Hoje você revisou {cards} e lembrou {recall}.",
+	"stats_lead_none": "Nada revisado hoje ainda.",
+	"stats_lead_added": "{cards} adicionados.",
+	"stats_heatmap_label": "Revisões por dia no último ano: estudou em {days}",
+	"stats_day_reviewed": "{date}: {reviews}, {recall} lembradas",
+	"stats_day_none": "{date}: sem revisões",
+	"stats_legend_less": "Menos",
+	"stats_legend_more": "Mais",
+	"stats_caption_studied": "Estudou em {days} no último ano.",
+	"stats_caption_recalled": "Estudou em {days} no último ano, lembrando {recall} de {reviews}.",
+	"stats_streak": "{days} seguidos.",
+	"stats_split_label": "De {cards} em revisão: {fresh} novos, {learning} em aprendizado, {mature} bem sabidos",
+	"stats_key_new": "{count} novos",
+	"stats_key_learning": "{count} em aprendizado",
+	"stats_key_mature": "{count} bem sabidos",
+	"stats_key_mature_title": "Lembrados por {days} dias ou mais",
+	"stats_struggling": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} cartão sempre escapa e pode precisar de nova redação.",
+				"countPlural=*": "{count} cartões sempre escapam e podem precisar de nova redação."
+			}
+		}
+	],
+	"stats_struggling_title": "Errado em três dias de estudo desde a última reformulação",
+	"stats_cards_none": "Ainda não há cartões em revisão.",
+	"stats_forecast_label": "{cards} para a próxima semana",
+	"stats_forecast_title": "{day}: {cards} para revisar",
+	"stats_all_time": "{reviews} em {days} no total, {recall} lembradas.",
+	"stats_retired": "{cards} aposentados.",
+	"stats_card_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} cartão",
+				"countPlural=*": "{count} cartões"
+			}
+		}
+	],
+	"stats_review_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} revisão",
+				"countPlural=*": "{count} revisões"
+			}
+		}
+	],
+	"stats_day_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} dia",
+				"countPlural=*": "{count} dias"
+			}
+		}
+	],
+	"stats_study_day_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} dia de estudo",
+				"countPlural=*": "{count} dias de estudo"
+			}
+		}
+	],
+	"sync_account": "Conta",
+	"sync_plan": "Plano",
+	"sync_storage": "Armazenamento",
+	"sync_storage_used": "{used} de {limit}",
+	"sync_shared_model": "Modelo compartilhado",
+	"sync_model_resets": "As contagens recomeçam em {time}.",
+	"sync_calls_today_unlimited": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} chamada hoje, sem limite",
+				"countPlural=*": "{count} chamadas hoje, sem limite"
+			}
+		}
+	],
+	"sync_calls_today_limited": [
+		{
+			"declarations": ["input used", "input limit", "local limitPlural = limit: plural"],
+			"selectors": ["limitPlural"],
+			"match": {
+				"limitPlural=one": "{used} de {limit} chamada hoje",
+				"limitPlural=*": "{used} de {limit} chamadas hoje"
+			}
+		}
+	],
+	"sync_syncing": "Sincronizando…",
+	"sync_now": "Sincronizar agora",
+	"sync_sign_out": "Sair",
+	"sync_devices": "Dispositivos",
+	"sync_this_device": "este dispositivo",
+	"sync_device_last_synced": "última sincronização {date}",
+	"sync_device_not_synced": "ainda não sincronizado",
+	"sync_skola_account": "Conta do Skola",
+	"sync_link_sent": "Se {address} tiver uma conta, um link de login está a caminho.",
+	"sync_sign_in_hint": "Enviamos por e-mail um link que conecta este dispositivo. Sem senha.",
+	"sync_send_again": "Enviar de novo",
+	"sync_send_link": "Enviar link",
+	"sync_link": "Link",
+	"sync_link_hint_desktop": "Copie o link do e-mail e cole aqui.",
+	"sync_link_hint_browser": "Abra o link do e-mail neste navegador ou cole aqui.",
+	"sync_sign_in": "Entrar",
+	"sync_own_server": "Servidor próprio",
+	"sync_token": "Token",
+	"sync_token_placeholder": "SKOLA_SYNC_TOKEN no servidor",
+	"sync_save_and_sync": "Salvar e sincronizar",
+	"sync_synced_at": "Sincronizado {date}",
+	"sync_not_synced_yet": "Ainda não sincronizado",
+	"sync_changes_waiting": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} alteração aguardando",
+				"countPlural=*": "{count} alterações aguardando"
+			}
+		}
+	],
+	"sync_all_up_to_date": "tudo em dia",
+	"sync_local_only": "Sem conta nem servidor, os cartões ficam neste dispositivo.",
+	"sync_failed": "Falha na sincronização: {error}",
+	"table_col_prompt": "Pergunta",
+	"table_col_answer": "Resposta",
+	"table_col_due": "Vencimento",
+	"table_col_difficulty": "Dificuldade",
+	"table_col_stability": "Estabilidade",
+	"table_col_recall": "Lembrança",
+	"table_col_reviews": "Revisões",
+	"table_col_lapses": "Falhas",
+	"table_difficulty_hint": "De 1, fácil, a 10, difícil",
+	"table_stability_hint": "Quanto tempo até a lembrança cair para 90%",
+	"table_recall_hint": "A chance de lembrar agora",
+	"table_empty": "Nenhum cartão",
+	"table_image": "Imagem",
+	"table_retire_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Aposentar {count} cartão",
+				"countPlural=*": "Aposentar {count} cartões"
+			}
+		}
+	],
+	"table_unretire_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Reativar {count} cartão",
+				"countPlural=*": "Reativar {count} cartões"
+			}
+		}
+	],
+	"tagfield_placeholder": "Adicionar etiqueta",
+	"tagfield_pin": "Fixar",
+	"tagfield_unpin": "Desafixar",
+	"tagfield_remove_tag": "Remover etiqueta",
+	"tagfield_pinned_title": "Fixada: permanece no próximo cartão e na revisão",
+	"tagfield_pin_hint_desktop": "Clique duas vezes para fixar no próximo cartão e na revisão",
+	"tagfield_pin_hint_touch": "Toque para fixar no próximo cartão e na revisão",
+	"tagfield_pin_aria": "Fixar {tag}",
+	"tagfield_remove_aria": "Remover {tag}",
+	"tagfield_new_tag": "Nova etiqueta “{tag}”",
+	"tagfield_suggestion_label": "Sugestão de etiqueta",
+	"tagfield_looks_like": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} cartão parece",
+				"countPlural=*": "{count} cartões parecem"
+			}
+		}
+	],
+	"tagfield_review": "Revisar",
+	"tagfield_review_label": "Revisar sugestão de etiqueta",
+	"tagfield_not_these": "Estes não",
+	"common_add": "Adicionar",
+	"tagfield_add_heading": "Adicionar {tag}",
+	"tagfield_add_to_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Adicionar a {count} cartão",
+				"countPlural=*": "Adicionar a {count} cartões"
+			}
+		}
+	],
+	"tags_exams": "Exames",
+	"tags_label": "Etiquetas",
+	"tags_rename": "Renomear etiqueta",
+	"tags_delete": "Excluir etiqueta",
+	"tags_all_cards": "Todos os cartões",
+	"tags_nesting_hint": "Etiquetas com barra se aninham, como biologie/zellbiologie.",
+	"tags_collapse": "Recolher {name}",
+	"tags_expand": "Expandir {name}",
+	"tags_name_label": "Nome da etiqueta",
+	"tags_delete_title": "Excluir a etiqueta “{path}”?",
+	"tags_delete_message": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Ela sai de {count} cartão. O cartão em si permanece.",
+				"countPlural=*": "Ela sai de {count} cartões. Os cartões em si permanecem."
+			}
+		}
+	],
+	"tags_delete_message_nested": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Ela e as etiquetas abaixo dela saem de {count} cartão. O cartão em si permanece.",
+				"countPlural=*": "Ela e as etiquetas abaixo dela saem de {count} cartões. Os cartões em si permanecem."
+			}
+		}
+	],
+	"tags_remove_label": "Remover etiquetas",
+	"tags_add_label": "Adicionar etiquetas",
+	"tags_remove_heading": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Remover etiquetas do cartão",
+				"countPlural=*": "Remover etiquetas de {count} cartões"
+			}
+		}
+	],
+	"tags_add_heading": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Adicionar etiquetas ao cartão",
+				"countPlural=*": "Adicionar etiquetas a {count} cartões"
+			}
+		}
+	],
+	"tags_no_tags": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Este cartão não tem etiquetas.",
+				"countPlural=*": "Estes cartões não têm etiquetas."
+			}
+		}
+	],
+	"tags_count_all": "todos",
+	"tags_count_of": "{count} de {total}",
+	"tags_add_field_label": "Etiquetas a adicionar",
+	"tags_add_placeholder": "Digite uma etiqueta",
+	"common_delete": "Excluir",
+	"lib_due_today_short": "hoje",
+	"lib_due_tomorrow_short": "amanhã",
+	"lib_due_in_days_short": "em {count} d",
+	"lib_device_browser": "Navegador",
+	"lib_device_on": "{browser} em {system}",
+	"prefs_exam_name_placeholder": "ex.: Exame final de anatomia",
+	"prefs_exam_tag_placeholder": "ex.: anatomia"
 }

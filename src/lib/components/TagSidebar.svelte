@@ -11,6 +11,7 @@
 	import { examCountdown } from '#lib/format.ts';
 	import { showMenu } from '#lib/menu.ts';
 	import { isWithin, TAG_SEPARATOR, tagAncestors, tagName, type TagNode } from '#lib/tags.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	// The cards' tags as a source list, as a Mac sidebar draws one: exams still ahead on top,
 	// each standing in for its tag and named after the exam, then "All Cards", then the tag tree. A click picks one tag, ⌘- or ⇧-click adds or removes one, and the
@@ -101,14 +102,14 @@
 				count: 0,
 				children: []
 			};
-			list.push({ node, depth: 0, exam, heading: i === 0 ? 'Exams' : undefined });
+			list.push({ node, depth: 0, exam, heading: i === 0 ? m.tags_exams() : undefined });
 			if (expanded.has(node.path)) walk(withoutPaths(node.children, examTags), 1);
 		}
 		list.push({ node: null, depth: 0 });
 		const rest = withoutPaths(tree, examTags);
 		const start = list.length;
 		walk(rest, 0);
-		if (list[start]) list[start].heading = 'Tags';
+		if (list[start]) list[start].heading = m.tags_label();
 		return list;
 	});
 
@@ -156,8 +157,8 @@
 		if (!isSelected(path)) select(path);
 		void showMenu(
 			[
-				{ label: 'Rename Tag', onSelect: () => (renaming = path) },
-				{ label: 'Delete Tag', separatorBefore: true, onSelect: () => void remove(node) }
+				{ label: m.tags_rename(), onSelect: () => (renaming = path) },
+				{ label: m.tags_delete(), separatorBefore: true, onSelect: () => void remove(node) }
 			],
 			event.clientX,
 			event.clientY
@@ -238,14 +239,12 @@
 
 	async function remove(node: TagNode) {
 		const path = node.path;
-		const cards = node.count === 1 ? '1 card' : `${node.count} cards`;
-		const stay = node.count === 1 ? 'The card itself stays.' : 'The cards themselves stay.';
 		const sure = await confirm({
-			title: `Delete the tag “${path}”?`,
+			title: m.tags_delete_title({ path }),
 			message: node.children.length
-				? `It and the tags under it come off ${cards}. ${stay}`
-				: `It comes off ${cards}. ${stay}`,
-			action: 'Delete'
+				? m.tags_delete_message_nested({ count: node.count })
+				: m.tags_delete_message({ count: node.count }),
+			action: m.common_delete()
 		});
 		if (!sure) return;
 		await deleteTag(path);
@@ -308,12 +307,12 @@
 	}
 </script>
 
-<nav class="sidebar" aria-label="Tags" data-tauri-drag-region>
+<nav class="sidebar" aria-label={m.tags_label()} data-tauri-drag-region>
 	<ul
 		class="tree"
 		role="tree"
 		aria-multiselectable="true"
-		aria-label="Tags"
+		aria-label={m.tags_label()}
 		bind:this={tree}
 		{onkeydown}
 	>
@@ -346,7 +345,9 @@
 						class="disclosure"
 						class:open={expanded.has(node.path)}
 						tabindex="-1"
-						aria-label={expanded.has(node.path) ? `Collapse ${node.name}` : `Expand ${node.name}`}
+						aria-label={expanded.has(node.path)
+							? m.tags_collapse({ name: node.name })
+							: m.tags_expand({ name: node.name })}
 						onclick={(event) => {
 							event.stopPropagation();
 							toggleOpen(node.path);
@@ -359,7 +360,7 @@
 					<input
 						class="rename"
 						value={node.name}
-						aria-label="Tag name"
+						aria-label={m.tags_name_label()}
 						spellcheck="false"
 						autocomplete="off"
 						{@attach focusField}
@@ -372,7 +373,7 @@
 						class="name"
 						title={exam ? `${exam.tag}, ${examCountdown(exam)}` : (path ?? undefined)}
 					>
-						{exam ? exam.name : node ? node.name : 'All Cards'}
+						{exam ? exam.name : node ? node.name : m.tags_all_cards()}
 					</span>
 				{/if}
 				<span class="count">{node ? node.count : ($data?.total ?? '')}</span>
@@ -380,7 +381,7 @@
 		{/each}
 	</ul>
 	{#if $data && !$data.tree.length}
-		<p class="hint">Tags with a slash nest, like biologie/zellbiologie.</p>
+		<p class="hint">{m.tags_nesting_hint()}</p>
 	{/if}
 </nav>
 

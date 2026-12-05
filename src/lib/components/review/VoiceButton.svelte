@@ -2,6 +2,7 @@
 	import { onDestroy } from 'svelte';
 	import { addVoice } from '#lib/actions.ts';
 	import { haptics } from '#lib/haptics.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import { nextNudge, voice, type Nudge } from '#lib/voice.svelte.ts';
 
 	// Hold to speak the answer; letting go saves the recording and reveals the card. Nudges
@@ -82,14 +83,14 @@
 		} catch {
 			release();
 			phase = 'idle';
-			hint = 'No microphone access';
+			hint = m.review_no_microphone();
 			return;
 		}
 		// Let go while the microphone was still opening, or while asked for access.
 		if (!held) {
 			release();
 			phase = 'idle';
-			hint = 'Hold to speak';
+			hint = m.review_hold_to_speak();
 			return;
 		}
 		const mimeType = TYPES.find((type) => MediaRecorder.isTypeSupported(type));
@@ -107,7 +108,7 @@
 			release();
 			if (!keep) {
 				phase = 'idle';
-				if (!long) hint = 'Hold to speak';
+				if (!long) hint = m.review_hold_to_speak();
 				return;
 			}
 			const id = await addVoice(new Blob(chunks, { type: own.mimeType || mimeType }));
@@ -162,7 +163,7 @@
 	type="button"
 	class="voice"
 	class:recording={phase === 'recording'}
-	aria-label="Hold to speak your answer"
+	aria-label={m.review_hold_to_speak_answer()}
 	oncontextmenu={(event) => event.preventDefault()}
 	onpointerdown={(event) => {
 		if (event.button !== 0) return;
@@ -186,11 +187,11 @@
 	onblur={cancel}
 >
 	{#if phase === 'recording'}
-		Release to reveal <span class="clock">{clock} / {target}</span>
+		{m.review_release_to_reveal()} <span class="clock">{clock} / {target}</span>
 	{:else if hint}
 		{hint}
 	{:else}
-		Hold to speak
+		{m.review_hold_to_speak()}
 	{/if}
 </button>
 

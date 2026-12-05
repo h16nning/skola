@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { getMeta } from './db/meta';
 import { askServerModel, type SyncServer } from './sync';
 
@@ -100,13 +101,13 @@ export function checkLine(check: Check | null, reference: string, typed: string)
 	const has = (text: string, part: string) => text.toLowerCase().includes(part.toLowerCase());
 	const fewer = answerParts(typed).length < answerParts(reference).length;
 	if (check.verdict === 'same')
-		return fewer ? 'Close, but a part may be missing.' : 'Same meaning, in other words.';
-	if (check.verdict === 'wrong') return 'Not what the card says.';
+		return fewer ? m.lib_check_same_part_missing() : m.lib_check_same_meaning();
+	if (check.verdict === 'wrong') return m.lib_check_wrong();
 	// A part said to be missing that was typed shows the model misread, and is dropped.
 	const missing = check.missing.filter((part) => has(reference, part) && !has(typed, part));
 	if (!missing.length || missing.length >= answerParts(reference).length)
-		return 'Part of it seems to be missing.';
-	return `Missing: ${missing.join(', ')}`;
+		return m.lib_check_part_missing();
+	return m.lib_missing_list({ parts: missing.join(', ') });
 }
 
 // Edits between two words, a swap of neighbouring letters counting as one ("flaciparum").
@@ -141,9 +142,9 @@ export function spellingLine(reference: string, typed: string) {
 		// One slip in a short word, two in a long one; a short word changed is another word.
 		const allowed = a.length >= 8 ? 2 : a.length >= 4 ? 1 : 0;
 		if (editDistance(a, b) > allowed) return '';
-		slips.push(`${want[i]}, not ${got[i]}`);
+		slips.push(m.lib_spelled_not({ right: want[i], wrong: got[i] }));
 	}
-	return slips.length ? `Spelled ${slips.join('; ')}.` : '';
+	return slips.length ? m.lib_spelled({ slips: slips.join('; ') }) : '';
 }
 
 // What code can settle about a typed answer by itself, and what is left for the model. A list
@@ -153,7 +154,7 @@ export function spellingLine(reference: string, typed: string) {
 export type Plan = { line: string } | { reference: string; typed: string; ofMany: boolean };
 
 export function planCheck(reference: string, typed: string): Plan {
-	if (sameText(reference, typed)) return { line: 'Same as the card.' };
+	if (sameText(reference, typed)) return { line: m.lib_same_as_card() };
 	const want = answerParts(reference);
 	if (want.length < 2) {
 		const spelled = spellingLine(reference, typed);
@@ -172,8 +173,15 @@ export function planCheck(reference: string, typed: string): Plan {
 		left.splice(i, 1);
 	}
 	const spelled = slips.join(' ');
-	if (!open.length) return { line: spelled || 'Same as the card.' };
-	if (!left.length) return { line: [`Missing: ${open.join(', ')}.`, spelled].join(' ').trim() };
+	if (!open.length) return { line: spelled || m.lib_same_as_card() };
+	if (!left.length) {
+		const parts = open.join(', ');
+		return {
+			line: spelled
+				? m.lib_missing_list_spelled({ parts, spelled })
+				: m.lib_missing_list_end({ parts })
+		};
+	}
 	return { reference: open.join(', '), typed: left.join(', '), ofMany: true };
 }
 
@@ -181,7 +189,8 @@ export function planCheck(reference: string, typed: string): Plan {
 // list, a wrong verdict concerns only the parts that differ, so those are named.
 export function planLine(plan: Plan, check: Check | null) {
 	if ('line' in plan) return plan.line;
-	if (plan.ofMany && check?.verdict === 'wrong') return `Differs from the card: ${plan.reference}`;
+	if (plan.ofMany && check?.verdict === 'wrong')
+		return m.lib_differs_from_card({ parts: plan.reference });
 	return checkLine(check, plan.reference, plan.typed);
 }
 

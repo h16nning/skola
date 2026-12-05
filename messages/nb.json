@@ -1,0 +1,883 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"nav_review": "Repeter",
+	"nav_capture": "Opprett",
+	"nav_cards": "Kort",
+	"nav_settings": "Innstillinger",
+	"greeting_night": "God natt",
+	"greeting_morning": "God morgen",
+	"greeting_afternoon": "God dag",
+	"greeting_evening": "God kveld",
+	"greeting_named": "{greeting}, {name}",
+	"start_left": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort igjen i denne runden.",
+				"countPlural=*": "{count} kort igjen i denne runden."
+			}
+		}
+	],
+	"start_due": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort forfaller i dag.",
+				"countPlural=*": "{count} kort forfaller i dag."
+			}
+		}
+	],
+	"start_due_fresh": [
+		{
+			"declarations": ["input count", "input fresh", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort forfaller i dag, {fresh} av dem nye.",
+				"countPlural=*": "{count} kort forfaller i dag, {fresh} av dem nye."
+			}
+		}
+	],
+	"start_nothing_due": "Ingenting forfaller i dag.",
+	"start_resume": "Fortsett",
+	"start_all": "Start alle",
+	"settings_title": "Innstillinger",
+	"settings_sync": "Synkronisering",
+	"settings_review": "Repetisjon",
+	"settings_exams": "Eksamener",
+	"settings_appearance": "Utseende",
+	"settings_data": "Data",
+	"appearance_language": "Språk",
+	"appearance_language_hint": "Gjelder bare denne enheten.",
+	"appearance_language_system": "System",
+	"appearance_name": "Navn",
+	"appearance_name_hint": "Brukes i hilsenen på startsiden. Uten navn sier den bare god morgen. Gjelder bare denne enheten.",
+	"appearance_dark_mode": "Mørk modus",
+	"appearance_dark_mode_hint": "For OLED-skjermer. Gjelder bare denne enheten.",
+	"appearance_pure_black": "Ren svart",
+	"appearance_typeface": "Skrifttype",
+	"appearance_typeface_hint": "En serif for kortspørsmål og store overskrifter. Gjelder bare denne enheten.",
+	"appearance_serif_accents": "Serif-aksenter",
+	"capture_title": "Opprett",
+	"capture_prompt": "Spørsmål",
+	"capture_answer": "Svar",
+	"capture_answer_placeholder": "Svar, eller la stå tomt og svar senere",
+	"capture_tags": "Merkelapper",
+	"common_save": "Lagre",
+	"capture_sign_in": "Logg inn",
+	"capture_sign_in_busy": "Logger inn …",
+	"capture_login_no_code": "Denne lenken har ingen innloggingskode. Be om en ny lenke i Innstillinger under Synkronisering.",
+	"capture_login_intro": "Logg inn på Skola-kontoen din i denne nettleseren. Kort som allerede er her, legges til kontoen.",
+	"capture_login_signed_in_as": "Denne nettleseren er logget inn som {email}. Hvis du logger inn på nytt, bytter den til kontoen lenken ble sendt til.",
+	"capture_login_mac_app": "Logger du heller inn i Mac-appen? Kopier adressen til denne siden og lim den inn i appen under Innstillinger, Synkronisering.",
+	"capture_seed_title": "Dev: seed og profil",
+	"capture_seed_intro": "Bare i pnpm dev på localhost uten synkroniseringsserver. Skriver kun til databasen for dette opprinnelsen; produksjon har sin egen.",
+	"capture_seed_stats": [
+		{
+			"declarations": [
+				"input cards",
+				"input events",
+				"input megabytes",
+				"local cardsPlural = cards: plural"
+			],
+			"selectors": ["cardsPlural"],
+			"match": {
+				"cardsPlural=one": "{cards} kort · {events} hendelser · {megabytes} MB lagret",
+				"cardsPlural=*": "{cards} kort · {events} hendelser · {megabytes} MB lagret"
+			}
+		}
+	],
+	"capture_seed_cards": "Kort",
+	"capture_seed_button": "Seed",
+	"capture_seed_model_button": "Seed kort for modellen",
+	"capture_seed_remove_button": "Fjern seedede kort",
+	"capture_seed_fake_vectors_label": "Kort med falske vektorer",
+	"capture_seed_run_benchmarks": "Kjør ytelsestester",
+	"capture_seed_seeded": [
+		{
+			"declarations": ["input count", "input ms", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Seedet {count} kort på {ms} ms",
+				"countPlural=*": "Seedet {count} kort på {ms} ms"
+			}
+		}
+	],
+	"capture_seed_model_seeded": "Seedet kort for språkmodellen",
+	"capture_seed_removed": "Fjernet seedede kort",
+	"capture_seed_bench_todays_queue": "Dagens kø",
+	"capture_seed_bench_todays_queue_tag": "Dagens kø, én merkelapp",
+	"capture_seed_bench_all_cards": "Alle kort (listevisning)",
+	"capture_seed_bench_search": "Søk etter «zelle»",
+	"capture_seed_bench_tag_tree": "Merkelapptre",
+	"capture_seed_bench_load_all": "Last alle kort inn i minnet",
+	"capture_seed_bench_hint_first": "Skrivehint, første pause (bygger indeks)",
+	"capture_seed_bench_hint_next": "Skrivehint, neste pause (per tastetrykk)",
+	"capture_seed_bench_hint_vectors": "Skrivehint med vektorer, alle kort (skrivebord)",
+	"capture_seed_bench_related_words": "Relaterte kort, bare ord (alle kort)",
+	"capture_seed_bench_related_vectors": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Relaterte kort med vektorer ({count} kort, skrivebord)",
+				"countPlural=*": "Relaterte kort med vektorer ({count} kort, skrivebord)"
+			}
+		}
+	],
+	"capture_seed_results": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} treff",
+				"countPlural=*": "{count} treff"
+			}
+		}
+	],
+	"card_not_found": "Fant ikke kortet.",
+	"card_skipped_until_tomorrow": "Utsatt til i morgen.",
+	"card_prompt": "Spørsmål",
+	"common_remove": "Fjern",
+	"card_tags": "Merkelapper",
+	"card_follow_up_added": "Oppfølgingskort lagt til.",
+	"card_split_done": "Kortet er delt.",
+	"card_no_answer_yet": "Ingen svar ennå.",
+	"card_extend": "Utvid",
+	"card_split": "Del",
+	"card_skip_today": "Hopp over i dag",
+	"card_retire": "Pensjoner",
+	"card_unretire": "Gjenopprett",
+	"card_info_button": "Info",
+	"card_info_dialog": "Kortinfo",
+	"common_done": "Ferdig",
+	"card_related": "Relatert",
+	"card_parent": "Overordnet",
+	"card_child": "Underordnet",
+	"card_past_answers": "Tidligere svar",
+	"card_got_it": "Husket",
+	"card_missed": "Glemt",
+	"card_mark_as_right": "Marker som riktig",
+	"card_no_answer": "Ingen svar",
+	"card_got_wrong": "Feil",
+	"card_recall": "Gjenkalling",
+	"card_recall_title": "Sjansen for å huske det nå",
+	"card_stability": "Stabilitet",
+	"card_stability_title": "Hvor lenge til gjenkallingen faller til 90 %",
+	"card_difficulty": "Vanskelighet",
+	"card_difficulty_title": "Fra 1 (lett) til 10 (vanskelig)",
+	"card_difficulty_value": "{difficulty} av 10",
+	"card_reviews": "Repetisjoner",
+	"card_reviews_missed": "{reps}, {lapses} glemt",
+	"card_last_reviewed": "Sist repetert",
+	"card_created": "Opprettet",
+	"card_info_window_title": "Kortinfo",
+	"card_info_title": "Info om {prompt}",
+	"cards_all_cards": "Alle kort",
+	"cards_tag_count": "{count} merkelapper",
+	"cards_reverse_order": "Snu rekkefølgen",
+	"cards_show_retired": "Vis pensjonerte kort",
+	"cards_sort_by": "Etter {sort}",
+	"cards_view_label": "Visning",
+	"cards_view_list": "Liste",
+	"cards_view_table": "Tabell",
+	"cards_resize_list": "Endre listestørrelse",
+	"cards_resize_hint": "Dra for å endre størrelse, dobbeltklikk for å tilbakestille",
+	"cards_selected_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort valgt",
+				"countPlural=*": "{count} kort valgt"
+			}
+		}
+	],
+	"cards_heading": "Kort",
+	"cards_none_selected": "Ingen kort valgt",
+	"form_recent_searches": "Siste søk",
+	"form_clear_recent_searches": "Tøm siste søk",
+	"common_search": "Søk",
+	"form_search_cards": "Søk i kort",
+	"form_split_into_cards": "Del i kort",
+	"form_card_number": "Kort {number}",
+	"form_prompt": "Spørsmål",
+	"form_prompt_number": "Spørsmål {number}",
+	"form_answer": "Svar",
+	"form_answer_number": "Svar {number}",
+	"form_add_card": "Legg til kort",
+	"form_split": "Del",
+	"common_cancel": "Avbryt",
+	"form_add_image": "Legg til bilde",
+	"form_follow_up_card": "Oppfølgingskort",
+	"form_edit_answer": "Rediger svaret",
+	"home_reworded_notice": "Omformulert. Glemslene starter på nytt.",
+	"home_follow_up_added": "Oppfølgingskort lagt til.",
+	"home_review_title": "Repetisjon",
+	"home_position": "{current} av {total}",
+	"home_loading": "Laster",
+	"home_done_esc_title": "Ferdig (Esc)",
+	"home_cards_reviewed": "Kort repetert",
+	"home_your_answer": "Svaret ditt",
+	"home_note_prompt": "Hva svarte du feil?",
+	"lib_add_tags_to_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Legg merkelapper til {count} kort …",
+				"countPlural=*": "Legg merkelapper til {count} kort …"
+			}
+		}
+	],
+	"lib_remove_tags_from_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Fjern merkelapper fra {count} kort …",
+				"countPlural=*": "Fjern merkelapper fra {count} kort …"
+			}
+		}
+	],
+	"lib_cards_selected": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort",
+				"countPlural=*": "{count} kort"
+			}
+		}
+	],
+	"lib_check_part_missing": "Deler av svaret ser ut til å mangle.",
+	"lib_check_same_meaning": "Samme betydning, med andre ord.",
+	"lib_check_same_part_missing": "Nesten, men en del kan mangle.",
+	"lib_check_wrong": "Ikke det kortet sier.",
+	"lib_could_not_encode_image": "Kunne ikke kode bildet",
+	"lib_detail_difficulty": "vanskelighet {value}",
+	"lib_detail_lapses": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} glemsel",
+				"countPlural=*": "{count} glemsler"
+			}
+		}
+	],
+	"lib_detail_recall": "gjenkalling {percent}",
+	"lib_detail_reviews": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} repetisjon",
+				"countPlural=*": "{count} repetisjoner"
+			}
+		}
+	],
+	"lib_detail_stable": "stabil {interval}",
+	"lib_differs_from_card": "Avviker fra kortet: {parts}",
+	"lib_due_in_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "forfaller om {count} dag",
+				"countPlural=*": "forfaller om {count} dager"
+			}
+		}
+	],
+	"lib_due_today": "forfaller i dag",
+	"lib_due_tomorrow": "forfaller i morgen",
+	"lib_group_later": "Senere",
+	"lib_group_new": "Nye",
+	"lib_group_retired": "Pensjonert",
+	"lib_group_today": "I dag",
+	"lib_group_tomorrow": "I morgen",
+	"lib_hint_close_card": "Ligner på et kort du har. Like kort blir lett blandet sammen:",
+	"lib_hint_definition": "En definisjon. Et ekstra kort den andre veien hjelper den å feste seg.",
+	"lib_hint_gives_away": "Spørsmålet gir bort svaret.",
+	"lib_hint_list": "Lister er vanskelige å huske. Ett kort per punkt er lettere å beholde.",
+	"lib_hint_long_answer": "Lange svar er vanskelige å beholde. Kan det gjøres kortere, eller deles i to kort?",
+	"lib_hint_two_questions": "To spørsmål i ett. Ett per kort er lettere å beholde.",
+	"lib_hint_yes_no": "Ja eller nei er lett å gjette. Å spørre etter selve tingen er vanskeligere å lure seg unna.",
+	"lib_image": "Bilde",
+	"lib_in_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "om {count} dag",
+				"countPlural=*": "om {count} dager"
+			}
+		}
+	],
+	"lib_interval_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} dag",
+				"countPlural=*": "{count} dager"
+			}
+		}
+	],
+	"lib_interval_months": "{count} mnd",
+	"lib_interval_years": "{count} år",
+	"lib_menu_add_tags": "Legg til merkelapper …",
+	"lib_menu_extend": "Utvid …",
+	"lib_menu_get_info": "Vis info",
+	"lib_menu_mark_key": "Marker som nøkkel",
+	"lib_menu_remove_tags": "Fjern merkelapper …",
+	"lib_menu_retire": "Pensjoner",
+	"lib_menu_skip_today": "Hopp over i dag",
+	"lib_menu_split": "Del …",
+	"lib_menu_unmark_key": "Fjern nøkkelmerking",
+	"lib_menu_unretire": "Gjenopprett",
+	"lib_missing_list": "Mangler: {parts}",
+	"lib_missing_list_end": "Mangler: {parts}.",
+	"lib_missing_list_spelled": "Mangler: {parts}. {spelled}",
+	"lib_not_sign_in_link": "Dette er ikke en innloggingslenke",
+	"lib_not_signed_in": "Denne enheten er ikke logget inn på en Skola-konto",
+	"lib_not_skola_export": "Dette er ikke en Skola-eksport",
+	"lib_server_answered": "Skola-serveren svarte {status}",
+	"lib_server_unreachable": "Fikk ikke kontakt med Skola-serveren",
+	"lib_same_as_card": "Samme som kortet.",
+	"lib_spelled": "Stavet {slips}.",
+	"lib_spelled_not": "{right}, ikke {wrong}",
+	"lib_sort_created": "Dato lagt til",
+	"lib_sort_difficulty": "Vanskelighet",
+	"lib_sort_due": "Forfallsdato",
+	"lib_sort_lapses": "Glemsler",
+	"lib_sort_prompt": "Spørsmål",
+	"lib_sort_recall": "Gjenkalling",
+	"lib_sort_reviewed": "Sist repetert",
+	"lib_sort_reviews": "Repetisjoner",
+	"lib_sort_stability": "Stabilitet",
+	"lib_status_new": "ny",
+	"lib_status_retired": "pensjonert",
+	"lib_sync_no_events_accepted": "Serveren godtok ingen av hendelsene",
+	"lib_sync_server_answered": "Serveren svarte {status} for {path}",
+	"lib_sync_signed_out": "Denne enheten er ikke lenger logget inn. Logg inn på nytt.",
+	"lib_sync_token_rejected": "{url} godtok ikke tokenet",
+	"lib_sync_unreachable": "Fikk ikke kontakt med serveren",
+	"lib_today": "i dag",
+	"lib_tomorrow": "i morgen",
+	"lib_voice_answer": "Muntlig svar",
+	"list_no_cards": "Ingen kort",
+	"list_no_answer": "Ingen svar",
+	"list_retire": "Pensjoner",
+	"list_unretire": "Gjenopprett",
+	"list_retire_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Pensjoner {count} kort",
+				"countPlural=*": "Pensjoner {count} kort"
+			}
+		}
+	],
+	"list_unretire_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Gjenopprett {count} kort",
+				"countPlural=*": "Gjenopprett {count} kort"
+			}
+		}
+	],
+	"misc_exam_no_cards": "Ingen kort ennå. Slipp kort på eksamenen for å legge dem til.",
+	"misc_exam_unseen": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort gjenstår å lære. Start snart.",
+				"countPlural=*": "{count} kort gjenstår å lære. Start snart."
+			}
+		}
+	],
+	"misc_exam_on_track": "På rett vei. Fortsett med daglig repetisjon.",
+	"misc_exam_getting_there": "Nesten i mål. Repeter det som forfaller hver dag.",
+	"misc_exam_behind": "Foreløpig på etterskudd. Repeter det som forfaller hver dag.",
+	"misc_exam_label": "Eksamen",
+	"misc_exam_recall_title": "Forventet gjenkalling på eksamensdagen",
+	"misc_key_card_label": "Nøkkelkort",
+	"misc_key_card_unmark": "Nøkkelkort: sikter mot 95 % gjenkalling. Klikk for å fjerne merkingen.",
+	"misc_key_card_mark": "Marker som nøkkelkort",
+	"prefs_target_recall": "Mål for gjenkalling",
+	"prefs_target_recall_hint": "Sjansen for at du fortsatt husker et kort når det forfaller. Høyere betyr flere repetisjoner.",
+	"prefs_longest_interval": "Lengste intervall",
+	"prefs_longest_interval_hint": "Kort kommer tilbake minst så ofte, for eksempel før en eksamen.",
+	"prefs_save_reschedules": "Lagring planlegger alle kort på nytt, på alle enhetene dine.",
+	"prefs_saving": "Lagrer …",
+	"prefs_use_defaults": "Bruk standard",
+	"prefs_range_error": "Gjenkalling: {recall_min}–{recall_max} %. Intervall: {interval_min}–{interval_max} dager.",
+	"prefs_days": "dager",
+	"prefs_speaking_time": "Taletid",
+	"prefs_speaking_time_hint": "Hvor lang tid et muntlig svar bør ta. Påminnelsene kommer tettere jo nærmere du kommer, og to ganger i sekundet etter.",
+	"prefs_seconds": "sekunder",
+	"prefs_exams": "Eksamener",
+	"prefs_over": " · over",
+	"common_name": "Navn",
+	"prefs_exam_name_hint": "Kort under merkelappen kommer tilbake i tide og sikter mot 95 % gjenkalling de siste {weeks} ukene.",
+	"prefs_tag": "Merkelapp",
+	"prefs_date": "Dato",
+	"prefs_save_exam": "Lagre eksamen",
+	"prefs_add_exam": "Legg til eksamen",
+	"prefs_clear": "Fjern",
+	"prefs_imported": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Importerte {count} endring.",
+				"countPlural=*": "Importerte {count} endringer."
+			}
+		}
+	],
+	"prefs_import_failed": "Kunne ikke importere filen.",
+	"prefs_backup": "Sikkerhetskopi",
+	"prefs_backup_hint": "Kort og bilder i én fil. Import legger bare til det som mangler.",
+	"prefs_export": "Eksporter",
+	"prefs_import": "Importer",
+	"prefs_statistics": "Statistikk",
+	"prefs_statistics_hint": "Repetisjoner, gjenkalling og det som kommer.",
+	"prefs_show_statistics": "Vis statistikk",
+	"prompt_label": "Spørsmål",
+	"prompt_click_to_edit": "Klikk for å redigere",
+	"prompt_too_much": "Dette er mye for ett kort. Mindre kort er lettere å beholde.",
+	"prompt_missed_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Glemt på {count} dag nå.",
+				"countPlural=*": "Glemt på {count} dager nå."
+			}
+		}
+	],
+	"prompt_confused_intro": "Svarene dine hører til et annet kort. Skarpere spørsmål holder de to fra hverandre:",
+	"prompt_ambiguous": "Svarene dine passer også til spørsmålet. Et spørsmål som ber om akkurat dette bør hjelpe.",
+	"prompt_too_big": "Hver gang husket du bare en del. Del det i mindre kort, så fester det seg.",
+	"prompt_not_understood": "Det er kanskje ikke forstått ennå. Et eksempel i svaret kan hjelpe, eller pensjoner kortet for nå.",
+	"prompt_keeps_slipping": "Et kort som stadig glipper trenger vanligvis omformulering, ikke mer øving.",
+	"prompt_reword": "Omformuler",
+	"prompt_split": "Del",
+	"prompt_retire": "Pensjoner",
+	"prompt_your_answer": "Svaret ditt",
+	"prompt_no_answer": "Ingen svar",
+	"prompt_answer": "Svar",
+	"prompt_no_answer_add_one": "Ingen svar ennå. Legg til ett på kortet.",
+	"prompt_no_answer_yours_reference": "Ingen svar ennå. Ditt blir referansen.",
+	"prompt_last_mistake": "Sist svarte du feil",
+	"review_new_count": "{count} nye",
+	"review_due_count": "{count} forfaller",
+	"review_exams_heading": "Eksamener",
+	"review_tags_heading": "Merkelapper",
+	"review_hold_to_speak": "Hold for å snakke",
+	"review_hold_to_speak_answer": "Hold for å si svaret",
+	"review_no_microphone": "Ingen tilgang til mikrofon",
+	"review_release_to_reveal": "Slipp for å vise",
+	"review_more": "Mer",
+	"review_use_my_answer": "Bruk svaret mitt",
+	"review_reword": "Omformuler",
+	"review_extend": "Utvid",
+	"review_split": "Del",
+	"review_retire": "Pensjoner",
+	"review_missed": "Glemt",
+	"review_interval_minutes": "{count} min",
+	"review_got_it": "Husket",
+	"review_next": "Neste",
+	"review_reveal": "Vis",
+	"common_undo": "Angre",
+	"review_paused": "På pause",
+	"review_left": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort igjen.",
+				"countPlural=*": "{count} kort igjen."
+			}
+		}
+	],
+	"review_left_in_tags": [
+		{
+			"declarations": ["input count", "input tags", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort igjen i {tags}.",
+				"countPlural=*": "{count} kort igjen i {tags}."
+			}
+		}
+	],
+	"review_due_heading": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort forfaller",
+				"countPlural=*": "{count} kort forfaller"
+			}
+		}
+	],
+	"review_todays_review": "Dagens repetisjon.",
+	"review_todays_review_in_tags": "Dagens repetisjon i {tags}.",
+	"review_break_title": "Ta en pause",
+	"review_break_back": [
+		{
+			"declarations": [
+				"input count",
+				"input minutes",
+				"local countPlural = count: plural",
+				"local minutesPlural = minutes: plural"
+			],
+			"selectors": ["countPlural", "minutesPlural"],
+			"match": {
+				"countPlural=one minutesPlural=one": "{count} kort kommer tilbake om {minutes} minutt.",
+				"countPlural=one minutesPlural=*": "{count} kort kommer tilbake om {minutes} minutter.",
+				"countPlural=* minutesPlural=one": "{count} kort kommer tilbake om {minutes} minutt.",
+				"countPlural=* minutesPlural=*": "{count} kort kommer tilbake om {minutes} minutter."
+			}
+		}
+	],
+	"review_review_now": "Repeter nå",
+	"review_done_in_tags_title": "Ferdig med {tags} for i dag",
+	"review_done_title": "Ferdig for i dag",
+	"review_done_hint": "Kort som forfaller, dukker opp her.",
+	"review_all_tags": "Alle merkelapper",
+	"review_new_card": "Nytt kort",
+	"review_start": "Start",
+	"review_written_in": "Skrevet {date}. Det kan ha endret seg siden.",
+	"sidebar_hide_sidebar": "Skjul sidepanel",
+	"sidebar_show_sidebar": "Vis sidepanel",
+	"sidebar_hide_sidebar_shortcut": "Skjul sidepanel (⌃⌘S)",
+	"sidebar_show_sidebar_shortcut": "Vis sidepanel (⌃⌘S)",
+	"sidebar_resize": "Endre størrelse på sidepanel",
+	"sidebar_offline": "frakoblet",
+	"sidebar_syncing": "synkroniserer",
+	"sidebar_sync_failed": "synkronisering mislyktes",
+	"sidebar_to_sync": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} å synkronisere",
+				"countPlural=*": "{count} å synkronisere"
+			}
+		}
+	],
+	"sidebar_synced": "synkronisert",
+	"sidebar_last_synced": "Sist synkronisert {time}",
+	"sidebar_statistics": "Statistikk",
+	"sidebar_due_today": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} forfaller i dag",
+				"countPlural=*": "{count} forfaller i dag"
+			}
+		}
+	],
+	"sidebar_nothing_due": "Ingenting forfaller",
+	"sidebar_selected": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} valgt",
+				"countPlural=*": "{count} valgt"
+			}
+		}
+	],
+	"sidebar_set_up_sync": "Sett opp synkronisering",
+	"stats_title": "Statistikk",
+	"stats_year_heading": "Det siste året",
+	"stats_cards_heading": "Kort",
+	"stats_coming_heading": "Kommer",
+	"stats_tomorrow": "I morgen",
+	"stats_tomorrow_short": "I mor.",
+	"stats_lead_reviewed": "I dag repeterte du {cards} og husket {recall}.",
+	"stats_lead_none": "Ingenting repetert i dag ennå.",
+	"stats_lead_added": "{cards} lagt til.",
+	"stats_heatmap_label": "Repetisjoner per dag det siste året: studert {days}",
+	"stats_day_reviewed": "{date}: {reviews}, {recall} husket",
+	"stats_day_none": "{date}: ingen repetisjoner",
+	"stats_legend_less": "Mindre",
+	"stats_legend_more": "Mer",
+	"stats_caption_studied": "Studert {days} det siste året.",
+	"stats_caption_recalled": "Studert {days} det siste året, husket {recall} av {reviews}.",
+	"stats_streak": "{days} på rad.",
+	"stats_split_label": "Av {cards} i repetisjon: {fresh} nye, {learning} under læring, {mature} godt kjent",
+	"stats_key_new": "{count} nye",
+	"stats_key_learning": "{count} under læring",
+	"stats_key_mature": "{count} godt kjent",
+	"stats_key_mature_title": "Husket i {days} dager eller mer",
+	"stats_struggling": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort glipper stadig og trenger kanskje omformulering.",
+				"countPlural=*": "{count} kort glipper stadig og trenger kanskje omformulering."
+			}
+		}
+	],
+	"stats_struggling_title": "Glemt på tre studiedager siden sist omformulert",
+	"stats_cards_none": "Ingen kort i repetisjon ennå.",
+	"stats_forecast_label": "{cards} forfaller den neste uken",
+	"stats_forecast_title": "{day}: {cards} forfaller",
+	"stats_all_time": "{reviews} over {days} totalt, {recall} husket.",
+	"stats_retired": "{cards} pensjonert.",
+	"stats_card_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort",
+				"countPlural=*": "{count} kort"
+			}
+		}
+	],
+	"stats_review_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} repetisjon",
+				"countPlural=*": "{count} repetisjoner"
+			}
+		}
+	],
+	"stats_day_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} dag",
+				"countPlural=*": "{count} dager"
+			}
+		}
+	],
+	"stats_study_day_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} studiedag",
+				"countPlural=*": "{count} studiedager"
+			}
+		}
+	],
+	"sync_account": "Konto",
+	"sync_plan": "Abonnement",
+	"sync_storage": "Lagring",
+	"sync_storage_used": "{used} av {limit}",
+	"sync_shared_model": "Delt modell",
+	"sync_model_resets": "Tellingen starter på nytt {time}.",
+	"sync_calls_today_unlimited": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kall i dag, ingen grense",
+				"countPlural=*": "{count} kall i dag, ingen grense"
+			}
+		}
+	],
+	"sync_calls_today_limited": [
+		{
+			"declarations": ["input used", "input limit", "local limitPlural = limit: plural"],
+			"selectors": ["limitPlural"],
+			"match": {
+				"limitPlural=one": "{used} av {limit} kall i dag",
+				"limitPlural=*": "{used} av {limit} kall i dag"
+			}
+		}
+	],
+	"sync_syncing": "Synkroniserer …",
+	"sync_now": "Synkroniser nå",
+	"sync_sign_out": "Logg ut",
+	"sync_devices": "Enheter",
+	"sync_this_device": "denne enheten",
+	"sync_device_last_synced": "sist synkronisert {date}",
+	"sync_device_not_synced": "ikke synkronisert ennå",
+	"sync_skola_account": "Skola-konto",
+	"sync_link_sent": "Hvis {address} har en konto, er en innloggingslenke på vei.",
+	"sync_sign_in_hint": "Vi sender deg en lenke som logger denne enheten inn. Uten passord.",
+	"sync_send_again": "Send på nytt",
+	"sync_send_link": "Send lenke",
+	"sync_link": "Lenke",
+	"sync_link_hint_desktop": "Kopier lenken fra e-posten og lim den inn her.",
+	"sync_link_hint_browser": "Åpne lenken fra e-posten i denne nettleseren, eller lim den inn her.",
+	"sync_sign_in": "Logg inn",
+	"sync_own_server": "Egen server",
+	"sync_token": "Token",
+	"sync_token_placeholder": "SKOLA_SYNC_TOKEN på serveren",
+	"sync_save_and_sync": "Lagre og synkroniser",
+	"sync_synced_at": "Synkronisert {date}",
+	"sync_not_synced_yet": "Ikke synkronisert ennå",
+	"sync_changes_waiting": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} endring venter",
+				"countPlural=*": "{count} endringer venter"
+			}
+		}
+	],
+	"sync_all_up_to_date": "alt er oppdatert",
+	"sync_local_only": "Uten konto eller server blir kortene værende på denne enheten.",
+	"sync_failed": "Synkronisering mislyktes: {error}",
+	"table_col_prompt": "Spørsmål",
+	"table_col_answer": "Svar",
+	"table_col_due": "Forfaller",
+	"table_col_difficulty": "Vanskelighet",
+	"table_col_stability": "Stabilitet",
+	"table_col_recall": "Gjenkalling",
+	"table_col_reviews": "Repetisjoner",
+	"table_col_lapses": "Glemsler",
+	"table_difficulty_hint": "Fra 1, lett, til 10, vanskelig",
+	"table_stability_hint": "Hvor lenge til gjenkallingen faller til 90 %",
+	"table_recall_hint": "Sjansen for å huske det nå",
+	"table_empty": "Ingen kort",
+	"table_image": "Bilde",
+	"table_retire_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Pensjoner {count} kort",
+				"countPlural=*": "Pensjoner {count} kort"
+			}
+		}
+	],
+	"table_unretire_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Gjenopprett {count} kort",
+				"countPlural=*": "Gjenopprett {count} kort"
+			}
+		}
+	],
+	"tagfield_placeholder": "Legg til en merkelapp",
+	"tagfield_pin": "Fest",
+	"tagfield_unpin": "Løsne",
+	"tagfield_remove_tag": "Fjern merkelapp",
+	"tagfield_pinned_title": "Festet: blir stående for neste kort og for repetisjon",
+	"tagfield_pin_hint_desktop": "Dobbeltklikk for å feste til neste kort og til repetisjon",
+	"tagfield_pin_hint_touch": "Trykk for å feste til neste kort og til repetisjon",
+	"tagfield_pin_aria": "Fest {tag}",
+	"tagfield_remove_aria": "Fjern {tag}",
+	"tagfield_new_tag": "Ny merkelapp «{tag}»",
+	"tagfield_suggestion_label": "Forslag til merkelapp",
+	"tagfield_looks_like": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kort ligner på",
+				"countPlural=*": "{count} kort ligner på"
+			}
+		}
+	],
+	"tagfield_review": "Se over",
+	"tagfield_review_label": "Se over forslag til merkelapp",
+	"tagfield_not_these": "Ikke disse",
+	"common_add": "Legg til",
+	"tagfield_add_heading": "Legg til {tag}",
+	"tagfield_add_to_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Legg til på {count} kort",
+				"countPlural=*": "Legg til på {count} kort"
+			}
+		}
+	],
+	"tags_exams": "Eksamener",
+	"tags_label": "Merkelapper",
+	"tags_rename": "Gi merkelappen nytt navn",
+	"tags_delete": "Slett merkelapp",
+	"tags_all_cards": "Alle kort",
+	"tags_nesting_hint": "Merkelapper med skråstrek nøstes, som biologie/zellbiologie.",
+	"tags_collapse": "Skjul {name}",
+	"tags_expand": "Vis {name}",
+	"tags_name_label": "Navn på merkelapp",
+	"tags_delete_title": "Slette merkelappen «{path}»?",
+	"tags_delete_message": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Den fjernes fra {count} kort. Selve kortet blir værende.",
+				"countPlural=*": "Den fjernes fra {count} kort. Selve kortene blir værende."
+			}
+		}
+	],
+	"tags_delete_message_nested": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Den og merkelappene under den fjernes fra {count} kort. Selve kortet blir værende.",
+				"countPlural=*": "Den og merkelappene under den fjernes fra {count} kort. Selve kortene blir værende."
+			}
+		}
+	],
+	"tags_remove_label": "Fjern merkelapper",
+	"tags_add_label": "Legg til merkelapper",
+	"tags_remove_heading": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Fjern merkelapper fra kort",
+				"countPlural=*": "Fjern merkelapper fra {count} kort"
+			}
+		}
+	],
+	"tags_add_heading": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Legg til merkelapper på kort",
+				"countPlural=*": "Legg til merkelapper på {count} kort"
+			}
+		}
+	],
+	"tags_no_tags": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Dette kortet har ingen merkelapper.",
+				"countPlural=*": "Disse kortene har ingen merkelapper."
+			}
+		}
+	],
+	"tags_count_all": "alle",
+	"tags_count_of": "{count} av {total}",
+	"tags_add_field_label": "Merkelapper å legge til",
+	"tags_add_placeholder": "Skriv en merkelapp",
+	"common_delete": "Slett",
+	"lib_due_today_short": "i dag",
+	"lib_due_tomorrow_short": "i morgen",
+	"lib_due_in_days_short": "om {count} d",
+	"lib_device_browser": "Nettleser",
+	"lib_device_on": "{browser} på {system}",
+	"prefs_exam_name_placeholder": "f.eks. eksamen i anatomi",
+	"prefs_exam_tag_placeholder": "f.eks. anatomi"
+}

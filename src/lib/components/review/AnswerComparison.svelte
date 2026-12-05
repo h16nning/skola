@@ -4,6 +4,7 @@
 	import Markdown from '#lib/components/Markdown.svelte';
 	import { hasVoice } from '#lib/markdown.ts';
 	import { checkAnswer, planCheck, planLine, type Check } from '#lib/model.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = {
 		prompt: string;
@@ -39,22 +40,20 @@
 
 <div class="compare" in:fade={{ duration: 160 }}>
 	<section>
-		<h2 class="muted">Your answer</h2>
+		<h2 class="muted">{m.prompt_your_answer()}</h2>
 		{#if typed}
 			<Markdown text={typed} />
 		{:else}
-			<p class="muted">No answer</p>
+			<p class="muted">{m.prompt_no_answer()}</p>
 		{/if}
 	</section>
 	<section>
-		<h2 class="muted">Answer</h2>
+		<h2 class="muted">{m.prompt_answer()}</h2>
 		{#if reference}
 			<EditableAnswer text={reference} onsave={onedit} />
 		{:else}
 			<p class="muted">
-				{voice
-					? 'No answer yet. Add one to the card.'
-					: 'No answer yet. Yours becomes the reference.'}
+				{voice ? m.prompt_no_answer_add_one() : m.prompt_no_answer_yours_reference()}
 			</p>
 		{/if}
 	</section>
@@ -63,7 +62,7 @@
 	{/if}
 	{#if previousMistake}
 		<section>
-			<h2 class="muted">Last time you got wrong</h2>
+			<h2 class="muted">{m.prompt_last_mistake()}</h2>
 			<Markdown text={previousMistake} />
 		</section>
 	{/if}

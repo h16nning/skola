@@ -10,6 +10,7 @@
 	} from '#lib/core/scheduler.ts';
 	import { storedSettings } from '#lib/db/write.ts';
 	import SettingsRow from '#lib/components/SettingsRow.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 	import { setVoiceTarget, voice, VOICE_TARGET_RANGE } from '#lib/voice.svelte.ts';
 
 	// The fields hold percent and days; the scheduler takes a fraction and days.
@@ -64,10 +65,7 @@
 </script>
 
 <section class="group">
-	<SettingsRow
-		label="Target recall"
-		hint="Chance you still remember a card when it is due. Higher means more reviews."
-	>
+	<SettingsRow label={m.prefs_target_recall()} hint={m.prefs_target_recall_hint()}>
 		<input
 			class="text-field"
 			type="number"
@@ -78,10 +76,7 @@
 		/>
 		%
 	</SettingsRow>
-	<SettingsRow
-		label="Longest interval"
-		hint="Cards come back at least this often, for example before an exam."
-	>
+	<SettingsRow label={m.prefs_longest_interval()} hint={m.prefs_longest_interval_hint()}>
 		<input
 			class="text-field"
 			type="number"
@@ -90,21 +85,25 @@
 			max={MAXIMUM_INTERVAL_RANGE.max}
 			step="1"
 		/>
-		days
+		{m.prefs_days()}
 	</SettingsRow>
-	<SettingsRow hint="Saving reschedules every card, on all your devices.">
+	<SettingsRow hint={m.prefs_save_reschedules()}>
 		<span class="buttons">
 			<button class="primary" disabled={saving || !changed || !valid} onclick={save}>
-				{saving ? 'Saving…' : 'Save'}
+				{saving ? m.prefs_saving() : m.common_save()}
 			</button>
-			<button disabled={saving || isDefault} onclick={reset}>Use defaults</button>
+			<button disabled={saving || isDefault} onclick={reset}>{m.prefs_use_defaults()}</button>
 		</span>
 	</SettingsRow>
 	{#if !valid}
 		<SettingsRow>
 			<small class="error">
-				Recall: {toPercent(RETENTION_RANGE.min)}–{toPercent(RETENTION_RANGE.max)}%. Interval: {MAXIMUM_INTERVAL_RANGE.min}–{MAXIMUM_INTERVAL_RANGE.max}
-				days.
+				{m.prefs_range_error({
+					recall_min: toPercent(RETENTION_RANGE.min),
+					recall_max: toPercent(RETENTION_RANGE.max),
+					interval_min: MAXIMUM_INTERVAL_RANGE.min,
+					interval_max: MAXIMUM_INTERVAL_RANGE.max
+				})}
 			</small>
 		</SettingsRow>
 	{/if}
@@ -112,10 +111,7 @@
 
 <!-- Kept on this device and saved as you change it: it reschedules nothing. -->
 <section class="group">
-	<SettingsRow
-		label="Speaking time"
-		hint="How long a spoken answer should take. Nudges come faster as it nears, then twice a second past it."
-	>
+	<SettingsRow label={m.prefs_speaking_time()} hint={m.prefs_speaking_time_hint()}>
 		<input
 			class="text-field"
 			type="number"
@@ -128,7 +124,7 @@
 				event.currentTarget.value = String(voice.target);
 			}}
 		/>
-		seconds
+		{m.prefs_seconds()}
 	</SettingsRow>
 </section>
 

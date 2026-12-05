@@ -4,6 +4,7 @@
 	import { atStartOfStudyDay } from '#lib/core/time.ts';
 	import { formatPercent } from '#lib/format.ts';
 	import { computeStats, MATURE_DAYS } from '#lib/stats.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const stats = liveQuery(async () => {
 		const [events, cards] = await Promise.all([db.events.toArray(), db.cards.toArray()]);
@@ -12,9 +13,6 @@
 
 	const recall = (recalled: number, reviews: number) =>
 		reviews ? formatPercent(recalled / reviews) : '–';
-
-	const plural = (count: number, one: string, many = `${one}s`) =>
-		`${count.toLocaleString()} ${count === 1 ? one : many}`;
 
 	const LEVELS = 4;
 	const LEVEL_LIST = Array.from({ length: LEVELS + 1 }, (_, level) => level);
@@ -62,15 +60,18 @@
 			const day = atStartOfStudyDay(Date.now(), i + 1);
 			return {
 				due,
-				label: i === 0 ? 'Tmrw' : new Date(day).toLocaleDateString(undefined, { weekday: 'short' }),
-				full: i === 0 ? 'Tomorrow' : dayLabel(day)
+				label:
+					i === 0
+						? m.stats_tomorrow_short()
+						: new Date(day).toLocaleDateString(undefined, { weekday: 'short' }),
+				full: i === 0 ? m.stats_tomorrow() : dayLabel(day)
 			};
 		})
 	);
 	const forecastMost = $derived(Math.max(1, ...forecastDays.map((day) => day.due)));
 </script>
 
-<h1 class="visually-hidden">Statistics</h1>
+<h1 class="visually-hidden">{m.stats_title()}</h1>
 
 {#if $stats}
 	{@const s = $stats}
@@ -78,20 +79,20 @@
 
 	<p class="lead">
 		{#if s.today.reviews}
-			Today you reviewed {plural(s.today.reviews, 'card')} and recalled {recall(
-				s.today.recalled,
-				s.today.reviews
-			)}.
+			{m.stats_lead_reviewed({
+				cards: m.stats_card_count({ count: s.today.reviews }),
+				recall: recall(s.today.recalled, s.today.reviews)
+			})}
 		{:else}
-			Nothing reviewed today yet.
+			{m.stats_lead_none()}
 		{/if}
 		{#if s.today.added}
-			{plural(s.today.added, 'card')} added.
+			{m.stats_lead_added({ cards: m.stats_card_count({ count: s.today.added }) })}
 		{/if}
 	</p>
 
 	<section class="year" aria-labelledby="year-heading">
-		<h2 id="year-heading" class="visually-hidden">The past year</h2>
+		<h2 id="year-heading" class="visually-hidden">{m.stats_year_heading()}</h2>
 		<div class="heatmap" style:--weeks={year.weeks} bind:clientWidth={heatmapWidth}>
 			<div class="months" aria-hidden="true">
 				{#each year.months as month (month.week)}
@@ -101,77 +102,104 @@
 			<div
 				class="days"
 				role="img"
-				aria-label="Reviews per day over the past year: studied on {year.studied} days"
+				aria-label={m.stats_heatmap_label({
+					days: m.stats_day_count({ count: year.studied })
+				})}
 			>
 				{#each year.calendar as day, i (day.day)}
 					<span
 						class="day level-{year.level(day.reviews)}"
 						class:today={i === year.calendar.length - 1}
-						title="{dayLabel(day.day, { year: 'numeric' })}: {day.reviews
-							? `${plural(day.reviews, 'review')}, ${recall(day.recalled, day.reviews)} recalled`
-							: 'no reviews'}"
+						title={day.reviews
+							? m.stats_day_reviewed({
+									date: dayLabel(day.day, { year: 'numeric' }),
+									reviews: m.stats_review_count({ count: day.reviews }),
+									recall: recall(day.recalled, day.reviews)
+								})
+							: m.stats_day_none({ date: dayLabel(day.day, { year: 'numeric' }) })}
 					></span>
 				{/each}
 			</div>
 		</div>
 		<div class="caption">
 			<p>
-				Studied on {plural(year.studied, 'day')} in the past year{#if year.reviews}, recalling {recall(
-						year.recalled,
-						year.reviews
-					)} of {plural(year.reviews, 'review')}{/if}.
-				{#if s.streak > 1}{s.streak} days in a row.{/if}
+				{#if year.reviews}
+					{m.stats_caption_recalled({
+						days: m.stats_day_count({ count: year.studied }),
+						recall: recall(year.recalled, year.reviews),
+						reviews: m.stats_review_count({ count: year.reviews })
+					})}
+				{:else}
+					{m.stats_caption_studied({ days: m.stats_day_count({ count: year.studied }) })}
+				{/if}
+				{#if s.streak > 1}{m.stats_streak({ days: m.stats_day_count({ count: s.streak }) })}{/if}
 			</p>
 			<span class="legend" aria-hidden="true">
-				Less
+				{m.stats_legend_less()}
 				{#each LEVEL_LIST as level (level)}
 					<span class="day level-{level}"></span>
 				{/each}
-				More
+				{m.stats_legend_more()}
 			</span>
 		</div>
 	</section>
 
 	<div class="pair">
 		<section aria-labelledby="cards-heading">
-			<h2 id="cards-heading">Cards</h2>
+			<h2 id="cards-heading">{m.stats_cards_heading()}</h2>
 			{#if s.cards.active}
 				<div
 					class="split"
 					role="img"
-					aria-label="Of {s.cards.active} cards in review: {s.cards.new} new, {s.cards
-						.learning} learning, {s.cards.mature} known well"
+					aria-label={m.stats_split_label({
+						cards: m.stats_card_count({ count: s.cards.active }),
+						fresh: s.cards.new,
+						learning: s.cards.learning,
+						mature: s.cards.mature
+					})}
 				>
 					<span class="new" style:flex-grow={s.cards.new / active}></span>
 					<span class="learning" style:flex-grow={s.cards.learning / active}></span>
 					<span class="mature" style:flex-grow={s.cards.mature / active}></span>
 				</div>
 				<ul class="key">
-					<li><span class="swatch new"></span>{s.cards.new} new</li>
-					<li><span class="swatch learning"></span>{s.cards.learning} learning</li>
-					<li title="Remembered for {MATURE_DAYS} days or more">
-						<span class="swatch mature"></span>{s.cards.mature} known well
+					<li><span class="swatch new"></span>{m.stats_key_new({ count: s.cards.new })}</li>
+					<li>
+						<span class="swatch learning"></span>{m.stats_key_learning({
+							count: s.cards.learning
+						})}
+					</li>
+					<li title={m.stats_key_mature_title({ days: MATURE_DAYS })}>
+						<span class="swatch mature"></span>{m.stats_key_mature({ count: s.cards.mature })}
 					</li>
 				</ul>
 				{#if s.cards.struggling}
-					<p class="note" title="Missed on three study days since last reworded">
-						{plural(s.cards.struggling, 'card')} keep slipping and may need rewording.
+					<p class="note" title={m.stats_struggling_title()}>
+						{m.stats_struggling({ count: s.cards.struggling })}
 					</p>
 				{/if}
 			{:else}
-				<p class="note">No cards in review yet.</p>
+				<p class="note">{m.stats_cards_none()}</p>
 			{/if}
 		</section>
 
 		<section aria-labelledby="coming-heading">
-			<h2 id="coming-heading">Coming up</h2>
+			<h2 id="coming-heading">{m.stats_coming_heading()}</h2>
 			<div
 				class="forecast"
 				role="img"
-				aria-label="{plural(s.upcoming.week, 'card')} due over the next week"
+				aria-label={m.stats_forecast_label({
+					cards: m.stats_card_count({ count: s.upcoming.week })
+				})}
 			>
 				{#each forecastDays as day, i (i)}
-					<div class="column" title="{day.full}: {plural(day.due, 'card')} due">
+					<div
+						class="column"
+						title={m.stats_forecast_title({
+							day: day.full,
+							cards: m.stats_card_count({ count: day.due })
+						})}
+					>
 						<span class="count">{day.due || ''}</span>
 						<span class="track">
 							<span
@@ -189,11 +217,14 @@
 
 	{#if s.total.reviews}
 		<p class="note all-time">
-			{plural(s.total.reviews, 'review')} over {plural(s.total.studyDays, 'study day')} in all, {recall(
-				s.total.recalled,
-				s.total.reviews
-			)} recalled.{#if s.cards.retired}
-				{plural(s.cards.retired, 'card')} retired.{/if}
+			{m.stats_all_time({
+				reviews: m.stats_review_count({ count: s.total.reviews }),
+				days: m.stats_study_day_count({ count: s.total.studyDays }),
+				recall: recall(s.total.recalled, s.total.reviews)
+			})}
+			{#if s.cards.retired}
+				{m.stats_retired({ cards: m.stats_card_count({ count: s.cards.retired }) })}
+			{/if}
 		</p>
 	{/if}
 {/if}

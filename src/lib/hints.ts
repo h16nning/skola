@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { NEW_CARD_MEMORY } from './core/scheduler';
 import type { Card } from './core/types';
 import { toPlainText } from './markdown';
@@ -100,17 +101,13 @@ export function writingHint(
 	reading?: Reading | null
 ): Hint | null {
 	const close = closestCard(draft, cards, vectors);
-	if (close) return { text: 'Close to a card you have. Similar cards get mixed up:', card: close };
+	if (close) return { text: m.lib_hint_close_card(), card: close };
 	if ((toPlainText(draft.prompt).match(/\?/g) ?? []).length >= 2)
-		return { text: 'Two questions in one prompt. One per card is easier to keep.' };
-	if (givesAway(draft)) return { text: 'The prompt gives the answer away.' };
-	if (reading?.issue === 'yesNo')
-		return { text: 'Yes or no is easy to guess. Asking for the thing itself is harder to fake.' };
-	if (isList(draft.answer))
-		return { text: 'Lists are hard to remember. One card per item is easier to keep.' };
-	if (wordCount(draft.answer) > LONG_ANSWER_WORDS)
-		return { text: 'Long answers are hard to keep. Could it be shorter, or two cards?' };
-	if (reading?.definition)
-		return { text: 'A definition. A second card the other way round helps it stick.' };
+		return { text: m.lib_hint_two_questions() };
+	if (givesAway(draft)) return { text: m.lib_hint_gives_away() };
+	if (reading?.issue === 'yesNo') return { text: m.lib_hint_yes_no() };
+	if (isList(draft.answer)) return { text: m.lib_hint_list() };
+	if (wordCount(draft.answer) > LONG_ANSWER_WORDS) return { text: m.lib_hint_long_answer() };
+	if (reading?.definition) return { text: m.lib_hint_definition() };
 	return null;
 }

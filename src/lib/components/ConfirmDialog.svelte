@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Modal from '#lib/components/Modal.svelte';
 	import { confirmation } from '#lib/confirm.svelte.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	// The web's stand-in for the system alert `confirm()` shows in the desktop app. Cancel
 	// has the focus, so Return doesn't go ahead with something that can't be undone.
@@ -25,7 +26,9 @@
 			{/if}
 			<div class="buttons">
 				<!-- svelte-ignore a11y_autofocus -->
-				<button type="button" autofocus onclick={() => question.answer(false)}>Cancel</button>
+				<button type="button" autofocus onclick={() => question.answer(false)}>
+					{m.common_cancel()}
+				</button>
 				<button type="submit" class="default">{question.action}</button>
 			</div>
 		</form>

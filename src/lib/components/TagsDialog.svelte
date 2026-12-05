@@ -6,6 +6,7 @@
 	import Modal from '#lib/components/Modal.svelte';
 	import TagInput from '#lib/components/TagInput.svelte';
 	import { getCards } from '#lib/db/queries.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	// Adds tags to the cards in `cardsView.tagging`, keeping the tags they already have,
 	// or takes the tags picked here off them.
@@ -30,8 +31,6 @@
 			a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
 		);
 	});
-
-	const subject = $derived(ids.length === 1 ? 'Card' : `${ids.length} Cards`);
 
 	$effect(() => {
 		if (!cardsView.tagging) return;
@@ -63,12 +62,12 @@
 
 <Modal
 	open={!!cardsView.tagging}
-	label={mode === 'remove' ? 'Remove tags' : 'Add tags'}
+	label={mode === 'remove' ? m.tags_remove_label() : m.tags_add_label()}
 	onclose={close}
 >
 	<form {onsubmit} bind:this={form}>
 		{#if mode === 'remove'}
-			<h2>Remove Tags from {subject}</h2>
+			<h2>{m.tags_remove_heading({ count: ids.length })}</h2>
 			{#if present.length}
 				<ul class="choices">
 					{#each present as [tag, count] (tag)}
@@ -78,7 +77,9 @@
 								<span class="name">{tag}</span>
 								{#if ids.length > 1}
 									<span class="count">
-										{count === ids.length ? 'all' : `${count} of ${ids.length}`}
+										{count === ids.length
+											? m.tags_count_all()
+											: m.tags_count_of({ count, total: ids.length })}
 									</span>
 								{/if}
 							</label>
@@ -86,21 +87,21 @@
 					{/each}
 				</ul>
 			{:else}
-				<p class="muted">{ids.length === 1 ? 'This card has' : 'These cards have'} no tags.</p>
+				<p class="muted">{m.tags_no_tags({ count: ids.length })}</p>
 			{/if}
 		{:else}
-			<h2>Add Tags to {subject}</h2>
+			<h2>{m.tags_add_heading({ count: ids.length })}</h2>
 			<TagInput
-				label="Tags to add"
+				label={m.tags_add_field_label()}
 				bind:value={tags}
 				onenter={() => form?.requestSubmit()}
-				placeholder="Type a tag"
+				placeholder={m.tags_add_placeholder()}
 			/>
 		{/if}
 		<div class="buttons">
-			<button type="button" onclick={close}>Cancel</button>
+			<button type="button" onclick={close}>{m.common_cancel()}</button>
 			<button type="submit" class="default" disabled={mode === 'remove' && !tags.length}>
-				{mode === 'remove' ? 'Remove' : 'Add'}
+				{mode === 'remove' ? m.common_remove() : m.common_add()}
 			</button>
 		</div>
 	</form>

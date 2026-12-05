@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { atStartOfStudyDay } from './core/time';
 import { retrievability } from './core/scheduler';
 import { examDay } from './core/exams';
@@ -11,16 +12,33 @@ function daysUntilDue(card: Card, now: number) {
 }
 
 export function dueLabel(card: Card, now = Date.now()) {
-	if (card.retired) return 'retired';
-	if (card.lastReviewedAt === null) return 'new';
+	if (card.retired) return m.lib_status_retired();
+	if (card.lastReviewedAt === null) return m.lib_status_new();
 	const days = daysUntilDue(card, now);
-	if (days <= 0) return 'due today';
-	if (days === 1) return 'due tomorrow';
-	return `due in ${days} days`;
+	if (days <= 0) return m.lib_due_today();
+	if (days === 1) return m.lib_due_tomorrow();
+	return m.lib_due_in_days({ count: days });
+}
+
+export function dueShortLabel(card: Card, now = Date.now()) {
+	if (card.retired) return m.lib_status_retired();
+	if (card.lastReviewedAt === null) return m.lib_status_new();
+	const days = daysUntilDue(card, now);
+	if (days <= 0) return m.lib_due_today_short();
+	if (days === 1) return m.lib_due_tomorrow_short();
+	return m.lib_due_in_days_short({ count: days });
 }
 
 export const DUE_GROUPS = ['Today', 'New', 'Tomorrow', 'Later', 'Retired'] as const;
 export type DueGroup = (typeof DUE_GROUPS)[number];
+
+export const DUE_GROUP_LABELS: Record<DueGroup, () => string> = {
+	Today: () => m.lib_group_today(),
+	New: () => m.lib_group_new(),
+	Tomorrow: () => m.lib_group_tomorrow(),
+	Later: () => m.lib_group_later(),
+	Retired: () => m.lib_group_retired()
+};
 
 export function dueGroup(card: Card, now = Date.now()): DueGroup {
 	if (card.retired) return 'Retired';
@@ -42,11 +60,10 @@ export function groupByDue(cards: Card[], now = Date.now()) {
 
 // An interval in days, as short as the review buttons need: today, 3 days, 4 mo, 1.5 y.
 export function formatInterval(days: number) {
-	if (days <= 0) return 'today';
-	if (days === 1) return '1 day';
-	if (days < 31) return `${days} days`;
-	if (days < 365) return `${Math.round(days / 30.4)} mo`;
-	return `${Math.round((days / 365) * 10) / 10} y`;
+	if (days <= 0) return m.lib_today();
+	if (days < 31) return m.lib_interval_days({ count: days });
+	if (days < 365) return m.lib_interval_months({ count: Math.round(days / 30.4) });
+	return m.lib_interval_years({ count: Math.round((days / 365) * 10) / 10 });
 }
 
 export function formatDate(at: number) {
@@ -64,15 +81,15 @@ export function formatDateTime(at: number) {
 // How the card list can be ordered. Each runs the way you'd most often want first:
 // the hardest, weakest-remembered or most-missed cards at the top.
 export const CARD_SORTS = {
-	due: 'Due Date',
-	difficulty: 'Difficulty',
-	stability: 'Stability',
-	retrievability: 'Recall',
-	lapses: 'Lapses',
-	reps: 'Reviews',
-	reviewed: 'Last Reviewed',
-	created: 'Date Added',
-	prompt: 'Prompt'
+	due: () => m.lib_sort_due(),
+	difficulty: () => m.lib_sort_difficulty(),
+	stability: () => m.lib_sort_stability(),
+	retrievability: () => m.lib_sort_recall(),
+	lapses: () => m.lib_sort_lapses(),
+	reps: () => m.lib_sort_reviews(),
+	reviewed: () => m.lib_sort_reviewed(),
+	created: () => m.lib_sort_created(),
+	prompt: () => m.lib_sort_prompt()
 } as const;
 export type CardSort = keyof typeof CARD_SORTS;
 
@@ -139,15 +156,15 @@ export function sortDetail(card: Card, sort: CardSort, now = Date.now()) {
 	if (card.retired || (needsReview.has(sort) && card.lastReviewedAt === null)) return '';
 	switch (sort) {
 		case 'difficulty':
-			return `difficulty ${card.difficulty.toFixed(1)}`;
+			return m.lib_detail_difficulty({ value: card.difficulty.toFixed(1) });
 		case 'stability':
-			return `stable ${formatInterval(Math.round(card.stability))}`;
+			return m.lib_detail_stable({ interval: formatInterval(Math.round(card.stability)) });
 		case 'retrievability':
-			return `recall ${formatPercent(retrievability(card, now) ?? 1)}`;
+			return m.lib_detail_recall({ percent: formatPercent(retrievability(card, now) ?? 1) });
 		case 'lapses':
-			return card.lapses === 1 ? '1 lapse' : `${card.lapses} lapses`;
+			return m.lib_detail_lapses({ count: card.lapses });
 		case 'reps':
-			return card.reps === 1 ? '1 review' : `${card.reps} reviews`;
+			return m.lib_detail_reviews({ count: card.reps });
 		case 'reviewed':
 			return formatDate(card.lastReviewedAt!);
 		case 'created':
@@ -165,7 +182,7 @@ export function formatPercent(fraction: number) {
 // How far off an exam is: today, tomorrow, in 10 days.
 export function examCountdown(exam: Pick<Exam, 'date'>, now = Date.now()) {
 	const days = Math.round((examDay(exam) - atStartOfStudyDay(now)) / DAY);
-	return days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
+	return days <= 0 ? m.lib_today() : days === 1 ? m.lib_tomorrow() : m.lib_in_days({ count: days });
 }
 
 // A size in bytes for people: "480 KB", "12.3 MB".

@@ -27,6 +27,7 @@
 	import { tagAncestors, tagName } from '#lib/tags.ts';
 	import { appLayout } from '#lib/layout.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -112,15 +113,15 @@
 
 	const filterLabel = $derived(
 		cardsView.tags.length === 0
-			? 'All cards'
+			? m.cards_all_cards()
 			: cardsView.tags.length === 1
 				? tagName(cardsView.tags[0])
-				: `${cardsView.tags.length} tags`
+				: m.cards_tag_count({ count: cardsView.tags.length })
 	);
 
 	const filters = $derived([
 		{
-			label: 'All cards',
+			label: m.cards_all_cards(),
 			checked: cardsView.tags.length === 0,
 			onSelect: () => (cardsView.tags = [])
 		},
@@ -132,19 +133,19 @@
 	]);
 
 	const sorts = $derived([
-		...(Object.entries(CARD_SORTS) as [CardSort, string][]).map(([sort, label]) => ({
-			label,
+		...(Object.entries(CARD_SORTS) as [CardSort, () => string][]).map(([sort, label]) => ({
+			label: label(),
 			checked: cardsView.sort === sort,
 			onSelect: () => setSort(sort, cardsView.sort === sort && cardsView.reverse)
 		})),
 		{
-			label: 'Reverse Order',
+			label: m.cards_reverse_order(),
 			checked: cardsView.reverse,
 			separatorBefore: true,
 			onSelect: () => setSort(cardsView.sort, !cardsView.reverse)
 		},
 		{
-			label: 'Show Retired Cards',
+			label: m.cards_show_retired(),
 			checked: cardsView.includeRetired,
 			separatorBefore: true,
 			onSelect: () => (cardsView.includeRetired = !cardsView.includeRetired)
@@ -235,7 +236,7 @@
 			<Menu label={filterLabel} items={filters} triggerClass="quiet" />
 		{/if}
 		<Menu
-			label={`By ${CARD_SORTS[cardsView.sort].toLowerCase()}`}
+			label={m.cards_sort_by({ sort: CARD_SORTS[cardsView.sort]() })}
 			items={sorts}
 			triggerClass="quiet"
 		/>
@@ -246,20 +247,20 @@
 	<!-- The view switch appears only where there is more than one view: a phone keeps the
 	     list, so its lone "List" is left out. -->
 	{#if appLayout.current}
-		<nav class="views" aria-label="View">
+		<nav class="views" aria-label={m.cards_view_label()}>
 			<a
 				href={resolve('/cards')}
 				aria-current={table ? undefined : 'page'}
 				onclick={(event) => showLayout(event, 'list')}
 			>
-				List
+				{m.cards_view_list()}
 			</a>
 			<a
 				href={resolve('/cards')}
 				aria-current={table ? 'page' : undefined}
 				onclick={(event) => showLayout(event, 'table')}
 			>
-				Table
+				{m.cards_view_table()}
 			</a>
 		</nav>
 	{:else}
@@ -296,11 +297,11 @@
 			class="handle"
 			role="separator"
 			aria-orientation="vertical"
-			aria-label="Resize list"
+			aria-label={m.cards_resize_list()}
 			aria-valuenow={listWidth ?? undefined}
 			aria-valuemin={MIN_LIST}
 			tabindex="0"
-			title="Drag to resize, double-click to reset"
+			title={m.cards_resize_hint()}
 			{onpointerdown}
 			{onpointermove}
 			{onpointerup}
@@ -312,7 +313,7 @@
 			<!-- Several cards picked in the list: the pane says so instead of showing one. -->
 			{#if multiSelection.size}
 				<div class="empty-state">
-					<p>{multiSelection.size} cards selected</p>
+					<p>{m.cards_selected_count({ count: multiSelection.size })}</p>
 				</div>
 			{:else}
 				{@render children()}

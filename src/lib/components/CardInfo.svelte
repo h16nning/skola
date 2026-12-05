@@ -2,6 +2,7 @@
 	import { formatDate, formatInterval } from '#lib/format.ts';
 	import { retrievability } from '#lib/core/scheduler.ts';
 	import type { Card } from '#lib/core/types.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	let { card }: { card: Card } = $props();
 
@@ -12,19 +13,21 @@
 <dl class="info">
 	{#if card.lastReviewedAt !== null}
 		{#if recall !== null}
-			<dt title="The chance of recalling it now">Recall</dt>
+			<dt title={m.card_recall_title()}>{m.card_recall()}</dt>
 			<dd>{Math.round(recall * 100)}%</dd>
 		{/if}
-		<dt title="How long until recall drops to 90%">Stability</dt>
+		<dt title={m.card_stability_title()}>{m.card_stability()}</dt>
 		<dd>{formatInterval(Math.max(1, Math.round(card.stability)))}</dd>
-		<dt title="From 1 (easy) to 10 (hard)">Difficulty</dt>
-		<dd>{card.difficulty.toFixed(1)} of 10</dd>
-		<dt>Reviews</dt>
-		<dd>{card.reps}{card.lapses ? `, ${card.lapses} missed` : ''}</dd>
-		<dt>Last reviewed</dt>
+		<dt title={m.card_difficulty_title()}>{m.card_difficulty()}</dt>
+		<dd>{m.card_difficulty_value({ difficulty: card.difficulty.toFixed(1) })}</dd>
+		<dt>{m.card_reviews()}</dt>
+		<dd>
+			{card.lapses ? m.card_reviews_missed({ reps: card.reps, lapses: card.lapses }) : card.reps}
+		</dd>
+		<dt>{m.card_last_reviewed()}</dt>
 		<dd>{formatDate(card.lastReviewedAt)}</dd>
 	{/if}
-	<dt>Created</dt>
+	<dt>{m.card_created()}</dt>
 	<dd>{formatDate(card.createdAt)}</dd>
 </dl>
 

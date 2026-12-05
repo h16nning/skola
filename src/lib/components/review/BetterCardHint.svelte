@@ -5,6 +5,7 @@
 	import { embedCards } from '#lib/embedding.ts';
 	import { hasVoice, toPlainText } from '#lib/markdown.ts';
 	import { diagnose, type Cause } from '#lib/model.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import { closestTo } from '#lib/similarity.ts';
 
 	// After a miss: a card that keeps slipping, or one asking for too much, is offered for
@@ -67,19 +68,19 @@
 <section class="struggling">
 	<p class="muted">
 		{#if !struggling}
-			That is a lot for one card. Smaller cards are easier to keep.
+			{m.prompt_too_much()}
 		{:else}
-			Missed on {card.missDays} days now.
+			{m.prompt_missed_days({ count: card.missDays })}
 			{#if cause === 'confused' && confusedWith}
-				Your answers belong to another card; sharper prompts keep the two apart:
+				{m.prompt_confused_intro()}
 			{:else if cause === 'ambiguous'}
-				Your answers fit the prompt too. A prompt that asks for exactly this should help.
+				{m.prompt_ambiguous()}
 			{:else if cause === 'tooBig'}
-				Each time you had part of it. Split into smaller cards, it should stick.
+				{m.prompt_too_big()}
 			{:else if cause === 'notUnderstood'}
-				It may not be understood yet. An example in the answer can help, or retire it for now.
+				{m.prompt_not_understood()}
 			{:else}
-				A card that keeps slipping usually needs rewording, not more practice.
+				{m.prompt_keeps_slipping()}
 			{/if}
 		{/if}
 	</p>
@@ -91,14 +92,17 @@
 	{/if}
 	<div class="buttons">
 		<button class="quiet" onclick={onreword}>
-			Reword {#if !needsNote}<kbd>r</kbd>{/if}
+			{m.prompt_reword()}
+			{#if !needsNote}<kbd>r</kbd>{/if}
 		</button>
 		<button class="quiet" onclick={onsplit}>
-			Split {#if !needsNote}<kbd>s</kbd>{/if}
+			{m.prompt_split()}
+			{#if !needsNote}<kbd>s</kbd>{/if}
 		</button>
 		{#if struggling}
 			<button class="quiet" onclick={onretire}>
-				Retire {#if !needsNote}<kbd>x</kbd>{/if}
+				{m.prompt_retire()}
+				{#if !needsNote}<kbd>x</kbd>{/if}
 			</button>
 		{/if}
 	</div>
