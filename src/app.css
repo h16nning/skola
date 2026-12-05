@@ -40,6 +40,8 @@
 	--pwa-top-pad: 0px;
 
 	--transition-fast: 0.1s ease-in-out;
+	--ease-out: cubic-bezier(0.2, 0.9, 0.3, 1);
+	--duration-enter: 0.1s;
 
 	--radius-sm: 0.25rem;
 	--radius-md: 0.5rem;
@@ -288,7 +290,8 @@ input:-webkit-autofill:focus {
 	cursor: pointer;
 	transition:
 		background var(--transition-fast),
-		box-shadow var(--transition-fast);
+		box-shadow var(--transition-fast),
+		transform var(--duration-enter) var(--ease-out);
 }
 
 :where(button:disabled) {
@@ -390,6 +393,24 @@ kbd {
 	box-shadow:
 		0 0 0 0.5px color-mix(in srgb, var(--color-text) 18%, transparent),
 		0 8px 24px rgb(0 0 0 / 0.18);
+}
+
+.menu[data-state='open'] {
+	transform-origin: var(--bits-floating-transform-origin, top left);
+	animation: pop var(--duration-enter) var(--ease-out);
+}
+
+@keyframes pop {
+	from {
+		opacity: 0;
+		transform: scale(0.97);
+	}
+}
+
+@keyframes fade {
+	from {
+		opacity: 0;
+	}
 }
 
 .menu-item {

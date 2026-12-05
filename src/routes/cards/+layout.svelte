@@ -52,6 +52,17 @@
 	}
 	let detail = $state<HTMLElement>();
 
+	let views = $state<HTMLElement>();
+	let thumbReady = $state(false);
+	$effect(() => {
+		void table;
+		const current = views?.querySelector<HTMLElement>('[aria-current="page"]');
+		if (!views || !current) return;
+		views.style.setProperty('--thumb-x', `${current.offsetLeft}px`);
+		views.style.setProperty('--thumb-w', `${current.offsetWidth}px`);
+		if (!thumbReady) requestAnimationFrame(() => (thumbReady = true));
+	});
+
 	// The list's width in the split view, dragged with the handle between the panes
 	// and kept between visits. Null leaves it at its default share of the window.
 	const LIST_WIDTH_KEY = 'skola.cards.listWidth';
@@ -247,7 +258,7 @@
 	<!-- The view switch appears only where there is more than one view: a phone keeps the
 	     list, so its lone "List" is left out. -->
 	{#if appLayout.current}
-		<nav class="views" aria-label={m.cards_view_label()}>
+		<nav class="views" class:ready={thumbReady} bind:this={views} aria-label={m.cards_view_label()}>
 			<a
 				href={resolve('/cards')}
 				aria-current={table ? undefined : 'page'}
@@ -332,6 +343,7 @@
 	/* A segmented control: a recessed track with the current view raised out of it.
 	   Skola's own neutrals rather than the system accent. */
 	.views {
+		position: relative;
 		display: inline-flex;
 		align-self: center;
 		box-sizing: border-box;
@@ -345,7 +357,27 @@
 		line-height: 1;
 	}
 
+	.views::before {
+		content: '';
+		position: absolute;
+		inset: 2px auto 2px 0;
+		width: var(--thumb-w, 0);
+		transform: translateX(var(--thumb-x, 0));
+		border-radius: calc(var(--radius-md) - 2px);
+		background: var(--color-background);
+		box-shadow:
+			0 0 0 0.5px color-mix(in srgb, var(--color-text) 12%, transparent),
+			0 1px 2px color-mix(in srgb, var(--color-text) 10%, transparent);
+	}
+
+	.views.ready::before {
+		transition:
+			transform 0.14s var(--ease-out),
+			width 0.14s var(--ease-out);
+	}
+
 	.views a {
+		position: relative;
 		display: flex;
 		align-items: center;
 		padding: 0 0.85em;
@@ -364,11 +396,7 @@
 	}
 
 	.views a[aria-current='page'] {
-		background: var(--color-background);
 		color: var(--color-text);
-		box-shadow:
-			0 0 0 0.5px color-mix(in srgb, var(--color-text) 12%, transparent),
-			0 1px 2px color-mix(in srgb, var(--color-text) 10%, transparent);
 	}
 
 	.views a:focus-visible {
@@ -381,7 +409,7 @@
 			background: color-mix(in srgb, var(--color-surface) 70%, var(--color-background));
 		}
 
-		.views a[aria-current='page'] {
+		.views::before {
 			background: color-mix(in srgb, var(--color-surface) 60%, var(--color-muted) 40%);
 		}
 	}

@@ -51,8 +51,16 @@
 			0 12px 40px rgb(0 0 0 / 0.25);
 	}
 
+	dialog[open] {
+		animation: pop var(--duration-enter) var(--ease-out);
+	}
+
 	dialog::backdrop {
 		background: rgb(0 0 0 / 0.3);
+	}
+
+	dialog[open]::backdrop {
+		animation: fade var(--duration-enter) var(--ease-out);
 	}
 
 	/* A Mac sheet: tighter. */

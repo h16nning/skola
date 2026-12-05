@@ -98,6 +98,7 @@
 		text-decoration: none;
 		color: var(--color-muted);
 		-webkit-tap-highlight-color: transparent;
+		transition: color var(--duration-enter) var(--ease-out);
 	}
 
 	a[aria-current='page'] {
@@ -107,6 +108,12 @@
 	.icon {
 		position: relative;
 		display: flex;
+		transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	a:active .icon {
+		transform: scale(0.84);
+		transition-duration: 0.06s;
 	}
 
 	.icon svg {
