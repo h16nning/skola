@@ -285,6 +285,27 @@
 		padding-bottom: 0;
 	}
 
+	/* While reviewing on a phone the page is exactly the window: nothing drags or bounces,
+	   and a long card scrolls inside main. */
+	:global(html:has(.shell.focus:not(.desktop))),
+	:global(body:has(.shell.focus:not(.desktop))) {
+		overflow: hidden;
+		overscroll-behavior: none;
+	}
+
+	.shell.focus:not(.desktop) {
+		display: flex;
+		flex-direction: column;
+		height: var(--page-height);
+		overflow: hidden;
+	}
+
+	.shell.focus:not(.desktop) main {
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: none;
+	}
+
 	/* In the desktop app only main scrolls, and nothing bounces at the ends: not the window,
 	   not main. */
 	:global(html:has(.desktop)),
