@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import type { Tab } from './TitleBar.svelte';
+	import type { Tab } from './tabs.ts';
 
 	// On a phone the tabs leave the top and sit at the bottom, as a native tab bar does:
 	// an icon over a small label, the current one in full colour and the rest muted. They are

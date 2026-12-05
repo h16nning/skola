@@ -22,8 +22,9 @@ export function setName(name: string) {
 	}
 }
 
-export function greeting(date = new Date()) {
-	const hour = date.getHours();
+// Read once for the hour; never stored, so it needs no reactivity.
+// eslint-disable-next-line svelte/prefer-svelte-reactivity
+export function greeting(hour = new Date().getHours()) {
 	if (hour < 5) return m.greeting_night();
 	if (hour < 11) return m.greeting_morning();
 	if (hour < 18) return m.greeting_afternoon();

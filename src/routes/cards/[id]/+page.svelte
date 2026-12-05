@@ -308,7 +308,7 @@
 		{#if chosenAnswer?.text}
 			<EditableAnswer
 				text={chosenAnswer.text}
-				onsave={(text) => editAnswer(id, chosenAnswer.id, text)}
+				onsave={(text: string) => editAnswer(id, chosenAnswer.id, text)}
 			/>
 		{:else}
 			<p class="muted">No answer yet.</p>

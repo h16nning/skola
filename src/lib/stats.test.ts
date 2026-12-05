@@ -42,7 +42,12 @@ describe('stats', () => {
 			reviewed('a', nov(10, 14))
 		];
 		const s = stats(events, nov(10, 20));
-		expect(s.today).toEqual({ day: expect.any(Number), reviews: 2, recalled: 1, added: 1 });
+		expect(s.today).toEqual({
+			day: expect.any(Number) as number,
+			reviews: 2,
+			recalled: 1,
+			added: 1
+		});
 		expect(s.total.reviews).toBe(2);
 		// 10 Nov 2026 is a Tuesday: the calendar starts on a Monday and ends today.
 		expect(s.calendar).toHaveLength(CALENDAR_WEEKS * 7 + 2);

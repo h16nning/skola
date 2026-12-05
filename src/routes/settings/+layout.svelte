@@ -4,8 +4,9 @@
 	import { resolve } from '$app/paths';
 	import { settingsWindow } from '#lib/desktop.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import type { Snippet } from 'svelte';
 
-	let { children } = $props();
+	let { children }: { children: Snippet } = $props();
 
 	// One route per pane. The Mac settings window shows them as icon tabs under its title;
 	// the web as a list beside the pane, or above it on a phone.

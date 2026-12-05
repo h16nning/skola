@@ -14,8 +14,8 @@ describe('withCors', () => {
 	});
 
 	it('adds the headers to other answers', async () => {
-		const response = await withCors(new Request('http://x/api/events'), async () =>
-			Response.json({}, { status: 401 })
+		const response = await withCors(new Request('http://x/api/events'), () =>
+			Promise.resolve(Response.json({}, { status: 401 }))
 		);
 		expect(response.status).toBe(401);
 		expect(response.headers.get('access-control-allow-origin')).toBe('*');

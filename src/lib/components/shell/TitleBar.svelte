@@ -1,7 +1,3 @@
-<script lang="ts" module>
-	export type Tab = { href: '/' | '/capture' | '/cards' | '/settings'; label: string };
-</script>
-
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -9,6 +5,7 @@
 	import SearchField from '#lib/components/SearchField.svelte';
 	import { appLayout } from '#lib/layout.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
+	import type { Tab } from './tabs.ts';
 
 	// The tabs, with what is due on Review, and either side of them the page's own controls
 	// and the search. While reviewing, a title takes the tabs' place.
