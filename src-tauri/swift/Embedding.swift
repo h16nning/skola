@@ -1,5 +1,5 @@
 // Text embeddings from Apple's on-device NaturalLanguage model, for finding cards about the
-// same thing. Rust calls duva_embed with a JSON array of strings and gets a JSON array back:
+// same thing. Rust calls skola_embed with a JSON array of strings and gets a JSON array back:
 // one vector (the mean of the token vectors) per string, or null where there is none.
 // Everything runs on the device; nothing is downloaded but Apple's own model assets.
 
@@ -48,8 +48,8 @@ private final class Embedder {
 
 private let lock = NSLock()
 
-@_cdecl("duva_embed")
-public func duvaEmbed(_ input: UnsafePointer<CChar>) -> UnsafeMutablePointer<CChar>? {
+@_cdecl("skola_embed")
+public func skolaEmbed(_ input: UnsafePointer<CChar>) -> UnsafeMutablePointer<CChar>? {
 	let data = Data(String(cString: input).utf8)
 	guard let texts = try? JSONSerialization.jsonObject(with: data) as? [String] else { return nil }
 	var vectors: [[Float]?] = texts.map { _ in nil }
@@ -63,7 +63,7 @@ public func duvaEmbed(_ input: UnsafePointer<CChar>) -> UnsafeMutablePointer<CCh
 	return strdup(String(decoding: output, as: UTF8.self))
 }
 
-@_cdecl("duva_free")
-public func duvaFree(_ pointer: UnsafeMutablePointer<CChar>?) {
+@_cdecl("skola_free")
+public func skolaFree(_ pointer: UnsafeMutablePointer<CChar>?) {
 	free(pointer)
 }

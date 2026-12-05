@@ -34,7 +34,7 @@ it('exports and imports cards and images, adding only what is missing', async ()
 	expect(await db.events.count()).toBe(3);
 });
 
-it('refuses a file that is not a Duva export', async () => {
-	await expect(importData(new Blob(['{"hello":1}']))).rejects.toThrow('not a Duva export');
-	await expect(importData(new Blob(['not json']))).rejects.toThrow('not a Duva export');
+it('refuses a file that is not a Skola export', async () => {
+	await expect(importData(new Blob(['{"hello":1}']))).rejects.toThrow('not a Skola export');
+	await expect(importData(new Blob(['not json']))).rejects.toThrow('not a Skola export');
 });

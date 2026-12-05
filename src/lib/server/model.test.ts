@@ -5,7 +5,7 @@ const TOKEN = 'secret';
 const GEMINI = { key: 'k', model: 'm' };
 
 const request = (body: unknown, token = TOKEN) =>
-	new Request('http://duva.test/api/model', {
+	new Request('http://skola.test/api/model', {
 		method: 'POST',
 		headers: { authorization: `Bearer ${token}` },
 		body: JSON.stringify(body)

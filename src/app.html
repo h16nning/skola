@@ -6,7 +6,7 @@
 		<meta name="text-scale" content="scale" />
 		<meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)" />
-		<meta name="apple-mobile-web-app-title" content="Duva" />
+		<meta name="apple-mobile-web-app-title" content="Skola" />
 		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
 		<link rel="apple-touch-icon" href="%sveltekit.assets%/icon-192.png" />
 		<style>
@@ -25,9 +25,12 @@
 		</style>
 		<script>
 			try {
-				if (localStorage.getItem('duva.appearance.oled') === 'on') {
+				if (localStorage.getItem('skola.appearance.oled') === 'on') {
 					document.documentElement.dataset.oled = '';
 					document.querySelector('meta[name="theme-color"][media*="dark"]').content = '#000000';
+				}
+				if (localStorage.getItem('skola.appearance.altFont') === 'off') {
+					document.documentElement.dataset.plainFont = '';
 				}
 			} catch {}
 			if ('__TAURI_INTERNALS__' in window) document.documentElement.dataset.platform = 'desktop';

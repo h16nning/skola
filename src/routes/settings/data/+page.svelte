@@ -13,7 +13,7 @@
 		const blob = new Blob([JSON.stringify(await exportData())], { type: 'application/json' });
 		const link = document.createElement('a');
 		link.href = URL.createObjectURL(blob);
-		link.download = `duva-${new Date().toISOString().slice(0, 10)}.json`;
+		link.download = `skola-${new Date().toISOString().slice(0, 10)}.json`;
 		link.click();
 		setTimeout(() => URL.revokeObjectURL(link.href));
 	}

@@ -1,6 +1,6 @@
-# Brief: add sync to Duva
+# Brief: add sync to Skola
 
-You are adding sync between devices to Duva, a single-user, offline-first flashcard app. Read this whole brief before writing code. Work in small steps and stop after each one for a review. **Do not commit**: the owner reviews the work untracked.
+You are adding sync between devices to Skola, a single-user, offline-first flashcard app. Read this whole brief before writing code. Work in small steps and stop after each one for a review. **Do not commit**: the owner reviews the work untracked.
 
 ## What exists
 
@@ -21,7 +21,7 @@ The project rule is **no new dependencies without asking**. These need answers f
 
 1. **Where the server runs.** Recommended: SvelteKit `+server.ts` routes under `src/routes/api/` in this same app, built with `@sveltejs/adapter-node` (a new dependency) instead of `adapter-auto`. The alternative is a separate small server.
 2. **Server storage.** Recommended: SQLite via Node's built-in `node:sqlite` (no dependency; it works on this machine's Node 22 but prints an "experimental" warning), with images stored as files on disk. The alternative is `better-sqlite3` (a dependency).
-3. **Auth.** Recommended for a single user: one long random token from an environment variable (`DUVA_SYNC_TOKEN`), sent as `Authorization: Bearer …`. The user pastes the server URL and token into Settings.
+3. **Auth.** Recommended for a single user: one long random token from an environment variable (`SKOLA_SYNC_TOKEN`), sent as `Authorization: Bearer …`. The user pastes the server URL and token into Settings.
 
 ## Design
 

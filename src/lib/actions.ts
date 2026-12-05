@@ -16,8 +16,10 @@ import { getMeta, setMeta } from './db/meta';
 import { shrinkImage } from './images';
 import { isWithin, normalizeTag, parseTags } from './tags';
 import { sync, type SyncServer } from './sync';
+import { exchangeSignInToken, listDevices, loginToken, revokeDevice } from './account';
 
 export { startAutoSync, sync as syncNow } from './sync';
+export { requestSignInLink } from './account';
 
 const newId = () => crypto.randomUUID();
 
@@ -267,12 +269,14 @@ export function removeUnusedImages(olderThanMs = 24 * 60 * 60_000) {
 	});
 }
 
-// A different server starts from scratch: everything is sent to it and read back from the start.
-export async function saveSyncServer({ url, token }: SyncServer) {
-	const server = { url: url.trim().replace(/\/+$/, ''), token: token.trim() };
-	const previous = await getMeta<SyncServer>('syncServer');
+// A different server or account starts from scratch: everything is sent to it and read back
+// from the start.
+export async function saveSyncServer({ url, token, email }: SyncServer) {
+	const server: SyncServer = { url: url.trim().replace(/\/+$/, ''), token: token.trim() };
+	if (email) server.email = email;
+	const previous = await getMeta<SyncServer | null>('syncServer');
 	await db.transaction('rw', db.events, db.images, db.meta, async () => {
-		if (previous?.url !== server.url) {
+		if (previous?.url !== server.url || previous?.email !== server.email) {
 			await db.events.toCollection().modify({ synced: 0 });
 			await db.images.toCollection().modify({ synced: 0 });
 			await setMeta('syncCursor', 0);
@@ -284,13 +288,47 @@ export async function saveSyncServer({ url, token }: SyncServer) {
 	return sync();
 }
 
+// The link from the sign-in mail (or the token in it) becomes this device's sync server.
+export async function signIn(link: string) {
+	return saveSyncServer(await exchangeSignInToken(loginToken(link)));
+}
+
+async function accountServer() {
+	const server = await getMeta<SyncServer | null>('syncServer');
+	if (!server?.email) throw new Error('This device is not signed in to a Skola account');
+	return server;
+}
+
+export async function accountDevices() {
+	return listDevices(await accountServer());
+}
+
+export async function signOutDevice(id: string) {
+	return revokeDevice(await accountServer(), id);
+}
+
+// Cards stay on this device. The server forgets this device's token if it can be reached;
+// if not, the token can still be signed out from another device.
+export async function signOut() {
+	const server = await accountServer();
+	const current = await listDevices(server)
+		.then((devices) => devices.find((device) => device.current))
+		.catch(() => undefined);
+	if (current) await revokeDevice(server, current.id).catch(() => {});
+	await db.transaction('rw', db.meta, async () => {
+		await setMeta('syncServer', null);
+		await setMeta('lastSyncedAt', null);
+		await setMeta('lastSyncError', null);
+	});
+}
+
 // Adds what this device doesn't have yet; nothing already here is changed.
 export async function importData(file: Blob) {
 	const data = await file
 		.text()
 		.then((text) => JSON.parse(text) as ExportFile)
 		.catch(() => null);
-	if (data?.app !== 'duva' || data.version !== 1) throw new Error('This is not a Duva export');
+	if ((data?.app !== 'skola' && data?.app !== 'duva') || data.version !== 1) throw new Error('This is not a Skola export');
 	const images = await Promise.all(
 		data.images.map(async (image) => ({
 			id: image.id,

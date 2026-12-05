@@ -319,6 +319,7 @@
 		<span>Tags</span>
 		<TagInput
 			label="Tags"
+			bare
 			value={$card.tags}
 			onchange={(tags: string[]) => editCard(id, { tags })}
 		/>

@@ -1,7 +1,7 @@
 [package]
-name = "duva"
+name = "skola"
 version = "0.1.0"
-description = "Duva"
+description = "Skola"
 authors = ["you"]
 license = ""
 repository = ""
@@ -11,11 +11,11 @@ rust-version = "1.90"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [lib]
-name = "duva_lib"
+name = "skola_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [[bin]]
-name = "Duva"
+name = "Skola"
 path = "src/main.rs"
 
 [build-dependencies]

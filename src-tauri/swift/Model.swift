@@ -1,6 +1,6 @@
 // Judgements from Apple's on-device language model (Foundation Models, macOS 26): whether a
 // typed answer means the same as the card's, what may trouble a card being written, and why a
-// card keeps being missed. It never writes cards. Rust calls duva_model with a JSON request
+// card keeps being missed. It never writes cards. Rust calls skola_model with a JSON request
 // and gets JSON back, or null where the model is missing, not ready, or fails.
 // Everything runs on the device.
 
@@ -211,8 +211,8 @@ private enum Model {
 }
 
 // Blocks until the model answers. Rust calls it off the main thread, one request per thread.
-@_cdecl("duva_model")
-public func duvaModel(_ input: UnsafePointer<CChar>) -> UnsafeMutablePointer<CChar>? {
+@_cdecl("skola_model")
+public func skolaModel(_ input: UnsafePointer<CChar>) -> UnsafeMutablePointer<CChar>? {
 	guard #available(macOS 26, *) else { return nil }
 	let data = Data(String(cString: input).utf8)
 	guard let request = try? JSONDecoder().decode(Request.self, from: data) else { return nil }
@@ -222,7 +222,7 @@ public func duvaModel(_ input: UnsafePointer<CChar>) -> UnsafeMutablePointer<CCh
 	let done = DispatchSemaphore(value: 0)
 	Task.detached {
 		do { result = try await Model.run(request) } catch {
-			FileHandle.standardError.write(Data("duva_model \(request.task): \(error)\n".utf8))
+			FileHandle.standardError.write(Data("skola_model \(request.task): \(error)\n".utf8))
 		}
 		done.signal()
 	}

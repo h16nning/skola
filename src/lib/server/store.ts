@@ -10,7 +10,7 @@ export type Store = ReturnType<typeof createStore>;
 // The server never interprets events: it keeps them in arrival order and hands them back.
 export function createStore(dir: string) {
 	mkdirSync(join(dir, 'images'), { recursive: true });
-	const sql = new DatabaseSync(join(dir, 'duva.sqlite'));
+	const sql = new DatabaseSync(join(dir, 'skola.sqlite'));
 	sql.exec(`
 		PRAGMA journal_mode = WAL;
 		CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, body TEXT NOT NULL);

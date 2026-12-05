@@ -6,21 +6,21 @@ mod native {
     use std::ffi::{CStr, CString, c_char};
 
     unsafe extern "C" {
-        fn duva_embed(input: *const c_char) -> *mut c_char;
-        fn duva_free(pointer: *mut c_char);
+        fn skola_embed(input: *const c_char) -> *mut c_char;
+        fn skola_free(pointer: *mut c_char);
     }
 
     pub fn embed(texts: &[String]) -> Option<String> {
         let input = CString::new(serde_json::to_string(texts).ok()?).ok()?;
-        // SAFETY: duva_embed reads a NUL-terminated string and returns one it allocated
-        // with strdup, or null; duva_free releases it.
+        // SAFETY: skola_embed reads a NUL-terminated string and returns one it allocated
+        // with strdup, or null; skola_free releases it.
         unsafe {
-            let output = duva_embed(input.as_ptr());
+            let output = skola_embed(input.as_ptr());
             if output.is_null() {
                 return None;
             }
             let json = CStr::from_ptr(output).to_string_lossy().into_owned();
-            duva_free(output);
+            skola_free(output);
             Some(json)
         }
     }

@@ -5,7 +5,6 @@
 	import { createCard, savePinnedTags } from '#lib/actions.ts';
 	import MarkdownInput from '#lib/components/MarkdownInput.svelte';
 	import TagInput from '#lib/components/TagInput.svelte';
-	import { desktop } from '#lib/desktop.ts';
 	import { haptics } from '#lib/haptics.ts';
 	import { getChosenAnswer } from '#lib/core/project.ts';
 	import { pinnedTags, searchCards } from '#lib/db/queries.ts';
@@ -144,16 +143,13 @@
 			onpin={togglePin}
 			onchange={onTagsChange}
 			placeholder="Tags"
+			bare
 		/>
-		{#if tags.length}
-			<span>{desktop ? 'Click' : 'Tap'} a tag to pin it for the next card and for Review.</span>
-		{/if}
 	</div>
 </form>
 
 {#if captured.length}
 	<section>
-		<h2>Captured</h2>
 		<ul>
 			{#each captured as card (card.id)}
 				<li>
@@ -202,15 +198,15 @@
 	}
 
 	.prompt {
-		font-weight: var(--weight-medium);
+		font-weight: normal;
+		text-decoration: none;
+		cursor: default;
 	}
 
 	section {
-		margin-top: var(--space-12);
-	}
-
-	h2 {
-		margin-bottom: var(--space-3);
+		margin-top: var(--space-8);
+		padding-top: var(--space-4);
+		border-top: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
 	}
 
 	ul {

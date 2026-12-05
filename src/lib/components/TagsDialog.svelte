@@ -96,9 +96,6 @@
 				onenter={() => form?.requestSubmit()}
 				placeholder="Type a tag"
 			/>
-			{#if ids.length > 1}
-				<p class="muted small">The cards keep the tags they have.</p>
-			{/if}
 		{/if}
 		<div class="buttons">
 			<button type="button" onclick={close}>Cancel</button>
@@ -110,10 +107,6 @@
 </Modal>
 
 <style>
-	.small {
-		font-size: var(--text-sm);
-	}
-
 	/* A list of checkboxes in a well, scrolling once there are many tags. */
 	.choices {
 		max-height: 16rem;

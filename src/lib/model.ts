@@ -7,7 +7,7 @@ import { askServerModel, type SyncServer } from './sync';
 // a card. Gemini on the sync server (src/lib/server/model.ts) is asked first, on every device:
 // it judges better and refuses less. Where there is no server, it has no key, or it can't be
 // reached, the desktop app asks Apple's on-device model (src-tauri/swift/Model.swift); where
-// there is neither, every answer is null and Duva carries on without it.
+// there is neither, every answer is null and Skola carries on without it.
 
 // The model's own judgement, before checkLine has tested it.
 export type Check = {

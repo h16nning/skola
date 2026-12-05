@@ -27,7 +27,7 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             .build(app)
     };
 
-    let duva = SubmenuBuilder::new(app, "Duva")
+    let skola = SubmenuBuilder::new(app, "Skola")
         .about(Some(AboutMetadata::default()))
         .separator()
         .item(&item("/settings", "Settings…", "CmdOrCtrl+,")?)
@@ -43,6 +43,7 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 
     let file = SubmenuBuilder::new(app, "File")
         .item(&item("new", "New Card", "CmdOrCtrl+N")?)
+        .item(&item("submit", "Done", "CmdOrCtrl+Enter")?)
         .item(&item("sync", "Sync Now", "Alt+CmdOrCtrl+S")?)
         .separator()
         .close_window()
@@ -56,6 +57,8 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .copy()
         .paste()
         .select_all()
+        .separator()
+        .item(&item("find", "Find", "CmdOrCtrl+F")?)
         .build()?;
 
     let view = SubmenuBuilder::new(app, "View")
@@ -63,7 +66,7 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .item(&item("/capture", "Capture", "CmdOrCtrl+2")?)
         .item(&item("/cards", "Cards", "CmdOrCtrl+3")?)
         .separator()
-        .item(&item("/stats", "Statistics", "CmdOrCtrl+4")?)
+        .item(&item("/stats", "Statistics", "Shift+CmdOrCtrl+A")?)
         .separator()
         .item(&item("sidebar", "Toggle Sidebar", "Ctrl+CmdOrCtrl+S")?)
         .separator()
@@ -118,7 +121,7 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .maximize()
         .build()?;
 
-    Menu::with_items(app, &[&duva, &file, &edit, &view, &card, &window])
+    Menu::with_items(app, &[&skola, &file, &edit, &view, &card, &window])
 }
 
 // The page zoom, shared by every window and kept between launches.
@@ -290,9 +293,9 @@ fn haptic_tap() {
     #[cfg(target_os = "macos")]
     {
         unsafe extern "C" {
-            fn duva_haptic_tap();
+            fn skola_haptic_tap();
         }
-        unsafe { duva_haptic_tap() }
+        unsafe { skola_haptic_tap() }
     }
 }
 
@@ -302,8 +305,8 @@ static APP: std::sync::OnceLock<AppHandle> = std::sync::OnceLock::new();
 
 #[cfg(target_os = "macos")]
 unsafe extern "C" {
-    fn duva_trackpad_watch(lifted: extern "C" fn());
-    fn duva_trackpad_swiping(on: bool);
+    fn skola_trackpad_watch(lifted: extern "C" fn());
+    fn skola_trackpad_swiping(on: bool);
 }
 
 #[cfg(target_os = "macos")]
@@ -317,7 +320,7 @@ extern "C" fn trackpad_lifted() {
 fn trackpad_swiping(on: bool) {
     #[cfg(target_os = "macos")]
     unsafe {
-        duva_trackpad_swiping(on)
+        skola_trackpad_swiping(on)
     }
     #[cfg(not(target_os = "macos"))]
     let _ = on;
@@ -438,7 +441,7 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             {
                 let _ = APP.set(app.handle().clone());
-                unsafe { duva_trackpad_watch(trackpad_lifted) };
+                unsafe { skola_trackpad_watch(trackpad_lifted) };
             }
             #[cfg(target_os = "macos")]
             if let Some(window) = app.get_webview_window("main") {

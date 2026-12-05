@@ -33,7 +33,7 @@
 
 <footer data-tauri-drag-region>
 	<span class="stats">
-		<a href={resolve('/stats')} title="Statistics">
+		<a href={resolve('/stats')} title="Statistics" tabindex="-1" onmousedown={(e) => e.preventDefault()}>
 			{due ? `${due} due today` : 'Nothing due'}
 		</a>
 		{#if multiSelection.size && page.route.id?.startsWith('/cards')}
@@ -41,12 +41,20 @@
 		{/if}
 	</span>
 	{#if status}
-		<button class="quiet status {status.tone}" title={statusDetail} onclick={onsync}>
+		<button
+			class="quiet status {status.tone}"
+			title={statusDetail}
+			tabindex="-1"
+			onmousedown={(e) => e.preventDefault()}
+			onclick={onsync}
+		>
 			<span class="dot" aria-hidden="true"></span>{status.label}
 		</button>
 	{:else}
 		<button
 			class="quiet status"
+			tabindex="-1"
+			onmousedown={(e) => e.preventDefault()}
 			onclick={() => (desktop ? openSettings() : goto(resolve('/settings')))}
 		>
 			Set up sync

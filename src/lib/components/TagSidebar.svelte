@@ -24,7 +24,7 @@
 	const exams = liveQuery(async () => upcomingExams(await allExams()));
 
 	// Which levels are open, kept on this device. Closed is the default.
-	const EXPANDED_KEY = 'duva.cards.expandedTags';
+	const EXPANDED_KEY = 'skola.cards.expandedTags';
 	const expanded = new SvelteSet<string>(
 		(() => {
 			try {
@@ -438,7 +438,7 @@
 		outline: none;
 	}
 
-	/* Duva's own neutral for the selection, not the system accent. */
+	/* Skola's own neutral for the selection, not the system accent. */
 	.row.selected {
 		background: color-mix(in srgb, var(--color-text) 10%, transparent);
 	}

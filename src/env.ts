@@ -1,7 +1,7 @@
 import { defineEnvVars } from '@sveltejs/kit/env';
 
 export const variables = defineEnvVars({
-	DUVA_SYNC_TOKEN: {
+	SKOLA_SYNC_TOKEN: {
 		description: 'Bearer token the sync API expects. Sync is refused while it is unset.',
 		schema: (value) => value || undefined
 	},
@@ -13,7 +13,7 @@ export const variables = defineEnvVars({
 		description: 'The Gemini model to ask.',
 		schema: (value) => value || 'gemini-flash-lite-latest'
 	},
-	DUVA_DATA_DIR: {
+	SKOLA_DATA_DIR: {
 		description: 'Folder for the sync database and images.',
 		schema: (value) => value || 'data'
 	}

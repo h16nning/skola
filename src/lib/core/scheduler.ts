@@ -14,7 +14,7 @@ export const DEFAULT_SCHEDULER_SETTINGS: SchedulerSettings = {
 export const RETENTION_RANGE = { min: 0.7, max: 0.97 } as const;
 export const MAXIMUM_INTERVAL_RANGE = { min: 1, max: 36500 } as const;
 
-const STORAGE_KEY = 'duva.scheduler';
+const STORAGE_KEY = 'skola.scheduler';
 
 const clamp = (value: number, { min, max }: { min: number; max: number }) =>
 	Math.min(max, Math.max(min, value));

@@ -10,7 +10,10 @@
 	--color-success: #2f6b34;
 
 	--font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	/* The alt face, used sparingly: card prompts and the large header of an empty state.
+	   Appearance settings can turn it off, which falls back to the system face. */
 	--font-alt: ui-serif, "New York", "Newsreader", Georgia, serif;
+	--font-alt-light: 300;
 	--font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
 	--space-1: 0.25rem;
@@ -36,6 +39,12 @@
 
 	--radius-sm: 0.25rem;
 	--radius-md: 0.5rem;
+}
+
+:root[data-plain-font] {
+	--font-alt: var(--font-sans);
+	/* The light weight suits the serif only; the system face stays regular. */
+	--font-alt-light: 400;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -104,13 +113,39 @@ a {
 	text-underline-offset: 3px;
 }
 
-/* The system checkbox, drawn a little larger than WebKit's default so it matches the
-   text beside it, and centered on it. */
+/* Checkbox drawn like macOS's: a softly rounded square, filled with a light gray when
+   empty (no border) and with the text color plus a white check when checked. */
 input[type="checkbox"] {
+	appearance: none;
+	flex: none;
 	width: 1.2em;
 	height: 1.2em;
 	margin: 0;
 	vertical-align: middle;
+	border-radius: 0.3em;
+	background-color: color-mix(in srgb, var(--color-text) 12%, transparent);
+	transition: background-color 0.1s;
+}
+
+input[type="checkbox"]:checked {
+	background-color: var(--color-text);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.4l2.7 2.8L12 5'/%3E%3C/svg%3E");
+	background-size: 100% 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+	input[type="checkbox"]:checked {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.4l2.7 2.8L12 5'/%3E%3C/svg%3E");
+	}
+}
+
+input[type="checkbox"]:focus-visible {
+	outline: 2px solid var(--color-muted);
+	outline-offset: 2px;
+}
+
+input[type="checkbox"]:disabled {
+	opacity: 0.4;
 }
 
 /* Zero specificity, so the button rules below and any component's own win. */
@@ -143,7 +178,7 @@ textarea {
 .prompt-text {
 	font-size: var(--text-xl);
 	font-family: var(--font-alt);
-	font-weight: 300;
+	font-weight: var(--font-alt-light);
 	line-height: 1.35;
 	letter-spacing: 0.05ch;
 	overflow-wrap: break-word;
@@ -271,7 +306,7 @@ kbd {
 
 /* One menu look everywhere, after a macOS menu: a translucent panel with a hairline
    edge, compact rounded rows inset from the sides, a leading column for the checkmark
-   and the highlight in Duva's grey rather than the accent. */
+   and the highlight in Skola's grey rather than the accent. */
 .menu {
 	/* White in light mode, a step above the window in dark mode. */
 	--menu-background: var(--color-background);
@@ -395,6 +430,12 @@ kbd {
 }
 
 .empty-state h1 {
+	font-family: var(--font-alt);
+	font-size: var(--text-xl);
+	font-weight: var(--weight-medium);
+}
+
+:root[data-plain-font] .empty-state h1 {
 	font-size: var(--text-lg);
 	font-weight: var(--weight-semibold);
 }
@@ -598,9 +639,6 @@ input[type="password"]:focus-visible {
 	);
 }
 
-/* On the Mac the action bar is the window's bottom bar: a strip above the status bar,
-   set off by the same hairline as the title bar, run across the whole window. Its
-   buttons stay put from card to card, so Next is always where the pointer left it. */
 :root[data-platform="desktop"] .action-bar {
 	margin-top: auto;
 	padding-top: 10px;

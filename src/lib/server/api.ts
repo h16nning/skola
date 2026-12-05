@@ -11,7 +11,7 @@ const fail = (status: number, message: string) => json({ error: message }, statu
 const IMAGE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 function refuse(request: Request, token: string | undefined) {
-	if (!token) return fail(503, 'Sync is not set up on this server: DUVA_SYNC_TOKEN is not set');
+	if (!token) return fail(503, 'Sync is not set up on this server: SKOLA_SYNC_TOKEN is not set');
 	const given = Buffer.from(request.headers.get('authorization') ?? '');
 	const expected = Buffer.from(`Bearer ${token}`);
 	if (given.length !== expected.length || !timingSafeEqual(given, expected)) {

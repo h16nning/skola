@@ -70,10 +70,17 @@
 	const withSidebar = $derived(!!session.sidebar && appLayout.current && !sideWindow);
 	const sidebarOpen = $derived(withSidebar && sidebar.open);
 
-	// Menu items in src-tauri/src/lib.rs send their id: a route, "new", "sync" or "sidebar".
+	// Menu items in src-tauri/src/lib.rs send their id: a route, "new", "sync", "find", "submit" or "sidebar".
 	// Settings… opens its own window from Rust and never arrives here.
 	function onMenu(id: string) {
 		if (id === 'sync') return void runSync();
+		if (id === 'find') return void find();
+		// ⌘↵ as a menu item no longer reaches the page as a key, so hand it to the focused field.
+		if (id === 'submit') {
+			return void document.activeElement?.dispatchEvent(
+				new KeyboardEvent('keydown', { key: 'Enter', metaKey: true, bubbles: true, cancelable: true })
+			);
+		}
 		if (id === 'sidebar') {
 			toggleSidebar();
 			if (!page.route.id?.startsWith('/cards')) void goto(resolve('/cards'));
@@ -90,13 +97,18 @@
 
 	// The title bar's search is there on every tab; ⌘F reaches it
 	// and opens the cards, so what you find is in view.
-	function findKey(event: KeyboardEvent) {
+	function find() {
 		if (!appLayout.current || sideWindow) return;
-		if (event.key !== 'f' || !(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey)
-			return;
-		event.preventDefault();
 		if (!page.route.id?.startsWith('/cards')) void goto(resolve('/cards'), { reset: false });
 		searchInput?.select();
+	}
+
+	function findKey(event: KeyboardEvent) {
+		if (event.key !== 'f' || !(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey)
+			return;
+		if (!appLayout.current || sideWindow) return;
+		event.preventDefault();
+		find();
 	}
 
 	function onkeydown(event: KeyboardEvent) {
@@ -152,7 +164,7 @@
 </script>
 
 <svelte:head>
-	<title>Duva</title>
+	<title>Skola</title>
 	<link rel="icon" href={favicon} />
 </svelte:head>
 

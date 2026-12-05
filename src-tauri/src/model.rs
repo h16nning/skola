@@ -6,21 +6,21 @@ mod native {
     use std::ffi::{CStr, CString, c_char};
 
     unsafe extern "C" {
-        fn duva_model(input: *const c_char) -> *mut c_char;
-        fn duva_free(pointer: *mut c_char);
+        fn skola_model(input: *const c_char) -> *mut c_char;
+        fn skola_free(pointer: *mut c_char);
     }
 
     pub fn ask(request: &str) -> Option<String> {
         let input = CString::new(request).ok()?;
-        // SAFETY: duva_model reads a NUL-terminated string and returns one it allocated
-        // with strdup, or null; duva_free releases it.
+        // SAFETY: skola_model reads a NUL-terminated string and returns one it allocated
+        // with strdup, or null; skola_free releases it.
         unsafe {
-            let output = duva_model(input.as_ptr());
+            let output = skola_model(input.as_ptr());
             if output.is_null() {
                 return None;
             }
             let json = CStr::from_ptr(output).to_string_lossy().into_owned();
-            duva_free(output);
+            skola_free(output);
             Some(json)
         }
     }

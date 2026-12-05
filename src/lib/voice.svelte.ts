@@ -1,6 +1,6 @@
 // How long a spoken answer should take. Kept on this device only, like the appearance: it is a
 // habit of speaking, not part of the cards, and changing it reschedules nothing.
-const TARGET_KEY = 'duva.voice.target';
+const TARGET_KEY = 'skola.voice.target';
 
 export const VOICE_TARGET_RANGE = { min: 10, max: 180 };
 export const DEFAULT_VOICE_TARGET = 45;

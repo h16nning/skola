@@ -7,7 +7,7 @@ import { getMeta, setMeta } from './db/meta';
 import { db } from './db/schema';
 import { pullEvents, pushEvents, sync, type SyncServer } from './sync';
 
-const server: SyncServer = { url: 'http://duva.test', token: 't' };
+const server: SyncServer = { url: 'http://skola.test', token: 't' };
 
 // An in-memory copy of the server API. `pageSize` makes paging easy to test,
 // and `loseNextResponse` stores a push but fails before answering, as a dropped connection would.

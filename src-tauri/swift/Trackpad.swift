@@ -9,8 +9,8 @@ private var monitor: Any?
 private var swiping = false
 private var dropGlide = false
 
-@_cdecl("duva_trackpad_watch")
-public func duvaTrackpadWatch(_ lifted: @escaping @convention(c) () -> Void) {
+@_cdecl("skola_trackpad_watch")
+public func skolaTrackpadWatch(_ lifted: @escaping @convention(c) () -> Void) {
 	DispatchQueue.main.async {
 		guard monitor == nil else { return }
 		monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { event in
@@ -28,7 +28,7 @@ public func duvaTrackpadWatch(_ lifted: @escaping @convention(c) () -> Void) {
 }
 
 // The page says when a gesture turns out to be a row swipe, and when it is over.
-@_cdecl("duva_trackpad_swiping")
-public func duvaTrackpadSwiping(_ on: Bool) {
+@_cdecl("skola_trackpad_swiping")
+public func skolaTrackpadSwiping(_ on: Bool) {
 	DispatchQueue.main.async { swiping = on }
 }

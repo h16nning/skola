@@ -14,7 +14,7 @@ type Meta = { key: string; value: unknown };
 
 export type StoredImage = { id: string; blob: Blob; createdAt: number; synced: 0 | 1 };
 
-export const db = new Dexie('duva') as Dexie & {
+export const db = new Dexie('skola') as Dexie & {
 	events: EntityTable<StoredEvent, 'id'>;
 	cards: EntityTable<Card, 'id'>;
 	meta: EntityTable<Meta, 'key'>;

@@ -20,6 +20,7 @@
 	import BetterCardHint from '#lib/components/review/BetterCardHint.svelte';
 	import ReviewActions from '#lib/components/review/ReviewActions.svelte';
 	import ReviewPrompt from '#lib/components/review/ReviewPrompt.svelte';
+	import StartView from '#lib/components/review/StartView.svelte';
 	import RoundStatus from '#lib/components/review/RoundStatus.svelte';
 	import WrittenIn from '#lib/components/review/WrittenIn.svelte';
 	import { getChosenAnswer, isStruggling, lastMistake } from '#lib/core/project.ts';
@@ -163,12 +164,23 @@
 		return () => clearInterval(timer);
 	});
 
+	// Set when a tag was chosen on the start view: its round opens straight into focus.
+	let autostart = false;
+
 	async function load(tags = $pinned ?? []) {
 		queue = await todaysQueue(tags);
 		reviewed = 0;
 		finished = [];
-		focused = false;
+		focused = autostart && queue.length > 0;
+		autostart = false;
 		pick();
+	}
+
+	async function startWith(tags: string[]) {
+		const same = tags.join('\n') === ($pinned ?? []).join('\n');
+		if (same) return carryOn();
+		autostart = true;
+		await savePinnedTags(tags);
 	}
 
 	function pick() {
@@ -491,16 +503,20 @@
 	{#if !appLayout.current}
 		<div class="session-bar">{@render tagMenu()}</div>
 	{/if}
-	<RoundStatus
-		state={queue.length && !focused ? 'ready' : queue.length ? 'break' : 'done'}
-		left={queue.length}
-		{reviewed}
-		tags={$pinned ?? []}
-		{waitMinutes}
-		{canUndo}
-		oncarryon={carryOn}
-		onundo={undo}
-	/>
+	{#if queue.length && !focused}
+		<StartView left={queue.length} {reviewed} pinned={$pinned ?? []} onstart={startWith} />
+	{:else}
+		<RoundStatus
+			state={queue.length && !focused ? 'ready' : queue.length ? 'break' : 'done'}
+			left={queue.length}
+			{reviewed}
+			tags={$pinned ?? []}
+			{waitMinutes}
+			{canUndo}
+			oncarryon={carryOn}
+			onundo={undo}
+		/>
+	{/if}
 {:else}
 	<div
 		class="progress"

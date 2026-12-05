@@ -3,8 +3,8 @@
 
 import AppKit
 
-@_cdecl("duva_haptic_tap")
-public func duvaHapticTap() {
+@_cdecl("skola_haptic_tap")
+public func skolaHapticTap() {
 	DispatchQueue.main.async {
 		NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
 	}

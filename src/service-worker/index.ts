@@ -2,7 +2,7 @@ import { assets, immutable } from '$app/manifest';
 import { version } from '$app/env';
 import { self } from '$app/service-worker';
 
-const CACHE = `duva-${version}`;
+const CACHE = `skola-${version}`;
 // '/' is the app shell: with ssr off, every page renders from it.
 const SHELL = '/';
 const PRECACHE = [...immutable, ...assets]

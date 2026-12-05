@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Duva records your spoken answers while you hold to speak.</string>
+	<string>Skola records your spoken answers while you hold to speak.</string>
 </dict>
 </plist>

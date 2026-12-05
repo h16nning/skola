@@ -40,19 +40,19 @@ fn build_swift() {
         ])
         .args([
             "-module-name",
-            "DuvaNative",
+            "SkolaNative",
             "-target",
             &target,
         ])
         .args(sources)
         .arg("-o")
-        .arg(out.join("libduva_native.a"))
+        .arg(out.join("libskola_native.a"))
         .status()
         .expect("xcrun swiftc could not run: install Xcode or its command line tools");
     assert!(status.success(), "swiftc failed to compile {sources:?}");
 
     println!("cargo:rustc-link-search=native={}", out.display());
-    println!("cargo:rustc-link-lib=static=duva_native");
+    println!("cargo:rustc-link-lib=static=skola_native");
     println!("cargo:rustc-link-lib=framework=NaturalLanguage");
     println!("cargo:rustc-link-lib=framework=Foundation");
     println!("cargo:rustc-link-lib=framework=AppKit");

@@ -1,12 +1,12 @@
-# Duva's principles
+# Skola's principles
 
-Duva rethinks flashcards around one idea: **most forgetting is bad card design, not bad memory.** Other apps perfect the scheduler and leave the card to the learner. Duva treats the card as the thing to get right, and helps at the moment it matters: while writing, while recalling, and above all when failing.
+Skola rethinks flashcards around one idea: **most forgetting is bad card design, not bad memory.** Other apps perfect the scheduler and leave the card to the learner. Skola treats the card as the thing to get right, and helps at the moment it matters: while writing, while recalling, and above all when failing.
 
 The north star is Piotr Wozniak's [Twenty rules of formulating knowledge](https://www.supermemo.com/en/blog/twenty-rules-of-formulating-knowledge).
 
 ## Humble
 
-Duva enforces good practice without preaching.
+Skola enforces good practice without preaching.
 
 - **It nudges and never blocks.** A suggestion is one quiet line of plain text with one action. It can always be ignored.
 - **It speaks when it has a reason.** That means a long answer, a list, a third miss, or two cards that look alike. It stays silent otherwise.
@@ -14,9 +14,9 @@ Duva enforces good practice without preaching.
 - **It has no streaks, points or confetti.** Good learning is its own reward.
 - **It cites no rules in the UI.** "Long answers are hard to keep" is enough. "Rule 4" is not needed.
 
-## The rules, and where Duva stands
+## The rules, and where Skola stands
 
-| #   | Rule                                   | Already in Duva                                 | Where Duva could nudge                                                                                                |
+| #   | Rule                                   | Already in Skola                                 | Where Skola could nudge                                                                                                |
 | --- | -------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | 1   | Do not learn what you don't understand | —                                               | A card missed several times may not be understood. Offer to rewrite it, add an example, or retire it.                 |
 | 2   | Learn before you memorize              | Follow-up cards (`parentId`)                    | Capture from a source text (a paragraph, a chapter). Cards are cut from it and linked back.                           |
@@ -57,4 +57,4 @@ On macOS 26 the desktop app asks Apple's on-device language model (`src/lib/mode
 
 It also marks old cards whose answer is a figure that dates, with the month they were written (rule 19).
 
-Apple's guardrails refuse many harmless medical cards (antidotes, doses, overdoses) when the answer is structured, and instructions don't change that, but they pass plain text. So a refused check or diagnosis is asked again for one word, without the missing parts. Without the model (the web, older macOS) Duva says nothing extra. A hosted model for other systems would be another provider in `model.ts`.
+Apple's guardrails refuse many harmless medical cards (antidotes, doses, overdoses) when the answer is structured, and instructions don't change that, but they pass plain text. So a refused check or diagnosis is asked again for one word, without the missing parts. Without the model (the web, older macOS) Skola says nothing extra. A hosted model for other systems would be another provider in `model.ts`.

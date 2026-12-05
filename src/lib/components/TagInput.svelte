@@ -15,6 +15,8 @@
 		// Enter with nothing typed and no suggestion picked, as in a dialog's default button.
 		onenter?: () => void;
 		placeholder?: string;
+		// No bezel: the tags sit on the page like the text fields around them.
+		bare?: boolean;
 	};
 
 	let {
@@ -24,7 +26,8 @@
 		onpin,
 		onchange,
 		onenter,
-		placeholder = 'Add a tag'
+		placeholder = 'Add a tag',
+		bare = false
 	}: Props = $props();
 
 	const known = liveQuery(() => allTags());
@@ -72,14 +75,13 @@
 
 	const remove = (tag: string) => set(value.filter((t) => t !== tag));
 
-	// A click picks the token and leaves the cursor in the field; on the capture page,
-	// where a click pins the tag, it does that instead.
+	// A click picks the token and leaves the cursor in the field. On the desktop a double-click
+	// pins, as does Pin in the right-click menu.
 	function onpointerdownTag(event: PointerEvent, tag: string) {
 		if (!desktop || event.button !== 0) return;
 		event.preventDefault();
 		input?.focus();
-		if (onpin) onpin(tag);
-		else selected = tag;
+		selected = tag;
 	}
 
 	function oncontextmenuTag(event: MouseEvent, tag: string) {
@@ -89,7 +91,7 @@
 		void showMenu(
 			[
 				...(onpin
-					? [{ label: isPinned ? 'Unpin Tag' : 'Pin Tag', onSelect: () => onpin(tag) }]
+					? [{ label: isPinned ? 'Unpin' : 'Pin', onSelect: () => onpin(tag) }]
 					: []),
 				{ label: 'Remove Tag', separatorBefore: !!onpin, onSelect: () => remove(tag) }
 			],
@@ -139,7 +141,9 @@
 	<!-- A click on the field's empty space puts the cursor in it, as in a text field. -->
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div
-		class="box text-field"
+		class="box"
+		class:text-field={!bare}
+		class:bare
 		bind:this={box}
 		onclick={(event) => event.target === box && input?.focus()}
 	>
@@ -149,9 +153,17 @@
 			<span
 				class="tag"
 				class:pinned={isPinned}
+				title={onpin
+					? isPinned
+						? 'Pinned: stays for the next card and for Review'
+						: desktop
+							? 'Double-click to pin for the next card and for Review'
+							: 'Tap to pin for the next card and for Review'
+					: undefined}
 				class:selected={selected === tag}
 				onpointerdown={(event) => onpointerdownTag(event, tag)}
 				oncontextmenu={(event) => oncontextmenuTag(event, tag)}
+				ondblclick={() => desktop && onpin?.(tag)}
 			>
 				{#if onpin && !desktop}
 					<button
@@ -284,6 +296,11 @@
 	}
 
 	/* Pinned tags carry over to the next card: drawn filled, as a toggle that is on. */
+	.tag:not(.pinned) {
+		background: transparent;
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 35%, transparent);
+	}
+
 	.tag.pinned {
 		background: var(--color-text);
 		color: var(--color-background);
@@ -360,6 +377,16 @@
 	:global(:root[data-platform='desktop']) .tag.selected {
 		background: var(--color-muted);
 		color: var(--color-background);
+	}
+
+	/* Tags are outlined; pinned ones are filled. */
+	:global(:root[data-platform='desktop']) .tag:not(.pinned, .selected) {
+		background: transparent;
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 35%, transparent);
+	}
+
+	:global(:root[data-platform='desktop']) .box.bare {
+		padding-inline: 0;
 	}
 
 	:global(:root[data-platform='desktop']) .tag.pinned {

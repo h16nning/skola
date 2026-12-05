@@ -11,7 +11,7 @@ let dir: string;
 let store: Store;
 
 beforeEach(() => {
-	dir = mkdtempSync(join(tmpdir(), 'duva-'));
+	dir = mkdtempSync(join(tmpdir(), 'skola-'));
 	store = createStore(dir);
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
@@ -26,7 +26,7 @@ const event = (n: number): CardEvent => ({
 });
 
 const request = (path: string, init: RequestInit = {}, token = TOKEN) =>
-	new Request(`http://duva.test${path}`, {
+	new Request(`http://skola.test${path}`, {
 		...init,
 		headers: { authorization: `Bearer ${token}`, ...init.headers }
 	});
@@ -70,7 +70,7 @@ describe('events', () => {
 
 	it('rejects a wrong or missing token', async () => {
 		expect((await post([event(1)], 'wrong')).status).toBe(401);
-		const noHeader = new Request('http://duva.test/api/events');
+		const noHeader = new Request('http://skola.test/api/events');
 		expect(getEvents(noHeader, store, TOKEN).status).toBe(401);
 	});
 
@@ -86,7 +86,7 @@ describe('events', () => {
 	it('says so when the server has no token set', async () => {
 		const response = getEvents(request('/api/events'), store, undefined);
 		expect(response.status).toBe(503);
-		expect(((await response.json()) as { error: string }).error).toMatch('DUVA_SYNC_TOKEN');
+		expect(((await response.json()) as { error: string }).error).toMatch('SKOLA_SYNC_TOKEN');
 	});
 });
 

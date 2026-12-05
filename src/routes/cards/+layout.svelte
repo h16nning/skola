@@ -52,7 +52,7 @@
 
 	// The list's width in the split view, dragged with the handle between the panes
 	// and kept between visits. Null leaves it at its default share of the window.
-	const LIST_WIDTH_KEY = 'duva.cards.listWidth';
+	const LIST_WIDTH_KEY = 'skola.cards.listWidth';
 	const MIN_LIST = 240;
 	const MIN_DETAIL = 360;
 	let splitEl = $state<HTMLElement>();
@@ -326,7 +326,7 @@
 
 <style>
 	/* A segmented control: a recessed track with the current view raised out of it.
-	   Duva's own neutrals rather than the system accent. */
+	   Skola's own neutrals rather than the system accent. */
 	.views {
 		display: inline-flex;
 		align-self: center;

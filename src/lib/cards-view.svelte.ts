@@ -2,7 +2,7 @@ import { MediaQuery, SvelteSet } from 'svelte/reactivity';
 import { CARD_SORTS, type CardSort } from './format';
 
 // The list's order is kept between visits, on this device only.
-const SORT_KEY = 'duva.cards.sort';
+const SORT_KEY = 'skola.cards.sort';
 
 function savedSort(): { sort: CardSort; reverse: boolean } {
 	try {
@@ -33,7 +33,7 @@ export type TagMode = 'add' | 'remove';
 
 // List or table: how /cards shows the cards on a screen wide enough for a table.
 export type CardsLayout = 'list' | 'table';
-const LAYOUT_KEY = 'duva.cards.layout';
+const LAYOUT_KEY = 'skola.cards.layout';
 
 function savedLayout(): CardsLayout {
 	try {
@@ -83,8 +83,8 @@ export const cardOrder = { ids: [] as string[] };
 export const multiSelection = new SvelteSet<string>();
 
 // Whether the cards show the tag sidebar, on a screen wide enough for it. Kept on this device.
-const SIDEBAR_KEY = 'duva.cards.sidebar';
-const SIDEBAR_WIDTH_KEY = 'duva.cards.sidebarWidth';
+const SIDEBAR_KEY = 'skola.cards.sidebar';
+const SIDEBAR_WIDTH_KEY = 'skola.cards.sidebarWidth';
 export const SIDEBAR_WIDTH = { min: 180, max: 400, default: 220 };
 
 export const sidebar = $state({

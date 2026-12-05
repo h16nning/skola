@@ -8,10 +8,12 @@ import { imageIds } from './markdown';
 
 export const BATCH = 500;
 
-export type SyncServer = { url: string; token: string };
+// `email` is set when the token came from signing in to a Skola account (see account.ts).
+export type SyncServer = { url: string; token: string; email?: string };
 
-// The desktop app sends requests through Tauri, so the server needs no CORS headers.
-async function request(url: URL, init: RequestInit) {
+// The desktop app sends requests through Tauri, so CORS does not apply to it. The web app does
+// go through the browser; servers allow any origin (see lib/server/cors.ts).
+export async function request(url: URL, init: RequestInit) {
 	if (!desktop) return fetch(url, init);
 	const http = await import('@tauri-apps/plugin-http');
 	return http.fetch(url, init);
@@ -24,7 +26,12 @@ async function api(server: SyncServer, path: string, init: RequestInit = {}) {
 	}).catch(() => {
 		throw new Error('Could not reach the server');
 	});
-	if (response.status === 401) throw new Error(`${server.url} did not accept the token`);
+	if (response.status === 401)
+		throw new Error(
+			server.email
+				? 'This device is no longer signed in. Sign in again.'
+				: `${server.url} did not accept the token`
+		);
 	if (!response.ok) {
 		const body = (await response.json().catch(() => null)) as { error?: string } | null;
 		throw new Error(body?.error ?? `Server answered ${response.status} for ${path}`);

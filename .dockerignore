@@ -1,0 +1,7 @@
+node_modules
+build
+.svelte-kit
+src-tauri
+data
+.git
+.github

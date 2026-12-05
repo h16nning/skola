@@ -1,8 +1,8 @@
 {
 	"$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-	"productName": "Duva",
+	"productName": "Skola",
 	"version": "0.1.0",
-	"identifier": "app.duva",
+	"identifier": "cards.skola.app",
 	"build": {
 		"frontendDist": "../build",
 		"devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
 	"app": {
 		"windows": [
 			{
-				"title": "Duva",
+				"title": "Skola",
 				"width": 960,
 				"height": 680,
 				"resizable": true,
@@ -43,7 +43,7 @@
 			"icons/128x128@2x.png",
 			"icons/icon.icns",
 			"icons/icon.ico",
-			"icons/Duva.icon"
+			"icons/Skola.icon"
 		],
 		"android": {
 			"debugApplicationIdSuffix": ".debug"

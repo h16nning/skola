@@ -23,6 +23,58 @@ export function todaysQueue(tags: string[] = []) {
 	return (tags.length ? due.filter((card) => matchesTags(card.tags, tags)) : due).toArray();
 }
 
+// What the start view shows: the cards due today and how many of those are new, over
+// every tag, per top-level tag and per exam still ahead (which stand in for their tags).
+export type TagOverview = { tag: string; due: number; fresh: number; total: number };
+export type ExamOverview = TagOverview & { exam: Exam };
+
+export async function startOverview(): Promise<{
+	all: TagOverview;
+	tags: TagOverview[];
+	exams: ExamOverview[];
+}> {
+	const endOfToday = atStartOfStudyDay(Date.now(), 1);
+	const ahead = upcomingExams(await storedExams());
+	const examTags = new Set(ahead.map((exam) => exam.tag));
+	const all: TagOverview = { tag: '', due: 0, fresh: 0, total: 0 };
+	const byTag = new Map<string, TagOverview>();
+	const byExam: ExamOverview[] = ahead.map((exam) => ({
+		exam,
+		tag: exam.tag,
+		due: 0,
+		fresh: 0,
+		total: 0
+	}));
+	const count = (entry: TagOverview, due: boolean, fresh: boolean) => {
+		entry.total++;
+		if (due) entry.due++;
+		if (fresh) entry.fresh++;
+	};
+	await db.cards
+		.where('retired')
+		.equals(0)
+		.each((card) => {
+			const due = card.dueAt < endOfToday;
+			const fresh = due && card.reps === 0;
+			const roots = new Set(card.tags.map((t) => t.split('/')[0]));
+			for (const root of roots) {
+				if (examTags.has(root)) continue;
+				const entry = byTag.get(root) ?? { tag: root, due: 0, fresh: 0, total: 0 };
+				count(entry, due, fresh);
+				byTag.set(root, entry);
+			}
+			for (const entry of byExam) {
+				if (matchesTags(card.tags, [entry.tag])) count(entry, due, fresh);
+			}
+			count(all, due, fresh);
+		});
+	const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+	const tags = [...byTag.values()].sort(
+		(a, b) => b.fresh - a.fresh || b.due - a.due || collator.compare(a.tag, b.tag)
+	);
+	return { all, tags, exams: byExam };
+}
+
 export function getCard(id: string) {
 	return db.cards.get(id);
 }
@@ -100,7 +152,7 @@ export async function unusedImages() {
 
 export async function syncStatus() {
 	const [server, lastSyncedAt, lastError, pendingEvents, pendingImages] = await Promise.all([
-		getMeta<{ url: string; token: string }>('syncServer'),
+		getMeta<{ url: string; token: string; email?: string } | null>('syncServer'),
 		getMeta<number>('lastSyncedAt'),
 		getMeta<string | null>('lastSyncError'),
 		db.events.where('synced').equals(0).count(),
@@ -109,6 +161,7 @@ export async function syncStatus() {
 	return {
 		url: server?.url ?? '',
 		token: server?.token ?? '',
+		email: server?.email,
 		lastSyncedAt,
 		lastError,
 		pendingEvents,
@@ -117,7 +170,7 @@ export async function syncStatus() {
 }
 
 export type ExportFile = {
-	app: 'duva';
+	app: 'skola';
 	version: 1;
 	events: CardEvent[];
 	images: { id: string; createdAt: number; dataUrl: string }[];
@@ -135,7 +188,7 @@ export async function exportData(): Promise<ExportFile> {
 	const events = await db.events.toArray();
 	const images = await db.images.toArray();
 	return {
-		app: 'duva',
+		app: 'skola',
 		version: 1,
 		events: events.map(withoutSynced),
 		images: await Promise.all(

@@ -30,5 +30,5 @@ vite.config.ts.timestamp-*
 /src-tauri/target
 /src-tauri/gen/schemas
 
-# Claude Code local settings
-/.claude/settings.local.json
+# Claude Code
+/.claude
