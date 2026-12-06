@@ -5,7 +5,18 @@
 	import { resolve } from '$app/paths';
 	import { retireCard, retireCards, skipCard, unretireCard, unretireCards } from '#lib/actions.ts';
 	import { cardMenuItems, selectionTagItems } from '#lib/card-menu.svelte.ts';
-	import { cardOrder, cardsView, multiSelection, setSort } from '#lib/cards-view.svelte.ts';
+	import {
+		cardOrder,
+		cardsView,
+		moveColumn,
+		multiSelection,
+		saveColumns,
+		setSort,
+		TABLE_COLUMNS,
+		tableColumns,
+		toggleColumn,
+		type TableColumn
+	} from '#lib/cards-view.svelte.ts';
 	import { getChosenAnswer } from '#lib/core/project.ts';
 	import { retrievability } from '#lib/core/scheduler.ts';
 	import type { Card } from '#lib/core/types.ts';
@@ -56,32 +67,82 @@
 	const rows = new VirtualRows(() => ordered.map((card) => ({ key: card.id, kind: 'row', card })));
 
 	// `key` names the column's class, which a narrow pane uses to drop the less needed ones.
-	type Column = { key: string; label: string; sort?: CardSort; title?: string };
-	const columns: Column[] = [
-		{ key: 'prompt', label: m.table_col_prompt(), sort: 'prompt' },
-		{ key: 'answer', label: m.table_col_answer() },
-		{ key: 'due', label: m.table_col_due(), sort: 'due' },
-		{
-			key: 'difficulty',
+	type Column = { label: string; sort?: CardSort; title?: string };
+	const columnInfo: Record<TableColumn, Column> = {
+		prompt: { label: m.table_col_prompt(), sort: 'prompt' },
+		answer: { label: m.table_col_answer() },
+		due: { label: m.table_col_due(), sort: 'due' },
+		difficulty: {
 			label: m.table_col_difficulty(),
 			sort: 'difficulty',
 			title: m.table_difficulty_hint()
 		},
-		{
-			key: 'stability',
+		stability: {
 			label: m.table_col_stability(),
 			sort: 'stability',
 			title: m.table_stability_hint()
 		},
-		{
-			key: 'recall',
-			label: m.table_col_recall(),
-			sort: 'retrievability',
-			title: m.table_recall_hint()
-		},
-		{ key: 'reviews', label: m.table_col_reviews(), sort: 'reps' },
-		{ key: 'lapses', label: m.table_col_lapses(), sort: 'lapses' }
-	];
+		recall: { label: m.table_col_recall(), sort: 'retrievability', title: m.table_recall_hint() },
+		reviews: { label: m.table_col_reviews(), sort: 'reps' },
+		lapses: { label: m.table_col_lapses(), sort: 'lapses' }
+	};
+	const columns = $derived(
+		tableColumns.order
+			.filter((key) => !tableColumns.hidden.includes(key))
+			.map((key) => ({ key, ...columnInfo[key] }))
+	);
+
+	function onheadermenu(event: MouseEvent) {
+		event.preventDefault();
+		void showMenu(
+			TABLE_COLUMNS.map((key) => ({
+				label: columnInfo[key].label,
+				checked: !tableColumns.hidden.includes(key),
+				disabled: key === 'prompt',
+				onSelect: () => toggleColumn(key)
+			})),
+			event.clientX,
+			event.clientY
+		);
+	}
+
+	// Swapping only past a neighbour's middle keeps a narrow column from flipping back
+	// and forth with a wide one. The click after a drag must not sort.
+	let draggedColumn = $state<TableColumn | null>(null);
+
+	function onheaderdown(event: PointerEvent, key: TableColumn) {
+		if (event.button !== 0) return;
+		const row = (event.currentTarget as HTMLElement).parentElement!;
+		const startX = event.clientX;
+
+		const onmove = (move: PointerEvent) => {
+			if (!draggedColumn && Math.abs(move.clientX - startX) < 4) return;
+			draggedColumn = key;
+			const cells = [...row.querySelectorAll<HTMLElement>('th[data-column]')];
+			const from = cells.findIndex((cell) => cell.dataset.column === key);
+			for (const [index, cell] of cells.entries()) {
+				const rect = cell.getBoundingClientRect();
+				if (!rect.width || move.clientX < rect.left || move.clientX >= rect.right) continue;
+				const middle = rect.left + rect.width / 2;
+				if ((index > from && move.clientX > middle) || (index < from && move.clientX < middle))
+					moveColumn(key, cell.dataset.column as TableColumn);
+			}
+		};
+		const onup = () => {
+			window.removeEventListener('pointermove', onmove);
+			window.removeEventListener('pointerup', onup);
+			window.removeEventListener('pointercancel', onup);
+			if (!draggedColumn) return;
+			draggedColumn = null;
+			saveColumns();
+			const swallow = (click: MouseEvent) => click.stopPropagation();
+			window.addEventListener('click', swallow, { capture: true, once: true });
+			setTimeout(() => window.removeEventListener('click', swallow, { capture: true }));
+		};
+		window.addEventListener('pointermove', onmove);
+		window.addEventListener('pointerup', onup);
+		window.addEventListener('pointercancel', onup);
+	}
 
 	// A header sorts by its column; clicked again, it turns the order round.
 	function sortBy(sort: CardSort) {
@@ -328,11 +389,15 @@
 	<div class="card-table">
 		<table>
 			<thead>
-				<tr>
+				<tr oncontextmenu={onheadermenu}>
+					<th class="edge"></th>
 					{#each columns as column (column.key)}
 						{@const active = column.sort === cardsView.sort}
 						<th
 							class={column.key}
+							class:dragged={draggedColumn === column.key}
+							data-column={column.key}
+							onpointerdown={(event) => onheaderdown(event, column.key)}
 							aria-sort={active ? (cardsView.reverse ? 'descending' : 'ascending') : undefined}
 							title={column.title}
 						>
@@ -348,6 +413,7 @@
 							{/if}
 						</th>
 					{/each}
+					<th class="edge"></th>
 				</tr>
 			</thead>
 			<tbody {@attach rows.list}>
@@ -355,9 +421,11 @@
 					<tr class="spacer" aria-hidden="true">
 						<!-- A cell per column, not one spanning them all, so the columns a narrow pane
 						     hides hide here too and the rest keep their width. -->
+						<td class="edge" style:height="{rows.before}px"></td>
 						{#each columns as column (column.key)}
-							<td class={column.key} style:height="{rows.before}px"></td>
+							<td class={column.key}></td>
 						{/each}
+						<td class="edge"></td>
 					</tr>
 				{/if}
 				{#each rows.visible as row (row.key)}
@@ -375,38 +443,51 @@
 						ondblclick={() => !split && open(card.id)}
 						oncontextmenu={(event) => oncontextmenu(event, card)}
 					>
-						<td class="prompt">
-							<!-- A long prompt is cut short, never the star after it. -->
-							<div class="prompt-cell">
-								<a
-									href={resolve('/cards/[id]', { id: card.id })}
-									tabindex="-1"
-									draggable="false"
-									onclick={(event) => event.preventDefault()}
-								>
-									{toPlainText(card.prompt, { images: false }) || m.lib_image()}
-								</a>
-								{#if !card.retired}<KeyStar id={card.id} key={card.key} />{/if}
-							</div>
-						</td>
-						<td class="answer muted">{answer ? toPlainText(answer, { images: false }) : ''}</td>
-						<td class="due">{due(card)}</td>
-						<td class="difficulty">{fresh(card) ? '' : card.difficulty.toFixed(1)}</td>
-						<td class="stability">
-							{fresh(card) ? '' : formatInterval(Math.max(1, Math.round(card.stability)))}
-						</td>
-						<td class="recall">{recall === null ? '' : formatPercent(recall)}</td>
-						<td class="reviews">{card.reps || ''}</td>
-						<td class="lapses">{card.lapses || ''}</td>
+						<td class="edge"></td>
+						{#each columns as { key } (key)}
+							<td class={key} class:muted={key === 'answer'} class:dragged={draggedColumn === key}>
+								{#if key === 'prompt'}
+									<!-- A long prompt is cut short, never the star after it. -->
+									<div class="prompt-cell">
+										<a
+											href={resolve('/cards/[id]', { id: card.id })}
+											tabindex="-1"
+											draggable="false"
+											onclick={(event) => event.preventDefault()}
+										>
+											{toPlainText(card.prompt, { images: false }) || m.lib_image()}
+										</a>
+										{#if !card.retired}<KeyStar id={card.id} key={card.key} />{/if}
+									</div>
+								{:else if key === 'answer'}
+									{answer ? toPlainText(answer, { images: false }) : ''}
+								{:else if key === 'due'}
+									{due(card)}
+								{:else if key === 'difficulty'}
+									{fresh(card) ? '' : card.difficulty.toFixed(1)}
+								{:else if key === 'stability'}
+									{fresh(card) ? '' : formatInterval(Math.max(1, Math.round(card.stability)))}
+								{:else if key === 'recall'}
+									{recall === null ? '' : formatPercent(recall)}
+								{:else if key === 'reviews'}
+									{card.reps || ''}
+								{:else}
+									{card.lapses || ''}
+								{/if}
+							</td>
+						{/each}
+						<td class="edge"></td>
 					</tr>
 				{/each}
 				{#if rows.after}
 					<tr class="spacer" aria-hidden="true">
 						<!-- A cell per column, not one spanning them all, so the columns a narrow pane
 						     hides hide here too and the rest keep their width. -->
+						<td class="edge" style:height="{rows.after}px"></td>
 						{#each columns as column (column.key)}
-							<td class={column.key} style:height="{rows.after}px"></td>
+							<td class={column.key}></td>
 						{/each}
+						<td class="edge"></td>
 					</tr>
 				{/if}
 			</tbody>
@@ -437,7 +518,7 @@
 		width: 25%;
 	}
 
-	th:not(.prompt, .answer) {
+	th:not(.prompt, .answer, .edge) {
 		width: 5.75rem;
 	}
 
@@ -452,11 +533,6 @@
 		.reviews,
 		.lapses {
 			display: none;
-		}
-
-		td.recall,
-		th.recall > * {
-			padding-right: var(--space-4);
 		}
 	}
 
@@ -579,15 +655,21 @@
 		color: var(--color-muted);
 	}
 
-	/* The rows and headings run the pane's full width; the outer columns keep their
-	   text in from its edges. */
-	td.prompt,
-	th.prompt > * {
-		padding-left: var(--space-4);
+	/* Inset from the pane's edges, whichever columns come first and last. */
+	th.edge {
+		width: var(--space-2);
 	}
 
-	td.lapses,
-	th.lapses > * {
-		padding-right: var(--space-4);
+	:is(th, td).edge {
+		padding: 0;
+	}
+
+	th.dragged,
+	td.dragged {
+		background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+	}
+
+	thead th.dragged {
+		background: var(--color-surface);
 	}
 </style>

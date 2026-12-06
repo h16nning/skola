@@ -126,3 +126,62 @@ export function toggleSidebar(open = !sidebar.open) {
 		// Kept for this visit only.
 	}
 }
+
+export const TABLE_COLUMNS = [
+	'prompt',
+	'answer',
+	'due',
+	'difficulty',
+	'stability',
+	'recall',
+	'reviews',
+	'lapses'
+] as const;
+export type TableColumn = (typeof TABLE_COLUMNS)[number];
+const COLUMNS_KEY = 'skola.cards.columns';
+
+const isColumn = (key: unknown): key is TableColumn => TABLE_COLUMNS.includes(key as TableColumn);
+
+function savedColumns(): { order: TableColumn[]; hidden: TableColumn[] } {
+	try {
+		const saved = JSON.parse(localStorage.getItem(COLUMNS_KEY) ?? 'null') as {
+			order?: unknown[];
+			hidden?: unknown[];
+		} | null;
+		const order = (saved?.order ?? []).filter(isColumn);
+		return {
+			// A column added since is put at the end.
+			order: [...new Set([...order, ...TABLE_COLUMNS])],
+			hidden: (saved?.hidden ?? []).filter(isColumn).filter((key) => key !== 'prompt')
+		};
+	} catch {
+		return { order: [...TABLE_COLUMNS], hidden: [] };
+	}
+}
+
+export const tableColumns = $state(savedColumns());
+
+export function saveColumns() {
+	try {
+		localStorage.setItem(COLUMNS_KEY, JSON.stringify(tableColumns));
+	} catch {
+		// Kept for this visit only.
+	}
+}
+
+export function toggleColumn(key: TableColumn) {
+	if (key === 'prompt') return;
+	const hidden = tableColumns.hidden.includes(key);
+	tableColumns.hidden = hidden
+		? tableColumns.hidden.filter((other) => other !== key)
+		: [...tableColumns.hidden, key];
+	saveColumns();
+}
+
+export function moveColumn(key: TableColumn, target: TableColumn) {
+	const order = tableColumns.order.filter((other) => other !== key);
+	const at = order.indexOf(target);
+	const after = tableColumns.order.indexOf(key) < tableColumns.order.indexOf(target);
+	order.splice(after ? at + 1 : at, 0, key);
+	tableColumns.order = order;
+}
