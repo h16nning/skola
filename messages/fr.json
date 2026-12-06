@@ -423,14 +423,10 @@
 	"prefs_speaking_time_hint": "Durée que doit prendre une réponse orale. Les rappels s’accélèrent à l’approche, puis viennent deux fois par seconde au-delà.",
 	"prefs_seconds": "secondes",
 	"prefs_exams": "Examens",
-	"prefs_over": " · jusqu’à",
+	"prefs_over": "jusqu’à",
 	"common_name": "Nom",
-	"prefs_exam_name_hint": "Les cartes de l’étiquette reviennent à temps et visent 95 % de rappel pendant les {weeks} dernières semaines.",
-	"prefs_tag": "Étiquette",
 	"prefs_date": "Date",
-	"prefs_save_exam": "Enregistrer l’examen",
 	"prefs_add_exam": "Ajouter l’examen",
-	"prefs_clear": "Effacer",
 	"prefs_imported": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -884,5 +880,17 @@
 	"lib_device_browser": "Navigateur",
 	"lib_device_on": "{browser} sur {system}",
 	"prefs_exam_name_placeholder": "p. ex. examen final d'anatomie",
-	"prefs_exam_tag_placeholder": "p. ex. anatomie"
+	"settings_general": "Général",
+	"settings_developer": "Développeur",
+	"general_developer_mode": "Mode développeur",
+	"general_developer_mode_hint": "Ajoute un volet Développeur aux réglages. Cet appareil uniquement.",
+	"developer_test_data": "Données de test",
+	"developer_test_data_hint": "Remplit une base jetable de cartes synthétiques pour le profilage. Versions de développement uniquement.",
+	"developer_open_seed": "Ouvrir l’outil de données",
+	"exams_empty": "Aucun examen",
+	"exams_empty_hint": "Ajoutez un examen. Ses cartes reviennent à temps et visent 95 % de rappel durant les {weeks} dernières semaines.",
+	"exams_hint": "Les cartes d’un examen reviennent à temps et visent 95 % de rappel durant les {weeks} dernières semaines.",
+	"exams_edit": "Modifier…",
+	"exams_new_title": "Nouvel examen",
+	"exams_edit_title": "Modifier l’examen"
 }

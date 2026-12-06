@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import { developer } from '#lib/developer.svelte.ts';
 	import { settingsWindow } from '#lib/desktop.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Snippet } from 'svelte';
@@ -10,14 +11,17 @@
 
 	// One route per pane. The Mac settings window shows them as icon tabs under its title;
 	// the web as a list beside the pane, or above it on a phone.
-	const panes = [
+	const all = [
+		{ href: '/settings/general', label: m.settings_general() },
 		{ href: '/settings/sync', label: m.settings_sync() },
 		{ href: '/settings/review', label: m.settings_review() },
 		{ href: '/settings/exams', label: m.settings_exams() },
 		{ href: '/settings/appearance', label: m.settings_appearance() },
-		{ href: '/settings/data', label: m.settings_data() }
+		{ href: '/settings/data', label: m.settings_data() },
+		{ href: '/settings/developer', label: m.settings_developer() }
 	] as const;
-	type Pane = (typeof panes)[number];
+	type Pane = (typeof all)[number];
+	const panes = $derived(all.filter((pane) => developer.on || pane.href !== '/settings/developer'));
 
 	const current = (pane: Pane) => page.url.pathname.startsWith(pane.href);
 	const open = (pane: Pane) => goto(resolve(pane.href), { replaceState: true });
@@ -25,7 +29,12 @@
 
 {#snippet icon(href: Pane['href'])}
 	<svg viewBox="0 0 24 24" aria-hidden="true">
-		{#if href === '/settings/sync'}
+		{#if href === '/settings/general'}
+			<rect x="3.5" y="4" width="17" height="16" rx="2.5" />
+			<path d="M8 8.5h8M8 12h8M8 15.5h5" />
+		{:else if href === '/settings/developer'}
+			<path d="M9 7l-5 5 5 5M15 7l5 5-5 5" />
+		{:else if href === '/settings/sync'}
 			<path d="M4 12a8 8 0 0 1 14-5.3M20 3v4h-4M20 12a8 8 0 0 1-14 5.3M4 21v-4h4" />
 		{:else if href === '/settings/exams'}
 			<rect x="3.5" y="5" width="17" height="15.5" rx="2" />

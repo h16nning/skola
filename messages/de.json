@@ -423,14 +423,10 @@
 	"prefs_speaking_time_hint": "Wie lange eine gesprochene Antwort dauern soll. Hinweise kommen schneller, je näher das Ende rückt, und danach zweimal pro Sekunde.",
 	"prefs_seconds": "Sekunden",
 	"prefs_exams": "Prüfungen",
-	"prefs_over": " · vorbei",
+	"prefs_over": "vorbei",
 	"common_name": "Name",
-	"prefs_exam_name_hint": "Karten mit diesem Tag kommen rechtzeitig wieder und zielen in den letzten {weeks} Wochen auf 95 % Abruf.",
-	"prefs_tag": "Tag",
 	"prefs_date": "Datum",
-	"prefs_save_exam": "Prüfung sichern",
 	"prefs_add_exam": "Prüfung hinzufügen",
-	"prefs_clear": "Leeren",
 	"prefs_imported": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -884,5 +880,17 @@
 	"lib_device_browser": "Browser",
 	"lib_device_on": "{browser} auf {system}",
 	"prefs_exam_name_placeholder": "z. B. Anatomie-Klausur",
-	"prefs_exam_tag_placeholder": "z. B. anatomie"
+	"settings_general": "Allgemein",
+	"settings_developer": "Entwickler",
+	"general_developer_mode": "Entwicklermodus",
+	"general_developer_mode_hint": "Fügt den Einstellungen einen Bereich „Entwickler“ hinzu. Nur auf diesem Gerät.",
+	"developer_test_data": "Testdaten",
+	"developer_test_data_hint": "Füllt eine Wegwerf-Datenbank mit synthetischen Karten zum Profiling. Nur in Entwicklungs-Builds.",
+	"developer_open_seed": "Seed-Werkzeug öffnen",
+	"exams_empty": "Keine Prüfungen",
+	"exams_empty_hint": "Füge eine Prüfung hinzu. Ihre Karten kommen rechtzeitig wieder und zielen in den letzten {weeks} Wochen auf 95 % Erinnerung.",
+	"exams_hint": "Karten einer Prüfung kommen rechtzeitig wieder und zielen in den letzten {weeks} Wochen auf 95 % Erinnerung.",
+	"exams_edit": "Bearbeiten …",
+	"exams_new_title": "Neue Prüfung",
+	"exams_edit_title": "Prüfung bearbeiten"
 }

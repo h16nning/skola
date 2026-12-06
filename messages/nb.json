@@ -423,14 +423,10 @@
 	"prefs_speaking_time_hint": "Hvor lang tid et muntlig svar bør ta. Påminnelsene kommer tettere jo nærmere du kommer, og to ganger i sekundet etter.",
 	"prefs_seconds": "sekunder",
 	"prefs_exams": "Eksamener",
-	"prefs_over": " · over",
+	"prefs_over": "over",
 	"common_name": "Navn",
-	"prefs_exam_name_hint": "Kort under merkelappen kommer tilbake i tide og sikter mot 95 % gjenkalling de siste {weeks} ukene.",
-	"prefs_tag": "Merkelapp",
 	"prefs_date": "Dato",
-	"prefs_save_exam": "Lagre eksamen",
 	"prefs_add_exam": "Legg til eksamen",
-	"prefs_clear": "Fjern",
 	"prefs_imported": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -884,5 +880,17 @@
 	"lib_device_browser": "Nettleser",
 	"lib_device_on": "{browser} på {system}",
 	"prefs_exam_name_placeholder": "f.eks. eksamen i anatomi",
-	"prefs_exam_tag_placeholder": "f.eks. anatomi"
+	"settings_general": "Generelt",
+	"settings_developer": "Utvikler",
+	"general_developer_mode": "Utviklermodus",
+	"general_developer_mode_hint": "Legger til en Utvikler-fane i innstillingene. Kun denne enheten.",
+	"developer_test_data": "Testdata",
+	"developer_test_data_hint": "Fyller en midlertidig database med syntetiske kort for profilering. Kun utviklingsbygg.",
+	"developer_open_seed": "Åpne testdataverktøy",
+	"exams_empty": "Ingen eksamener",
+	"exams_empty_hint": "Legg til en eksamen. Kortene kommer tilbake i tide og sikter mot 95 % hukommelse de siste {weeks} ukene.",
+	"exams_hint": "Kortene til en eksamen kommer tilbake i tide og sikter mot 95 % hukommelse de siste {weeks} ukene.",
+	"exams_edit": "Rediger …",
+	"exams_new_title": "Ny eksamen",
+	"exams_edit_title": "Rediger eksamen"
 }

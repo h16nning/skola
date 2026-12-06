@@ -423,14 +423,10 @@
 	"prefs_speaking_time_hint": "Hur lång tid ett muntligt svar ska ta. Påminnelserna kommer tätare när tiden närmar sig, och två gånger i sekunden efter den.",
 	"prefs_seconds": "sekunder",
 	"prefs_exams": "Tentor",
-	"prefs_over": " · över",
+	"prefs_over": "över",
 	"common_name": "Namn",
-	"prefs_exam_name_hint": "Kort under taggen kommer tillbaka i tid och siktar på 95 % minne de sista {weeks} veckorna.",
-	"prefs_tag": "Tagg",
 	"prefs_date": "Datum",
-	"prefs_save_exam": "Spara tenta",
 	"prefs_add_exam": "Lägg till tenta",
-	"prefs_clear": "Rensa",
 	"prefs_imported": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -884,5 +880,17 @@
 	"lib_device_browser": "Webbläsare",
 	"lib_device_on": "{browser} på {system}",
 	"prefs_exam_name_placeholder": "t.ex. Slutprov i anatomi",
-	"prefs_exam_tag_placeholder": "t.ex. anatomi"
+	"settings_general": "Allmänt",
+	"settings_developer": "Utvecklare",
+	"general_developer_mode": "Utvecklarläge",
+	"general_developer_mode_hint": "Lägger till en Utvecklar-flik i inställningarna. Endast den här enheten.",
+	"developer_test_data": "Testdata",
+	"developer_test_data_hint": "Fyller en engångsdatabas med syntetiska kort för profilering. Endast utvecklingsbyggen.",
+	"developer_open_seed": "Öppna testdataverktyg",
+	"exams_empty": "Inga tentor",
+	"exams_empty_hint": "Lägg till en tenta. Dess kort kommer tillbaka i tid och siktar på 95 % minne de sista {weeks} veckorna.",
+	"exams_hint": "Korten till en tenta kommer tillbaka i tid och siktar på 95 % minne de sista {weeks} veckorna.",
+	"exams_edit": "Redigera …",
+	"exams_new_title": "Ny tenta",
+	"exams_edit_title": "Redigera tenta"
 }

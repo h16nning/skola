@@ -423,14 +423,10 @@
 	"prefs_speaking_time_hint": "Cuánto debería durar una respuesta hablada. Los avisos se aceleran al acercarse y pasan a dos por segundo al superarlo.",
 	"prefs_seconds": "segundos",
 	"prefs_exams": "Exámenes",
-	"prefs_over": " · vencido",
+	"prefs_over": "vencido",
 	"common_name": "Nombre",
-	"prefs_exam_name_hint": "Las tarjetas de la etiqueta vuelven a tiempo y buscan un 95 % de recuerdo en las últimas {weeks} semanas.",
-	"prefs_tag": "Etiqueta",
 	"prefs_date": "Fecha",
-	"prefs_save_exam": "Guardar examen",
 	"prefs_add_exam": "Añadir examen",
-	"prefs_clear": "Borrar",
 	"prefs_imported": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -884,5 +880,17 @@
 	"lib_device_browser": "Navegador",
 	"lib_device_on": "{browser} en {system}",
 	"prefs_exam_name_placeholder": "p. ej., examen final de anatomía",
-	"prefs_exam_tag_placeholder": "p. ej., anatomía"
+	"settings_general": "General",
+	"settings_developer": "Desarrollador",
+	"general_developer_mode": "Modo desarrollador",
+	"general_developer_mode_hint": "Añade un panel Desarrollador a los ajustes. Solo en este dispositivo.",
+	"developer_test_data": "Datos de prueba",
+	"developer_test_data_hint": "Llena una base de datos desechable con tarjetas sintéticas para medir el rendimiento. Solo en compilaciones de desarrollo.",
+	"developer_open_seed": "Abrir herramienta de datos",
+	"exams_empty": "Sin exámenes",
+	"exams_empty_hint": "Añade un examen. Sus tarjetas vuelven a tiempo y buscan un 95 % de recuerdo en las últimas {weeks} semanas.",
+	"exams_hint": "Las tarjetas de un examen vuelven a tiempo y buscan un 95 % de recuerdo en las últimas {weeks} semanas.",
+	"exams_edit": "Editar…",
+	"exams_new_title": "Nuevo examen",
+	"exams_edit_title": "Editar examen"
 }

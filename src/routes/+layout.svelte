@@ -23,6 +23,7 @@
 	import TitleBar from '#lib/components/shell/TitleBar.svelte';
 	import { appLayout } from '#lib/layout.svelte.ts';
 	import { followAppearance } from '#lib/appearance.svelte.ts';
+	import { followDeveloper } from '#lib/developer.svelte.ts';
 	import { followLocale } from '#lib/locale.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { LayoutProps } from './$types';
@@ -130,6 +131,7 @@
 	}
 
 	$effect(followAppearance);
+	$effect(followDeveloper);
 	$effect(followLocale);
 
 	// Each pane that scrolls counts for itself, so one at the top doesn't hide the line

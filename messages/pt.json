@@ -423,14 +423,10 @@
 	"prefs_speaking_time_hint": "Quanto tempo uma resposta falada deve levar. Os avisos ficam mais rápidos ao se aproximar e, depois disso, vêm duas vezes por segundo.",
 	"prefs_seconds": "segundos",
 	"prefs_exams": "Exames",
-	"prefs_over": " · acima",
+	"prefs_over": "acima",
 	"common_name": "Nome",
-	"prefs_exam_name_hint": "Os cartões da etiqueta voltam a tempo e buscam 95% de lembrança nas últimas {weeks} semanas.",
-	"prefs_tag": "Etiqueta",
 	"prefs_date": "Data",
-	"prefs_save_exam": "Salvar exame",
 	"prefs_add_exam": "Adicionar exame",
-	"prefs_clear": "Limpar",
 	"prefs_imported": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -884,5 +880,17 @@
 	"lib_device_browser": "Navegador",
 	"lib_device_on": "{browser} em {system}",
 	"prefs_exam_name_placeholder": "ex.: Exame final de anatomia",
-	"prefs_exam_tag_placeholder": "ex.: anatomia"
+	"settings_general": "Geral",
+	"settings_developer": "Programador",
+	"general_developer_mode": "Modo de programador",
+	"general_developer_mode_hint": "Adiciona um painel Programador às definições. Só neste dispositivo.",
+	"developer_test_data": "Dados de teste",
+	"developer_test_data_hint": "Enche uma base de dados descartável com cartões sintéticos para análise de desempenho. Só em versões de desenvolvimento.",
+	"developer_open_seed": "Abrir ferramenta de dados",
+	"exams_empty": "Sem exames",
+	"exams_empty_hint": "Adicione um exame. Os cartões voltam a tempo e visam 95 % de memória nas últimas {weeks} semanas.",
+	"exams_hint": "Os cartões de um exame voltam a tempo e visam 95 % de memória nas últimas {weeks} semanas.",
+	"exams_edit": "Editar…",
+	"exams_new_title": "Novo exame",
+	"exams_edit_title": "Editar exame"
 }

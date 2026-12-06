@@ -423,14 +423,10 @@
 	"prefs_speaking_time_hint": "How long a spoken answer should take. Nudges come faster as it nears, then twice a second past it.",
 	"prefs_seconds": "seconds",
 	"prefs_exams": "Exams",
-	"prefs_over": " · over",
+	"prefs_over": "over",
 	"common_name": "Name",
-	"prefs_exam_name_hint": "Cards under the tag come back in time, and aim for 95% recall in the last {weeks} weeks.",
-	"prefs_tag": "Tag",
 	"prefs_date": "Date",
-	"prefs_save_exam": "Save exam",
 	"prefs_add_exam": "Add exam",
-	"prefs_clear": "Clear",
 	"prefs_imported": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -884,5 +880,17 @@
 	"lib_device_browser": "Browser",
 	"lib_device_on": "{browser} on {system}",
 	"prefs_exam_name_placeholder": "e.g. Anatomy final",
-	"prefs_exam_tag_placeholder": "e.g. anatomy"
+	"settings_general": "General",
+	"settings_developer": "Developer",
+	"general_developer_mode": "Developer mode",
+	"general_developer_mode_hint": "Adds a Developer pane to Settings. This device only.",
+	"developer_test_data": "Test data",
+	"developer_test_data_hint": "Fills a throwaway database with synthetic cards for profiling. Development builds only.",
+	"developer_open_seed": "Open Seed Tool",
+	"exams_empty": "No Exams",
+	"exams_empty_hint": "Add an exam. Its cards come back in time and aim for 95% recall in the last {weeks} weeks.",
+	"exams_hint": "Cards for an exam come back in time, and aim for 95% recall in the last {weeks} weeks.",
+	"exams_edit": "Edit…",
+	"exams_new_title": "New Exam",
+	"exams_edit_title": "Edit Exam"
 }
