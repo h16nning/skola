@@ -175,7 +175,9 @@
 	}
 
 	.list {
-		padding-top: calc(var(--space-2) + var(--under-bar, 0px));
+		--pane-top: var(--space-2);
+
+		padding-top: calc(var(--pane-top) + var(--under-bar, 0px));
 		border-right: 1px solid var(--color-surface);
 		padding-left: var(--space-4);
 		padding-right: var(--space-4);

@@ -416,11 +416,11 @@
 
 <style>
 	/* A narrower pane drops the answer first, then the less needed numbers. */
-	/* Pulled up over the pane's top padding, so the headings sit right under the title
+	/* Pulled up over the pane's top padding (--pane-top, where a pane sets its own), so the headings sit right under the title
 	   bar and no rows show above them once they scroll. */
 	.card-table {
 		container-type: inline-size;
-		margin-top: calc(-1 * var(--space-6));
+		margin-top: calc(-1 * var(--pane-top, var(--space-6)));
 	}
 
 	table {
@@ -486,7 +486,7 @@
 	   instead of travelling with them. */
 	thead th {
 		position: sticky;
-		top: calc(-1 * var(--space-6));
+		top: calc(-1 * var(--pane-top, var(--space-6)));
 		z-index: 1;
 		padding: 0;
 		background: var(--color-background);
