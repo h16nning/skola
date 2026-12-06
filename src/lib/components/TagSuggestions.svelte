@@ -2,9 +2,9 @@
 	import { liveQuery } from 'dexie';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { addTagsToCards, dismissTagSuggestion } from '#lib/actions.ts';
+	import CardSummary from '#lib/components/CardSummary.svelte';
 	import Modal from '#lib/components/Modal.svelte';
 	import { openTagSuggestions } from '#lib/db/queries.ts';
-	import { toPlainText } from '#lib/markdown.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	// Above the list: the tags the model found for cards, one at a time, the one on most cards
@@ -64,7 +64,12 @@
 		</div>
 	</section>
 
-	<Modal open={reviewing} label={m.tagfield_review_label()} onclose={() => (reviewing = false)}>
+	<Modal
+		open={reviewing}
+		wide
+		label={m.tagfield_review_label()}
+		onclose={() => (reviewing = false)}
+	>
 		<h2>{m.tagfield_add_heading({ tag: group.tag })}</h2>
 		<ul class="choices">
 			{#each group.cards as card (card.id)}
@@ -75,7 +80,7 @@
 							checked={!unticked.has(card.id)}
 							onchange={() => toggle(card.id)}
 						/>
-						<span class="name">{toPlainText(card.prompt)}</span>
+						<CardSummary {card} star={false} />
 					</label>
 				</li>
 			{/each}
@@ -98,11 +103,11 @@
 	.suggestion {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
+		align-items: baseline;
 		justify-content: space-between;
-		column-gap: var(--space-3);
+		gap: var(--space-1) var(--space-3);
 		margin-bottom: var(--space-4);
-		padding: var(--space-1) var(--space-3);
+		padding: var(--space-2) var(--space-3);
 		border-radius: 8px;
 		background: var(--color-surface);
 		font-size: var(--text-sm);
@@ -134,9 +139,15 @@
 		gap: var(--space-3);
 	}
 
+	/* Their vertical padding would skew the banner's. */
+	.actions .quiet {
+		padding-block: 0;
+	}
+
 	.choices {
-		max-height: 16rem;
+		max-height: min(24rem, 60vh);
 		overflow-y: auto;
+		margin: var(--space-3) 0;
 		padding: var(--space-1);
 		list-style: none;
 		background: var(--color-surface);
@@ -146,9 +157,13 @@
 	.choices label {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2);
-		padding: var(--space-1) var(--space-2);
+		gap: var(--space-3);
+		padding: var(--space-2);
 		border-radius: var(--radius-sm);
+	}
+
+	.choices li + li label {
+		border-top: 1px solid color-mix(in srgb, var(--color-muted) 15%, transparent);
 	}
 
 	.choices input {
@@ -156,11 +171,7 @@
 		margin: 0;
 	}
 
-	.choices .name {
-		flex: 1;
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+	.choices label:has(input:not(:checked)) :global(:is(.text, .thumbnail)) {
+		opacity: 0.45;
 	}
 </style>

@@ -3,6 +3,8 @@ import { atStartOfStudyDay } from './core/time';
 import { retrievability } from './core/scheduler';
 import { examDay } from './core/exams';
 import type { Card, Exam } from './core/types';
+import { getChosenAnswer } from './core/project';
+import { imageIds } from './markdown';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -196,4 +198,8 @@ export function formatBytes(bytes: number) {
 		unit++;
 	}
 	return `${value >= 100 || Number.isInteger(value) ? Math.round(value) : value.toFixed(1)} ${units[unit]}`;
+}
+
+export function thumbnailOf(card: Card) {
+	return imageIds(card.prompt)[0] ?? imageIds(getChosenAnswer(card)?.text ?? '')[0];
 }

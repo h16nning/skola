@@ -6,17 +6,14 @@
 	import { retireCard, retireCards, skipCard, unretireCard, unretireCards } from '#lib/actions.ts';
 	import { cardMenuItems, selectionTagItems } from '#lib/card-menu.svelte.ts';
 	import { cardOrder, cardsView, multiSelection } from '#lib/cards-view.svelte.ts';
-	import KeyStar from '#lib/components/KeyStar.svelte';
-	import Thumbnail from '#lib/components/Thumbnail.svelte';
+	import CardSummary from '#lib/components/CardSummary.svelte';
 	import { showMenu } from '#lib/menu.ts';
-	import { getChosenAnswer } from '#lib/core/project.ts';
 	import type { Card } from '#lib/core/types.ts';
 	import { getCards, searchCards } from '#lib/db/queries.ts';
-	import { arrangeCards, dueLabel, sortDetail } from '#lib/format.ts';
+	import { arrangeCards, dueLabel, sortDetail, thumbnailOf } from '#lib/format.ts';
 	import { startDragSelect } from '#lib/drag-select.ts';
 	import { pullCards } from '#lib/card-drag.svelte.ts';
 	import { isRetireKey, isTyping } from '#lib/keys.ts';
-	import { imageIds, toPlainText } from '#lib/markdown.ts';
 	import { VirtualRows } from '#lib/virtual.svelte.ts';
 	import { swipeAction } from '#lib/swipe.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -56,10 +53,6 @@
 			}))
 		])
 	);
-
-	function thumbnailOf(card: Card) {
-		return imageIds(card.prompt)[0] ?? imageIds(getChosenAnswer(card)?.text ?? '')[0];
-	}
 
 	const shown = $derived(new Set(ordered.map((card) => card.id)));
 	const isSelected = (id: string) =>
@@ -340,9 +333,6 @@
 		{:else}
 			{@const card = row.card}
 			{@const group = row.group}
-			{@const answer = getChosenAnswer(card)?.text}
-			{@const image = row.kind === 'card-image' ? thumbnailOf(card) : undefined}
-			{@const prompt = toPlainText(card.prompt, { images: false })}
 			{@const detail = [
 				cardsView.sort !== 'due'
 					? sortDetail(card, cardsView.sort)
@@ -363,19 +353,7 @@
 					onpointerdown={(event) => onpointerdown(event, card)}
 					oncontextmenu={(event) => oncontextmenu(event, card)}
 				>
-					{#if image}<Thumbnail id={image} />{/if}
-					<span class="text">
-						{#if prompt || imageIds(card.prompt).length}
-							<span class="line title">
-								<span class="clip">{prompt || m.lib_image()}</span>
-								{#if !card.retired}<KeyStar id={card.id} key={card.key} />{/if}
-							</span>
-						{/if}
-						{#if detail}<span class="muted detail">{detail}</span>{/if}
-						<span class="muted line answer">
-							{answer ? toPlainText(answer, { images: false }) : m.list_no_answer()}
-						</span>
-					</span>
+					<CardSummary {card} {detail} />
 				</a>
 				<!-- Behind the row, at its right: Mail's capsule, its label under it. -->
 				<span class="swipe-actions">
@@ -432,15 +410,6 @@
 		-webkit-user-select: none;
 	}
 
-	.text {
-		flex: 1;
-		min-width: 0;
-		display: grid;
-		grid-template-columns: 1fr auto;
-		column-gap: var(--space-4);
-		align-items: baseline;
-	}
-
 	a.selected {
 		background: var(--color-surface);
 	}
@@ -458,29 +427,6 @@
 
 	a:focus-visible {
 		outline-offset: 0;
-	}
-
-	.line {
-		grid-column: 1;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.answer {
-		font-size: var(--text-sm);
-	}
-
-	.title {
-		display: flex;
-		align-items: baseline;
-		gap: var(--space-1);
-	}
-
-	.clip {
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
 	}
 
 	/* Swiped left, the row slides off its action: a capsule that stretches across the
@@ -604,12 +550,5 @@
 		a :global(.key-star:not(.on)) {
 			display: none;
 		}
-	}
-
-	.detail {
-		grid-column: 2;
-		justify-self: end;
-		font-size: var(--text-sm);
-		white-space: nowrap;
 	}
 </style>

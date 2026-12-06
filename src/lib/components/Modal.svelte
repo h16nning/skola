@@ -7,9 +7,16 @@
 	let {
 		open,
 		label,
+		wide = false,
 		onclose,
 		children
-	}: { open: boolean; label: string; onclose: () => void; children: Snippet } = $props();
+	}: {
+		open: boolean;
+		label: string;
+		wide?: boolean;
+		onclose: () => void;
+		children: Snippet;
+	} = $props();
 
 	let dialog = $state<HTMLDialogElement>();
 
@@ -22,6 +29,7 @@
 
 <dialog
 	bind:this={dialog}
+	class:wide
 	aria-label={label}
 	onclose={() => {
 		// The close event comes a moment later: by then the dialog may be open again.
@@ -49,6 +57,11 @@
 		box-shadow:
 			0 0 0 0.5px color-mix(in srgb, var(--color-text) 20%, transparent),
 			0 12px 40px rgb(0 0 0 / 0.25);
+	}
+
+	dialog.wide,
+	:global(:root[data-platform='desktop']) dialog.wide {
+		width: min(34rem, calc(100% - 2 * var(--space-6)));
 	}
 
 	dialog[open] {
