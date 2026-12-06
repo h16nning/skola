@@ -1,11 +1,15 @@
 <script lang="ts">
 	import { Combobox } from 'bits-ui';
 	import { liveQuery } from 'dexie';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { allTags } from '#lib/db/queries.ts';
 	import { desktop } from '#lib/desktop.ts';
 	import { showMenu } from '#lib/menu.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { parseTags } from '#lib/tags.ts';
+
+	const coarse = new MediaQuery('pointer: coarse');
+	const touch = $derived(!desktop && coarse.current);
 
 	type Props = {
 		label: string;
@@ -37,8 +41,7 @@
 	let box = $state<HTMLElement>();
 	let menu = $state<HTMLElement | null>(null);
 	let input = $state<HTMLInputElement>();
-	// On the desktop, a token picked with a click or the arrow keys, which Delete removes,
-	// as in a Mac token field.
+	// A token picked with a click or the arrow keys, which Delete removes.
 	let selected = $state<string | null>(null);
 
 	const typed = $derived(parseTags(search)[0] ?? '');
@@ -76,10 +79,8 @@
 
 	const remove = (tag: string) => set(value.filter((t) => t !== tag));
 
-	// A click picks the token and leaves the cursor in the field. On the desktop a double-click
-	// pins, as does Pin in the right-click menu.
 	function onpointerdownTag(event: PointerEvent, tag: string) {
-		if (!desktop || event.button !== 0) return;
+		if (touch || event.button !== 0) return;
 		event.preventDefault();
 		input?.focus();
 		selected = tag;
@@ -128,7 +129,7 @@
 	}
 
 	function onkeydown(event: KeyboardEvent) {
-		if (desktop && tokenKeys(event)) return;
+		if (!touch && tokenKeys(event)) return;
 		if (selected && event.key.length === 1) selected = null;
 		const commit = event.key === 'Enter' && !menu?.querySelector('[data-highlighted]');
 		if (commit && typed) {
@@ -144,7 +145,6 @@
 </script>
 
 <Combobox.Root type="multiple" bind:value={() => value, set} bind:open>
-	<!-- A click on the field's empty space puts the cursor in it, as in a text field. -->
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div
 		class="box"
@@ -162,16 +162,16 @@
 				title={onpin
 					? isPinned
 						? m.tagfield_pinned_title()
-						: desktop
+						: !touch
 							? m.tagfield_pin_hint_desktop()
 							: m.tagfield_pin_hint_touch()
 					: undefined}
 				class:selected={selected === tag}
 				onpointerdown={(event) => onpointerdownTag(event, tag)}
 				oncontextmenu={(event) => oncontextmenuTag(event, tag)}
-				ondblclick={() => desktop && onpin?.(tag)}
+				ondblclick={() => !touch && onpin?.(tag)}
 			>
-				{#if onpin && !desktop}
+				{#if onpin && touch}
 					<button
 						type="button"
 						aria-pressed={isPinned}
@@ -183,8 +183,7 @@
 				{:else}
 					{tag}
 				{/if}
-				<!-- A Mac token has no close button: there Delete and the right-click menu remove it. -->
-				{#if !desktop}
+				{#if touch}
 					<button
 						type="button"
 						class="remove"
@@ -228,7 +227,6 @@
 		>
 			{#each suggestions as tag (tag)}
 				{@const cut = tag.lastIndexOf('/') + 1}
-				<!-- The parent path is quieter, so the tag's own name is what you read. -->
 				<Combobox.Item class="menu-item" value={tag} label={tag}>
 					<span class="path">
 						{#if cut}<span class="parent">{tag.slice(0, cut)}</span>{/if}{tag.slice(cut)}
@@ -253,14 +251,12 @@
 		padding: var(--space-1) 0;
 	}
 
-	/* One token per tag, drawn as a Mac token field draws them, on the web and in the desktop
-	   app alike: a capsule in the field's own type size whose name and × sit inside it. */
 	.tag {
 		display: inline-flex;
 		align-items: center;
 		height: 20px;
 		padding: 0 8px;
-		font-size: inherit;
+		font-size: 13px;
 		line-height: 20px;
 		white-space: nowrap;
 		cursor: default;
@@ -310,7 +306,6 @@
 		background: transparent;
 	}
 
-	/* A finger needs a little more: the × grows within the capsule's height. */
 	@media (pointer: coarse) {
 		.tag .remove {
 			width: 18px;
@@ -340,7 +335,6 @@
 		opacity: 0.7;
 	}
 
-	/* Picked for Delete: filled solid, as a selected token is. */
 	.tag.selected {
 		background: var(--color-muted);
 		color: var(--color-background);
@@ -359,7 +353,6 @@
 		border: none;
 	}
 
-	/* The field as a whole shows focus, not the bare input inside it. */
 	.box :global(input:focus-visible) {
 		outline: none;
 	}
@@ -380,22 +373,32 @@
 		color: var(--color-muted);
 	}
 
-	/* In the desktop app, a Mac token field: the shared text-field look (app.css), holding
-	   the tags as capsules in the field's own type size. */
-	/* In the desktop app, the field itself is tighter and a click on it puts the cursor in. */
-	:global(:root[data-platform='desktop']) .box {
-		padding: 3px 4px;
-		cursor: text;
+	@media not (pointer: coarse) {
+		.box {
+			padding: 3px 4px;
+			cursor: text;
+		}
+
+		.box.bare {
+			padding-inline: 0;
+		}
 	}
 
-	:global(:root[data-platform='desktop']) .box.bare {
-		padding-inline: 0;
+	/* The web's mouse page is zoomed to 85% (app.css); undone here, so the tokens are the
+	   Mac's to the pixel. */
+	@media (hover: hover) and (pointer: fine) {
+		:global(html:not([data-platform='desktop'])) .box {
+			zoom: calc(1 / 0.85);
+			font-size: 13px;
+		}
 	}
 
 	/* A completion list sized to its tags, as AppKit's is, not stretched across the field. */
-	:global(:root[data-platform='desktop'] .tag-menu) {
-		width: auto;
-		min-width: 12rem;
-		max-width: var(--bits-combobox-anchor-width);
+	@media not (pointer: coarse) {
+		:global(.tag-menu) {
+			width: auto;
+			min-width: 12rem;
+			max-width: var(--bits-combobox-anchor-width);
+		}
 	}
 </style>
