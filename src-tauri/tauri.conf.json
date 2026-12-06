@@ -1,7 +1,7 @@
 {
 	"$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
 	"productName": "Skola",
-	"version": "0.4.4",
+	"version": "0.4.5",
 	"identifier": "cards.skola.app",
 	"build": {
 		"frontendDist": "../build",
