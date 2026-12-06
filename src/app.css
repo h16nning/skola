@@ -11,8 +11,9 @@
 
 	--font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	/* The alt face, used sparingly: card prompts and the large header of an empty state.
-	   Appearance settings can turn it off, which falls back to the system face. */
-	--font-alt: ui-serif, 'New York', 'Newsreader', Georgia, serif;
+	   Appearance settings can turn it off, which falls back to the system face.
+	   New York is Apple's alone; elsewhere the bundled Newsreader stands in. */
+	--font-alt: ui-serif, 'New York', 'Newsreader Variable', Georgia, serif;
 	--font-alt-light: 300;
 	--font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
@@ -272,6 +273,55 @@ input:-webkit-autofill:focus {
 	letter-spacing: 0.05ch;
 	overflow-wrap: break-word;
 	hyphens: auto;
+}
+
+/* Shared by Markdown.svelte and MarkdownInput.svelte, so editing moves nothing. */
+.markdown {
+	display: grid;
+	gap: var(--space-3);
+	overflow-wrap: anywhere;
+}
+
+.markdown :is(h1, h2, h3, h4, h5, h6) {
+	font-size: 1em;
+	font-weight: var(--weight-semibold);
+}
+
+.markdown :is(ul, ol) {
+	padding-left: var(--space-6);
+}
+
+.markdown ul {
+	list-style: disc;
+}
+
+.markdown ol {
+	list-style: decimal;
+}
+
+.markdown li > p {
+	display: inline;
+}
+
+/* Capped in height, so a tall image leaves the rest of the card in view. */
+.markdown img:not(.ProseMirror-separator) {
+	display: block;
+	max-width: 100%;
+	max-height: 40vh;
+	width: auto;
+	height: auto;
+	object-fit: contain;
+}
+
+.markdown pre {
+	padding: var(--space-3);
+	background: var(--color-surface);
+	overflow-x: auto;
+}
+
+.markdown code {
+	font-family: var(--font-mono);
+	font-size: 0.9em;
 }
 
 /* A push button: flat fill, a hairline ring and a one-pixel drop shadow, so it reads as
@@ -652,7 +702,8 @@ input[type='password']:focus-visible {
 	cursor: default;
 }
 
-:root[data-platform='desktop'] :is(header, footer, button, label, h1, h2, h3, .field > span, kbd) {
+:root[data-platform='desktop']
+	:is(header, footer, button, label, h1, h2, h3, .field > span, kbd):not(.markdown *) {
 	-webkit-user-select: none;
 	user-select: none;
 }

@@ -21,8 +21,8 @@
 	let answer = $state('');
 	let tags = $state<string[]>([]);
 	let captured = $state<Captured[]>([]);
-	let promptInput = $state<HTMLTextAreaElement>();
-	let answerInput = $state<HTMLTextAreaElement>();
+	let promptInput = $state<HTMLElement>();
+	let answerInput = $state<HTMLElement>();
 
 	const canSave = $derived(prompt.trim() !== '');
 

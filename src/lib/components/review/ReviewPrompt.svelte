@@ -19,7 +19,7 @@
 	let { card, editing = $bindable(), onedit, onsave, onkeychange }: Props = $props();
 
 	let draft = $state('');
-	let input = $state<HTMLTextAreaElement>();
+	let input = $state<HTMLElement>();
 
 	$effect(() => {
 		if (!editing) return;
@@ -27,7 +27,7 @@
 		input?.focus();
 	});
 
-	function onkeydown(event: KeyboardEvent & { currentTarget: HTMLTextAreaElement }) {
+	function onkeydown(event: KeyboardEvent & { currentTarget: HTMLElement }) {
 		if (event.key !== 'Escape' && !isModEnter(event)) return;
 		event.preventDefault();
 		event.stopPropagation();

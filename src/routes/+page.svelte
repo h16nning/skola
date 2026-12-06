@@ -53,10 +53,10 @@
 	let missed = $state(false);
 	let note = $state('');
 	let noted = $state('');
-	let noteInput = $state<HTMLTextAreaElement>();
+	let noteInput = $state<HTMLElement>();
 	let form = $state<'extend' | 'split' | null>(null);
 	let notice = $state('');
-	let answerInput = $state<HTMLTextAreaElement>();
+	let answerInput = $state<HTMLElement>();
 	let editingPrompt = $state(false);
 	// Cards finished this round, latest last, so ⌘Z can bring them back one by one.
 	type Finished = {
@@ -389,7 +389,8 @@
 	function isUndo(event: KeyboardEvent) {
 		if (event.key.toLowerCase() !== 'z' || event.shiftKey || event.altKey) return false;
 		if (!(event.metaKey || event.ctrlKey)) return false;
-		return !isTyping(event) || !(event.target as HTMLTextAreaElement).value;
+		const target = event.target as HTMLElement & { value?: string };
+		return !isTyping(event) || !(target.isContentEditable ? target.textContent : target.value);
 	}
 
 	function onkeydown(event: KeyboardEvent) {
@@ -429,7 +430,7 @@
 		// Minus skips, also from the answer field while it is still empty.
 		if (event.key === '-' && plain && step !== 'graded' && !form && focused) {
 			const target = event.target as HTMLElement;
-			if (!isTyping(event) || (target === answerInput && !answerInput.value)) {
+			if (!isTyping(event) || (target === answerInput && !answer.trim())) {
 				event.preventDefault();
 				skip();
 				return;

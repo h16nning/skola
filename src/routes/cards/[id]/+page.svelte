@@ -53,58 +53,41 @@
 	// The field holds the prompt's words; its images show below it, each one removable.
 	let promptDraft = $derived(withoutImages($card?.prompt ?? ''));
 	const promptImages = $derived(imageIds($card?.prompt ?? ''));
-	let promptInput = $state<HTMLTextAreaElement>();
+	const starAfterWords = $derived(!!promptDraft.trim() || !promptImages.length);
+	let promptInput = $state<HTMLElement>();
 
 	// Room kept free at the end of the field's lines for the key star.
 	const STAR_ROOM = '1.2em';
-	let promptMirror = $state<HTMLElement>();
+	let promptRow = $state<HTMLElement>();
 	let starAt = $state<{ left: number; top: number } | null>(null);
-	const MIRRORED = [
-		'font-family',
-		'font-size',
-		'font-weight',
-		'font-style',
-		'font-stretch',
-		'font-kerning',
-		'font-feature-settings',
-		'font-variation-settings',
-		'font-optical-sizing',
-		'letter-spacing',
-		'word-spacing',
-		'text-rendering',
-		'text-indent',
-		'line-height',
-		'padding-top',
-		'padding-right',
-		'padding-bottom',
-		'padding-left',
-		'border-top-width',
-		'border-right-width',
-		'border-bottom-width',
-		'border-left-width',
-		'box-sizing'
-	];
 
-	// Where the prompt's words end, worked out again as they change or the field is resized.
 	$effect(() => {
 		void promptDraft;
 		const field = promptInput;
-		const mirror = promptMirror;
-		if (!field || !mirror) return;
-		// Written here rather than in the markup, whose indentation the copy would keep as spaces.
-		// The empty mark after the words shows where they end.
-		const end = document.createElement('span');
-		end.className = 'prompt-end';
-		end.textContent = '\u200b';
-		mirror.replaceChildren(document.createTextNode(promptDraft), end);
+		const row = promptRow;
+		if (!field || !row) return;
 		const place = () => {
-			// The copy takes the field's text styles as the browser resolved them, since WebKit
-			// can draw a textarea's text differently from the same CSS on a div.
-			const style = getComputedStyle(field);
-			for (const property of MIRRORED)
-				mirror.style.setProperty(property, style.getPropertyValue(property));
-			mirror.style.width = `${field.offsetWidth}px`;
-			starAt = { left: end.offsetLeft, top: end.offsetTop };
+			const walker = document.createTreeWalker(field, NodeFilter.SHOW_TEXT);
+			let last: Text | null = null;
+			while (walker.nextNode())
+				if ((walker.currentNode as Text).length) last = walker.currentNode as Text;
+			if (!last) {
+				starAt = null;
+				return;
+			}
+			const range = document.createRange();
+			range.setStart(last, last.length - 1);
+			range.setEnd(last, last.length);
+			const rects = range.getClientRects();
+			const end = rects[rects.length - 1];
+			const box = row.getBoundingClientRect();
+			// Client rects count in zoomed pixels, the star's offsets in the page's own.
+			const scale = row.offsetWidth / box.width;
+			const line = parseFloat(getComputedStyle(field).lineHeight);
+			starAt = {
+				left: (end.right - box.left) * scale,
+				top: ((end.top + end.bottom) / 2 - box.top) * scale - line / 2
+			};
 		};
 		place();
 		const observer = new ResizeObserver(place);
@@ -129,9 +112,7 @@
 		($card?.answers ?? []).filter((answer) => answer.id !== $card?.answerId).reverse()
 	);
 
-	type Field = HTMLTextAreaElement | HTMLInputElement;
-
-	function blurOnModEnter(event: KeyboardEvent & { currentTarget: Field }) {
+	function blurOnModEnter(event: KeyboardEvent & { currentTarget: HTMLElement }) {
 		if (isModEnter(event)) event.currentTarget.blur();
 	}
 
@@ -260,7 +241,7 @@
 {:else if $card}
 	<p class="muted small">{dueLabel($card)}</p>
 
-	<div class="prompt-row">
+	<div class="prompt-row" class:image-only={!starAfterWords} bind:this={promptRow}>
 		<MarkdownInput
 			bind:element={promptInput}
 			bind:value={promptDraft}
@@ -270,17 +251,10 @@
 			onkeydown={blurOnModEnter}
 			class="prompt-text"
 			style="padding-right: {STAR_ROOM}"
-			placeholder={promptImages.length ? undefined : m.card_prompt()}
+			placeholder={m.card_prompt()}
 			aria-label={m.card_prompt()}
 		/>
-		{#if !$card.retired}
-			<!-- An invisible copy of the field's words, wrapped the same way, shows where they end. -->
-			<div
-				class="prompt-text prompt-mirror"
-				style:padding-right={STAR_ROOM}
-				bind:this={promptMirror}
-				aria-hidden="true"
-			></div>
+		{#if !$card.retired && starAfterWords}
 			<span
 				class="prompt-text star-slot"
 				style:left="{starAt?.left ?? 0}px"
@@ -293,13 +267,20 @@
 	</div>
 	{#if promptImages.length}
 		<div class="prompt-images">
-			{#each promptImages as imageId (imageId)}
-				<figure>
-					<Markdown text={imageSnippet(imageId)} />
-					<button type="button" class="quiet remove-image" onclick={() => removeImage(imageId)}>
-						{m.common_remove()}
-					</button>
-				</figure>
+			{#each promptImages as imageId, index (imageId)}
+				<div class="image-row">
+					<figure>
+						<Markdown text={imageSnippet(imageId)} />
+						<button type="button" class="quiet remove-image" onclick={() => removeImage(imageId)}>
+							{m.common_remove()}
+						</button>
+					</figure>
+					{#if index === 0 && !starAfterWords && !$card.retired}
+						<span class="prompt-text image-star">
+							<span class="star-size"><KeyStar {id} key={$card.key} /></span>
+						</span>
+					{/if}
+				</div>
 			{/each}
 		</div>
 	{/if}
@@ -441,10 +422,21 @@
 		margin-top: var(--space-3);
 	}
 
+	.image-row {
+		display: flex;
+		align-items: flex-start;
+	}
+
 	figure {
 		position: relative;
-		justify-self: start;
+		min-width: 0;
 		margin: 0;
+	}
+
+	.image-star {
+		flex: none;
+		margin-left: 0.3em;
+		line-height: 1;
 	}
 
 	.remove-image {
@@ -477,26 +469,17 @@
 		position: relative;
 	}
 
-	.prompt-mirror {
-		position: absolute;
-		top: 0;
-		left: 0;
-		box-sizing: border-box;
-		padding-block: var(--space-2);
-		white-space: pre-wrap;
-		overflow-wrap: break-word;
-		visibility: hidden;
-		pointer-events: none;
-	}
-
-	.prompt-mirror :global(.prompt-end),
 	.star-slot {
+		position: absolute;
 		display: inline-block;
+		margin-left: 0.3em;
 	}
 
-	.star-slot {
-		position: absolute;
-		margin-left: 0.3em;
+	/* An image-only prompt: the empty field opens when pointed at. */
+	.prompt-row.image-only:not(:hover, :focus-within) {
+		height: var(--space-3);
+		overflow: hidden;
+		opacity: 0;
 	}
 
 	/* Smaller than the words, raised to sit level with them. */

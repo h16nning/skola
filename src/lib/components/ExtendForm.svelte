@@ -10,8 +10,8 @@
 
 	let prompt = $state(untrack(() => initialPrompt));
 	let answer = $state('');
-	let promptInput = $state<HTMLTextAreaElement>();
-	let answerInput = $state<HTMLTextAreaElement>();
+	let promptInput = $state<HTMLElement>();
+	let answerInput = $state<HTMLElement>();
 
 	$effect(() => promptInput?.focus());
 

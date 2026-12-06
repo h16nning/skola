@@ -15,6 +15,13 @@ describe('renderMarkdown', () => {
 		);
 	});
 
+	it('reads the escapes the editor writes as the characters they stand for', () => {
+		expect(renderMarkdown('5 \\* 3 &lt; a &amp; b \\_x\\_')).toBe(
+			'<p>5 * 3 &lt; a &amp; b _x_</p>'
+		);
+		expect(toPlainText('5 \\* 3 &lt; 4 **bold**')).toBe('5 * 3 < 4 bold');
+	});
+
 	it('formats inline text', () => {
 		expect(renderMarkdown('**bold** *it* _it_ `a*b*`')).toBe(
 			'<p><strong>bold</strong> <em>it</em> <em>it</em> <code>a*b*</code></p>'

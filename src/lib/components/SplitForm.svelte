@@ -16,8 +16,8 @@
 			{ prompt: '', answer: '' }
 		])
 	);
-	let prompts = $state<HTMLTextAreaElement[]>([]);
-	let answers = $state<HTMLTextAreaElement[]>([]);
+	let prompts = $state<HTMLElement[]>([]);
+	let answers = $state<HTMLElement[]>([]);
 
 	const filled = $derived(parts.filter((part) => part.prompt.trim()));
 

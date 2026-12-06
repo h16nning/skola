@@ -7,12 +7,10 @@ export function isTyping(event: KeyboardEvent) {
 	return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
 }
 
-export function submitOnModEnter(
-	event: KeyboardEvent & { currentTarget: HTMLTextAreaElement | HTMLInputElement }
-) {
+export function submitOnModEnter(event: KeyboardEvent & { currentTarget: HTMLElement }) {
 	if (!isModEnter(event)) return;
 	event.preventDefault();
-	event.currentTarget.form?.requestSubmit();
+	event.currentTarget.closest('form')?.requestSubmit();
 }
 
 // x, as in review, or ⌘⌫ as in Finder.

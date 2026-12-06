@@ -47,12 +47,20 @@
 		"vitest-browser-svelte": "^3.1.0"
 	},
 	"dependencies": {
+		"@fontsource-variable/newsreader": "5.3.0",
 		"@internationalized/date": "^3.12.4",
 		"@tauri-apps/api": "~2.12.5",
 		"@tauri-apps/plugin-dialog": "~2.8.4",
 		"@tauri-apps/plugin-http": "~2.9.0",
 		"@tauri-apps/plugin-process": "^2.4.0",
 		"@tauri-apps/plugin-updater": "^2.14.1",
+		"@tiptap/core": "3.35.1",
+		"@tiptap/extension-image": "3.35.1",
+		"@tiptap/extension-list": "3.35.1",
+		"@tiptap/extensions": "3.35.1",
+		"@tiptap/markdown": "3.35.1",
+		"@tiptap/pm": "3.35.1",
+		"@tiptap/starter-kit": "3.35.1",
 		"bits-ui": "^2.22.0",
 		"dexie": "^4.4.7",
 		"ts-fsrs": "^5.4.2"

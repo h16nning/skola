@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '@fontsource-variable/newsreader/opsz.css';
 	import '../app.css';
 	import { liveQuery } from 'dexie';
 	import { tick } from 'svelte';
