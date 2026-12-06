@@ -14,6 +14,9 @@
 	import { desktop } from '#lib/desktop.ts';
 	import { formatBytes, formatDateTime } from '#lib/format.ts';
 	import type { Device, Usage } from '#lib/account.ts';
+	import CloudHero from '#lib/components/CloudHero.svelte';
+	import Modal from '#lib/components/Modal.svelte';
+	import ProgressBar from '#lib/components/ProgressBar.svelte';
 	import SettingsRow from '#lib/components/SettingsRow.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -22,6 +25,7 @@
 	let token = $state('');
 	let loaded = false;
 	let syncing = $state(false);
+	let serverOpen = $state(false);
 	const changed = $derived(
 		$status !== undefined && (url.trim() !== $status.url || token.trim() !== $status.token)
 	);
@@ -101,6 +105,11 @@
 				<span class="plan">{usage.plan}</span>
 			</SettingsRow>
 			<SettingsRow label={m.sync_storage()}>
+				<ProgressBar
+					label={m.sync_storage()}
+					value={usage.storage.used}
+					max={usage.storage.limit}
+				/>
 				<span>
 					{m.sync_storage_used({
 						used: formatBytes(usage.storage.used),
@@ -119,6 +128,13 @@
 							})
 						})}
 			>
+				{#if usage.model.limit !== null}
+					<ProgressBar
+						label={m.sync_shared_model()}
+						value={usage.model.used}
+						max={usage.model.limit}
+					/>
+				{/if}
 				<span>
 					{usage.model.limit === null
 						? m.sync_calls_today_unlimited({ count: usage.model.used })
@@ -159,102 +175,59 @@
 		</section>
 	{/if}
 {:else}
-	<section class="group">
-		<SettingsRow
-			label={m.sync_skola_account()}
-			hint={sentTo ? m.sync_link_sent({ address: sentTo }) : m.sync_sign_in_hint()}
-		>
-			<input
-				class="text-field"
-				type="email"
-				bind:value={address}
-				placeholder="you@example.com"
-				autocomplete="email"
-				autocapitalize="off"
-				onkeydown={(event) => event.key === 'Enter' && address.trim() && sendLink()}
-			/>
-		</SettingsRow>
-		<SettingsRow plain>
-			<span class="buttons">
-				<button
-					class={sentTo ? undefined : 'primary'}
-					disabled={busy || !address.trim()}
-					onclick={sendLink}
-				>
-					{sentTo ? m.sync_send_again() : m.sync_send_link()}
-				</button>
-			</span>
-		</SettingsRow>
-		{#if sentTo}
-			<SettingsRow
-				label={m.sync_link()}
-				hint={desktop ? m.sync_link_hint_desktop() : m.sync_link_hint_browser()}
-			>
-				<input
-					class="text-field"
-					type="url"
-					bind:value={link}
-					placeholder="https://app.skola.cards/login?token=…"
-					autocomplete="off"
-					autocapitalize="off"
-					onkeydown={(event) => event.key === 'Enter' && link.trim() && account(() => signIn(link))}
-				/>
-			</SettingsRow>
-			<SettingsRow plain>
-				<span class="buttons">
-					<button
-						class="primary"
-						disabled={busy || !link.trim()}
-						onclick={() => account(() => signIn(link))}
-					>
-						{m.sync_sign_in()}
-					</button>
-				</span>
-			</SettingsRow>
-		{/if}
-	</section>
+	<CloudHero
+		bind:address
+		bind:link
+		{sentTo}
+		{busy}
+		linkHint={desktop ? m.sync_link_hint_desktop() : m.sync_link_hint_browser()}
+		onsend={sendLink}
+		onsignin={() => account(() => signIn(link))}
+	/>
 
-	<section class="group">
-		<SettingsRow label={m.sync_own_server()}>
+	<Modal open={serverOpen} label={m.sync_own_server()} onclose={() => (serverOpen = false)}>
+		<form
+			onsubmit={async (event) => {
+				event.preventDefault();
+				if (changed) await run(true);
+				else await run(false);
+				serverOpen = false;
+			}}
+		>
+			<h2>{m.sync_own_server()}</h2>
 			<input
 				class="text-field"
 				type="url"
 				bind:value={url}
 				placeholder="https://…"
+				aria-label={m.sync_own_server()}
 				autocomplete="off"
 				autocapitalize="off"
 			/>
-		</SettingsRow>
-		<SettingsRow label={m.sync_token()}>
 			<input
 				class="text-field"
 				type="password"
 				bind:value={token}
 				placeholder={m.sync_token_placeholder()}
+				aria-label={m.sync_token()}
 				autocomplete="off"
 			/>
-		</SettingsRow>
-		<SettingsRow>
 			<span class="buttons">
-				{#if changed}
-					<button
-						class="primary"
-						disabled={syncing || !url.trim() || !token.trim()}
-						onclick={() => run(true)}
-					>
-						{m.sync_save_and_sync()}
-					</button>
-				{:else}
-					<button disabled={syncing || !$status?.url} onclick={() => run(false)}>
-						{syncing ? m.sync_syncing() : m.sync_now()}
-					</button>
-				{/if}
+				<button type="button" onclick={() => (serverOpen = false)}>{m.common_cancel()}</button>
+				<button class="default" disabled={syncing || !url.trim() || !token.trim()}>
+					{syncing ? m.sync_syncing() : m.sync_save_and_sync()}
+				</button>
 			</span>
-		</SettingsRow>
-	</section>
+		</form>
+	</Modal>
 {/if}
 
-<section class="group">
+<section class="group" class:centered={!email}>
+	{#if !email}
+		<SettingsRow plain>
+			<button onclick={() => (serverOpen = true)}>{m.sync_own_server_button()}</button>
+		</SettingsRow>
+	{/if}
 	<SettingsRow>
 		{#if $status?.url}
 			<small class="muted">
@@ -281,5 +254,18 @@
 <style>
 	.plan {
 		text-transform: capitalize;
+	}
+
+	.centered {
+		--settings-label: 0rem;
+		text-align: center;
+	}
+
+	.centered :global(.control) {
+		justify-items: center;
+	}
+
+	:global(dialog) .text-field {
+		width: 100%;
 	}
 </style>
