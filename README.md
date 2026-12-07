@@ -10,7 +10,7 @@ A local-first flashcard app for written answers. You type your answer, reveal th
 
 ## What it does
 
-- Review with a typed answer, or a spoken one in the Mac app. Past answers are kept with the card.
+- Review with a typed answer, or hold a key to speak it. Past answers are kept with the card.
 - Cards carry nested tags such as `physiology/kidney`. An exam is a tag with a date, and its cards are scheduled to be well remembered by that day.
 - Capture, split and edit cards in Markdown, with images.
 - Show the closest existing card while you write one, to catch near-duplicates.
