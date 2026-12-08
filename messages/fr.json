@@ -622,17 +622,28 @@
 	"stats_key_learning": "{count} en apprentissage",
 	"stats_key_mature": "{count} bien connues",
 	"stats_key_mature_title": "Retenues depuis {days} jours ou plus",
-	"stats_struggling": [
+	"stats_rework_heading": "Glisse sans cesse",
+	"stats_rework_note": "Ratées sur trois jours d’étude depuis la dernière reformulation. Reformuler donne un nouveau départ à une carte.",
+	"stats_rework_missed": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} carte échappe sans cesse et mérite peut-être d’être reformulée.",
-				"countPlural=*": "{count} cartes échappent sans cesse et méritent peut-être d’être reformulées."
+				"countPlural=one": "Ratée sur {count} jour d’étude",
+				"countPlural=*": "Ratée sur {count} jours d’étude"
 			}
 		}
 	],
-	"stats_struggling_title": "Ratée sur trois jours d’étude depuis la dernière reformulation",
+	"stats_rework_more": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Afficher {count} de plus",
+				"countPlural=*": "Afficher {count} de plus"
+			}
+		}
+	],
 	"stats_cards_none": "Pas encore de cartes en révision.",
 	"stats_forecast_label": "{cards} à réviser la semaine prochaine",
 	"stats_forecast_title": "{day} : {cards} à réviser",

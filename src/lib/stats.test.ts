@@ -82,6 +82,6 @@ describe('stats', () => {
 	it('forecasts reviews due on each of the coming days', () => {
 		const s = stats([created('a', nov(10)), reviewed('a', nov(10, 13))], nov(10, 20));
 		expect(s.forecast).toHaveLength(7);
-		expect(s.forecast.reduce((sum, n) => sum + n, 0)).toBe(s.upcoming.week);
+		expect(s.forecast.reduce((sum, n) => sum + n, 0)).toBe(1);
 	});
 });

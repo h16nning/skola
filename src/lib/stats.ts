@@ -1,4 +1,3 @@
-import { isStruggling } from './core/project';
 import { atStartOfStudyDay } from './core/time';
 import type { Card, CardEvent } from './core/types';
 
@@ -23,11 +22,21 @@ export type Stats = {
 		new: number;
 		learning: number;
 		mature: number;
-		struggling: number;
 		retired: number;
 	};
-	upcoming: { tomorrow: number; week: number };
 };
+
+export function forecastOf(cards: Card[], now = Date.now()) {
+	const ends = Array.from({ length: FORECAST_DAYS }, (_, i) => atStartOfStudyDay(now, i + 2));
+	const from = atStartOfStudyDay(now, 1);
+	const days = ends.map(() => 0);
+	for (const card of cards) {
+		if (card.retired || card.lastReviewedAt === null || card.dueAt < from) continue;
+		const i = ends.findIndex((end) => card.dueAt < end);
+		if (i >= 0) days[i]++;
+	}
+	return days;
+}
 
 type Review = { at: number; recalled: boolean };
 
@@ -72,12 +81,7 @@ export function computeStats(events: CardEvent[], cards: Card[], now = Date.now(
 	const active = cards.filter((card) => !card.retired);
 	const reviewed = active.filter((card) => card.lastReviewedAt !== null);
 	const mature = reviewed.filter((card) => card.stability >= MATURE_DAYS).length;
-	const tomorrow = atStartOfStudyDay(now, 1);
-	const forecast = Array.from({ length: FORECAST_DAYS }, (_, i) => {
-		const from = atStartOfStudyDay(now, i + 1);
-		const to = atStartOfStudyDay(now, i + 2);
-		return reviewed.filter((card) => card.dueAt >= from && card.dueAt < to).length;
-	});
+	const forecast = forecastOf(reviewed, now);
 
 	return {
 		today: {
@@ -97,16 +101,7 @@ export function computeStats(events: CardEvent[], cards: Card[], now = Date.now(
 			new: active.length - reviewed.length,
 			learning: reviewed.length - mature,
 			mature,
-			struggling: active.filter(isStruggling).length,
 			retired: cards.length - active.length
-		},
-		upcoming: {
-			tomorrow: reviewed.filter(
-				(card) => card.dueAt >= tomorrow && card.dueAt < atStartOfStudyDay(now, 2)
-			).length,
-			week: reviewed.filter(
-				(card) => card.dueAt >= tomorrow && card.dueAt < atStartOfStudyDay(now, 8)
-			).length
 		}
 	};
 }

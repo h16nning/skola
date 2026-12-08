@@ -622,17 +622,28 @@
 	"stats_key_learning": "{count} learning",
 	"stats_key_mature": "{count} known well",
 	"stats_key_mature_title": "Remembered for {days} days or more",
-	"stats_struggling": [
+	"stats_rework_heading": "Keeps slipping",
+	"stats_rework_note": "Missed on three study days since last reworded. Rewording gives a card a fresh start.",
+	"stats_rework_missed": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} card keeps slipping and may need rewording.",
-				"countPlural=*": "{count} cards keep slipping and may need rewording."
+				"countPlural=one": "Missed on {count} study day",
+				"countPlural=*": "Missed on {count} study days"
 			}
 		}
 	],
-	"stats_struggling_title": "Missed on three study days since last reworded",
+	"stats_rework_more": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Show {count} more",
+				"countPlural=*": "Show {count} more"
+			}
+		}
+	],
 	"stats_cards_none": "No cards in review yet.",
 	"stats_forecast_label": "{cards} due over the next week",
 	"stats_forecast_title": "{day}: {cards} due",

@@ -622,17 +622,28 @@
 	"stats_key_learning": "{count} under inlärning",
 	"stats_key_mature": "{count} kan du väl",
 	"stats_key_mature_title": "Ihågkommet i {days} dagar eller mer",
-	"stats_struggling": [
+	"stats_rework_heading": "Glider undan",
+	"stats_rework_note": "Missade på tre pluggdagar sedan senaste omformulering. Att omformulera ger kortet en nystart.",
+	"stats_rework_missed": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} kort glider ständigt undan och kan behöva formuleras om.",
-				"countPlural=*": "{count} kort glider ständigt undan och kan behöva formuleras om."
+				"countPlural=one": "Missad på {count} pluggdag",
+				"countPlural=*": "Missad på {count} pluggdagar"
 			}
 		}
 	],
-	"stats_struggling_title": "Missad på tre plugg�dagar sedan senaste omformulering",
+	"stats_rework_more": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Visa {count} till",
+				"countPlural=*": "Visa {count} till"
+			}
+		}
+	],
 	"stats_cards_none": "Inga kort i repetition än.",
 	"stats_forecast_label": "{cards} att repetera den kommande veckan",
 	"stats_forecast_title": "{day}: {cards} att repetera",

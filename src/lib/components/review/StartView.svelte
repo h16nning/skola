@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { liveQuery } from 'dexie';
-	import { startOverview, type TagOverview } from '#lib/db/queries.ts';
+	import Forecast from '#lib/components/stats/Forecast.svelte';
+	import { startOverview, upcomingForecast, type TagOverview } from '#lib/db/queries.ts';
 	import { examCountdown } from '#lib/format.ts';
 	import { greeting, profile } from '#lib/profile.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -14,6 +15,7 @@
 	let { left, reviewed, pinned, onstart }: Props = $props();
 
 	const overview = liveQuery(() => startOverview());
+	const forecast = liveQuery(() => upcomingForecast());
 	const title = $derived(
 		profile.name.trim()
 			? m.greeting_named({ greeting: greeting(), name: profile.name.trim() })
@@ -83,6 +85,11 @@
 			{/each}
 		</ul>
 	{/if}
+
+	{#if $forecast?.some(Boolean)}
+		<h2>{m.stats_coming_heading()}</h2>
+		<div class="block"><Forecast forecast={$forecast} /></div>
+	{/if}
 </section>
 
 <style>
@@ -135,6 +142,13 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
 		gap: var(--space-2);
+	}
+
+	.block {
+		display: grid;
+		gap: var(--space-2);
+		width: 100%;
+		max-width: 40rem;
 	}
 
 	.tags li {

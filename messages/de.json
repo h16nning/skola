@@ -622,17 +622,28 @@
 	"stats_key_learning": "{count} in Lernphase",
 	"stats_key_mature": "{count} gut bekannt",
 	"stats_key_mature_title": "Seit {days} Tagen oder länger gewusst",
-	"stats_struggling": [
+	"stats_rework_heading": "Rutscht immer wieder weg",
+	"stats_rework_note": "An drei Lerntagen verpasst, seit zuletzt umformuliert. Umformulieren gibt einer Karte einen Neuanfang.",
+	"stats_rework_missed": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} Karte rutscht immer wieder durch und braucht vielleicht eine neue Formulierung.",
-				"countPlural=*": "{count} Karten rutschen immer wieder durch und brauchen vielleicht eine neue Formulierung."
+				"countPlural=one": "An {count} Lerntag verpasst",
+				"countPlural=*": "An {count} Lerntagen verpasst"
 			}
 		}
 	],
-	"stats_struggling_title": "An drei Lerntagen verpasst, seit zuletzt umformuliert",
+	"stats_rework_more": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} weitere zeigen",
+				"countPlural=*": "{count} weitere zeigen"
+			}
+		}
+	],
 	"stats_cards_none": "Noch keine Karten in der Wiederholung.",
 	"stats_forecast_label": "{cards} in der nächsten Woche fällig",
 	"stats_forecast_title": "{day}: {cards} fällig",

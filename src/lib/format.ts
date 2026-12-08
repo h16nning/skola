@@ -181,13 +181,11 @@ export function formatPercent(fraction: number) {
 	return `${Math.min(99, Math.round(fraction * 100))}%`;
 }
 
-// How far off an exam is: today, tomorrow, in 10 days.
 export function examCountdown(exam: Pick<Exam, 'date'>, now = Date.now()) {
 	const days = Math.round((examDay(exam) - atStartOfStudyDay(now)) / DAY);
 	return days <= 0 ? m.lib_today() : days === 1 ? m.lib_tomorrow() : m.lib_in_days({ count: days });
 }
 
-// A size in bytes for people: "480 KB", "12.3 MB".
 export function formatBytes(bytes: number) {
 	if (bytes < 1024) return `${bytes} B`;
 	const units = ['KB', 'MB', 'GB', 'TB'];
@@ -202,4 +200,17 @@ export function formatBytes(bytes: number) {
 
 export function thumbnailOf(card: Card) {
 	return imageIds(card.prompt)[0] ?? imageIds(getChosenAnswer(card)?.text ?? '')[0];
+}
+
+export function formatRecall(recalled: number, reviews: number) {
+	return reviews ? formatPercent(recalled / reviews) : '–';
+}
+
+export function formatDay(day: number, options: Intl.DateTimeFormatOptions = {}) {
+	return new Date(day).toLocaleDateString(undefined, {
+		weekday: 'short',
+		day: 'numeric',
+		month: 'short',
+		...options
+	});
 }

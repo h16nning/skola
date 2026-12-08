@@ -622,17 +622,28 @@
 	"stats_key_learning": "{count} under læring",
 	"stats_key_mature": "{count} godt kjent",
 	"stats_key_mature_title": "Husket i {days} dager eller mer",
-	"stats_struggling": [
+	"stats_rework_heading": "Glipper stadig",
+	"stats_rework_note": "Glemt på tre studiedager siden sist omformulert. Å omformulere gir kortet en ny start.",
+	"stats_rework_missed": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} kort glipper stadig og trenger kanskje omformulering.",
-				"countPlural=*": "{count} kort glipper stadig og trenger kanskje omformulering."
+				"countPlural=one": "Glemt på {count} studiedag",
+				"countPlural=*": "Glemt på {count} studiedager"
 			}
 		}
 	],
-	"stats_struggling_title": "Glemt på tre studiedager siden sist omformulert",
+	"stats_rework_more": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Vis {count} til",
+				"countPlural=*": "Vis {count} til"
+			}
+		}
+	],
 	"stats_cards_none": "Ingen kort i repetisjon ennå.",
 	"stats_forecast_label": "{cards} forfaller den neste uken",
 	"stats_forecast_title": "{day}: {cards} forfaller",

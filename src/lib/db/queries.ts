@@ -1,11 +1,12 @@
 import Dexie from 'dexie';
 import { examDay, upcomingExams } from '../core/exams';
-import { getChosenAnswer } from '../core/project';
+import { getChosenAnswer, isStruggling } from '../core/project';
 import { suggestionGroups } from '../core/suggestions';
 import { retrievability } from '../core/scheduler';
 import { atStartOfStudyDay } from '../core/time';
 import type { Card, CardEvent, Exam } from '../core/types';
 import { imageIds } from '../markdown';
+import { forecastOf } from '../stats';
 import { matchesTags, tagTree } from '../tags';
 import { getMeta } from './meta';
 import type { StoredImage } from './schema';
@@ -74,6 +75,15 @@ export async function startOverview(): Promise<{
 		(a, b) => b.fresh - a.fresh || b.due - a.due || collator.compare(a.tag, b.tag)
 	);
 	return { all, tags, exams: byExam };
+}
+
+export async function upcomingForecast() {
+	return forecastOf(await db.cards.where('retired').equals(0).toArray());
+}
+
+export async function strugglingCards() {
+	const cards = await db.cards.where('retired').equals(0).filter(isStruggling).toArray();
+	return cards.sort((a, b) => b.missDays - a.missDays);
 }
 
 export function getCard(id: string) {

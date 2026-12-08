@@ -622,17 +622,28 @@
 	"stats_key_learning": "{count} en aprendizaje",
 	"stats_key_mature": "{count} bien sabidas",
 	"stats_key_mature_title": "Recordadas durante {days} días o más",
-	"stats_struggling": [
+	"stats_rework_heading": "Se sigue escapando",
+	"stats_rework_note": "Falladas en tres días de estudio desde que se reformularon. Reformular da a una tarjeta un nuevo comienzo.",
+	"stats_rework_missed": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} tarjeta se sigue escapando y quizá necesite reformularse.",
-				"countPlural=*": "{count} tarjetas se siguen escapando y quizá necesiten reformularse."
+				"countPlural=one": "Fallada en {count} día de estudio",
+				"countPlural=*": "Fallada en {count} días de estudio"
 			}
 		}
 	],
-	"stats_struggling_title": "Fallada en tres días de estudio desde que se reformuló",
+	"stats_rework_more": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Mostrar {count} más",
+				"countPlural=*": "Mostrar {count} más"
+			}
+		}
+	],
 	"stats_cards_none": "Aún no hay tarjetas en repaso.",
 	"stats_forecast_label": "{cards} pendientes en la próxima semana",
 	"stats_forecast_title": "{day}: {cards} pendientes",
