@@ -1,9 +1,5 @@
 <script lang="ts">
-	let {
-		value,
-		max = 1,
-		label
-	}: { value?: number; max?: number; label: string } = $props();
+	let { value, max = 1, label }: { value?: number; max?: number; label: string } = $props();
 
 	const fraction = $derived(
 		value === undefined || max <= 0 ? undefined : Math.min(1, Math.max(0, value / max))
