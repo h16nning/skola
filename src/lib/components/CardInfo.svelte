@@ -9,7 +9,7 @@
 	const recall = $derived(card.lastReviewedAt === null ? null : retrievability(card, Date.now()));
 </script>
 
-<dl class="group">
+<dl class="inset-group">
 	{#if card.lastReviewedAt !== null}
 		{#if recall !== null}
 			<div>

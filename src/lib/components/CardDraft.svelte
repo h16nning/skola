@@ -24,7 +24,7 @@
 			{/if}
 		</div>
 	{/if}
-	<div class="group">
+	<div class="inset-group">
 		<MarkdownInput
 			bind:element={promptInput}
 			bind:value={part.prompt}
@@ -69,7 +69,7 @@
 		padding: 0;
 	}
 
-	.group :global(.prompt) {
+	.inset-group :global(.prompt) {
 		font-weight: var(--weight-semibold);
 	}
 </style>

@@ -290,7 +290,7 @@ input:-webkit-autofill:focus {
 }
 
 /* Rows in one rounded box, as in a Mac form; the separator starts at the text. */
-.group {
+.inset-group {
 	display: grid;
 	min-width: 0;
 	border-radius: var(--radius-md);
@@ -298,12 +298,12 @@ input:-webkit-autofill:focus {
 	box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--color-text) 12%, transparent);
 }
 
-.group > * {
+.inset-group > * {
 	position: relative;
 	padding-inline: var(--space-3);
 }
 
-.group > * + *::before {
+.inset-group > * + *::before {
 	content: '';
 	position: absolute;
 	top: 0;
