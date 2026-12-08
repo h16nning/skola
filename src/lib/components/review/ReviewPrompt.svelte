@@ -90,11 +90,8 @@
 		min-width: 0;
 	}
 
-	/* Smaller than the prompt, raised to sit level with it. */
 	.star-size {
 		flex: none;
-		position: relative;
-		top: -0.15em;
 		font-size: calc(var(--text-xl) * 0.75);
 	}
 

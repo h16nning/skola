@@ -482,10 +482,7 @@
 		opacity: 0;
 	}
 
-	/* Smaller than the words, raised to sit level with them. */
 	.star-size {
-		position: relative;
-		top: -0.15em;
 		font-size: 0.75em;
 	}
 
