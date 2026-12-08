@@ -48,6 +48,12 @@
 	--radius-md: 0.5rem;
 }
 
+/* The desktop app draws text with macOS's heavier smoothing; the web's antialiased text,
+   and the bundled Newsreader on other systems, need a step more weight to match. */
+:root:not([data-platform='desktop']) {
+	--font-alt-light: 400;
+}
+
 :root[data-ios-pwa] {
 	--pwa-top-pad: 16px;
 }
