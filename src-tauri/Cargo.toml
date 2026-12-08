@@ -1,6 +1,6 @@
 [package]
 name = "skola"
-version = "0.4.6"
+version = "0.4.7"
 description = "Skola"
 authors = ["you"]
 license = ""
