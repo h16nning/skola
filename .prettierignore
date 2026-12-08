@@ -7,3 +7,6 @@ bun.lockb
 
 # Miscellaneous
 /static/
+
+# The Swift client spike has its own tools
+/swift-spike/
