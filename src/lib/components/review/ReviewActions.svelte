@@ -65,12 +65,12 @@
 				...cardItems
 			]}
 		/>
-		<button onclick={() => ongrade(false)}>
+		<button class="grade" onclick={() => ongrade(false)}>
 			{m.review_missed()}
 			<span class="interval">{m.review_interval_minutes({ count: cooldown })}</span>
 			<kbd>n</kbd>
 		</button>
-		<button class="primary" disabled={!hasAnswer} onclick={() => ongrade(true)}>
+		<button class="primary grade" disabled={!hasAnswer} onclick={() => ongrade(true)}>
 			{m.review_got_it()} <span class="interval">{gotItIn}</span> <kbd>y</kbd>
 		</button>
 	{:else if needsNote}
@@ -92,5 +92,21 @@
 		font-size: var(--text-sm);
 		font-variant-numeric: tabular-nums;
 		opacity: 0.6;
+	}
+
+	/* A phone has no room for both intervals beside their labels, in every language, so
+	   each goes under its label and the two grades share the width. */
+	@media (max-width: 40rem) {
+		.grade {
+			flex: 1 1 0;
+			flex-direction: column;
+			gap: 0;
+			min-width: 0;
+			padding-block: var(--space-1);
+		}
+
+		.grade kbd {
+			display: none;
+		}
 	}
 </style>
