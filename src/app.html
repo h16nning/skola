@@ -39,6 +39,18 @@
 			// adds a little headroom. navigator.standalone is iOS-only, so this never fires
 			// elsewhere.
 			if (window.navigator.standalone === true) document.documentElement.dataset.iosPwa = '';
+			// A page kept from an older deploy asks for files that no longer exist. Drop the
+			// service worker and load once more from the network, at most once a minute.
+			const staleImport = /dynamically imported module|Importing a module script failed/;
+			addEventListener('unhandledrejection', (event) => {
+				if (!staleImport.test(event.reason?.message)) return;
+				const last = Number(sessionStorage.getItem('skola.recovered'));
+				if (Date.now() - last < 60_000) return;
+				sessionStorage.setItem('skola.recovered', String(Date.now()));
+				Promise.resolve(navigator.serviceWorker?.getRegistration())
+					.then((registration) => registration?.unregister())
+					.finally(() => location.reload());
+			});
 		</script>
 		%sveltekit.head%
 	</head>
