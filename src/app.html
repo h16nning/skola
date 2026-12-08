@@ -39,6 +39,23 @@
 			// adds a little headroom. navigator.standalone is iOS-only, so this never fires
 			// elsewhere.
 			if (window.navigator.standalone === true) document.documentElement.dataset.iosPwa = '';
+			// iOS lays the keyboard over the page and keeps 100dvh, then scrolls the whole
+			// window up to bring the field into view. While the keyboard is up, the page
+			// instead fits the area above it, and a page with nothing to scroll stays put.
+			const viewport = window.visualViewport;
+			if (viewport && navigator.maxTouchPoints > 0) {
+				const fit = () => {
+					const root = document.documentElement;
+					const keyboard = viewport.scale < 1.01 && innerHeight - viewport.height > 100;
+					if (keyboard) root.style.setProperty('--page-height', `${viewport.height}px`);
+					else root.style.removeProperty('--page-height');
+					if (keyboard && document.body.offsetHeight <= Math.ceil(viewport.height) + 1) {
+						scrollTo(0, 0);
+					}
+				};
+				viewport.addEventListener('resize', fit);
+				viewport.addEventListener('scroll', fit);
+			}
 			// A page kept from an older deploy asks for files that no longer exist. Drop the
 			// service worker and load once more from the network, at most once a minute.
 			const staleImport = /dynamically imported module|Importing a module script failed/;
