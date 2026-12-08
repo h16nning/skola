@@ -558,53 +558,50 @@
 				}}
 				oncancel={() => (form = null)}
 			/>
-		{:else}
-			{#if needsNote}
-				<form id="note" onsubmit={saveNote}>
-					<MarkdownInput
-						bind:element={noteInput}
-						bind:value={note}
-						onkeydown={submitOnModEnter}
-						placeholder={m.home_note_prompt()}
-						aria-label={m.home_note_prompt()}
-					/>
-				</form>
-			{/if}
-			{#if suggest}
-				<BetterCardHint
-					{card}
-					{reference}
-					{struggling}
-					{needsNote}
-					onreword={editPrompt}
-					onsplit={split}
-					onretire={retire}
+		{/if}
+		{#if needsNote}
+			<form id="note" onsubmit={saveNote}>
+				<MarkdownInput
+					bind:element={noteInput}
+					bind:value={note}
+					onkeydown={submitOnModEnter}
+					placeholder={m.home_note_prompt()}
+					aria-label={m.home_note_prompt()}
 				/>
-			{:else if notice && !needsNote}
-				<p class="muted">{notice}</p>
-			{/if}
+			</form>
+		{/if}
+		{#if suggest}
+			<BetterCardHint
+				{card}
+				{reference}
+				{struggling}
+				{needsNote}
+				onreword={editPrompt}
+				onsplit={split}
+				onretire={retire}
+			/>
+		{:else if notice && !needsNote}
+			<p class="muted">{notice}</p>
 		{/if}
 	{/if}
 
-	{#if !form}
-		<ReviewActions
-			{step}
-			{needsNote}
-			hasAnswer={!!typed}
-			{canUseMine}
-			noteReady={!!note.trim()}
-			{gotItIn}
-			ongrade={grade}
-			onusemine={useMine}
-			onvoice={revealVoice}
-			onreword={editPrompt}
-			onextend={extend}
-			onsplit={split}
-			onretire={retire}
-			onundo={undo}
-			onnext={() => void next()}
-		/>
-	{/if}
+	<ReviewActions
+		{step}
+		{needsNote}
+		hasAnswer={!!typed}
+		{canUseMine}
+		noteReady={!!note.trim()}
+		{gotItIn}
+		ongrade={grade}
+		onusemine={useMine}
+		onvoice={revealVoice}
+		onreword={editPrompt}
+		onextend={extend}
+		onsplit={split}
+		onretire={retire}
+		onundo={undo}
+		onnext={() => void next()}
+	/>
 {/if}
 
 <style>

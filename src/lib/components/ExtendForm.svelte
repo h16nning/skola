@@ -1,58 +1,47 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { extendCard } from '#lib/actions.ts';
-	import { submitOnModEnter } from '#lib/keys.ts';
-	import MarkdownInput from './MarkdownInput.svelte';
+	import { extendCard, type CardPart } from '#lib/actions.ts';
+	import CardDraft from './CardDraft.svelte';
+	import Modal from './Modal.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = { cardId: string; prompt?: string; ondone: () => void; oncancel: () => void };
-	let { cardId, prompt: initialPrompt = '', ondone, oncancel }: Props = $props();
+	let { cardId, prompt = '', ondone, oncancel }: Props = $props();
 
-	let prompt = $state(untrack(() => initialPrompt));
-	let answer = $state('');
+	let part = $state<CardPart>({ prompt: untrack(() => prompt), answer: '' });
 	let promptInput = $state<HTMLElement>();
-	let answerInput = $state<HTMLElement>();
 
 	$effect(() => promptInput?.focus());
 
 	async function save(event: SubmitEvent) {
 		event.preventDefault();
-		if (!prompt.trim()) return;
-		await extendCard(cardId, { prompt: prompt.trim(), answer: answer.trim() });
+		if (!part.prompt.trim()) return;
+		await extendCard(cardId, { prompt: part.prompt.trim(), answer: part.answer.trim() });
 		ondone();
 	}
 </script>
 
-<form onsubmit={save}>
-	<h2>{m.form_follow_up_card()}</h2>
-	<MarkdownInput
-		bind:element={promptInput}
-		bind:value={prompt}
-		singleLine
-		onenter={() => answerInput?.focus()}
-		onkeydown={submitOnModEnter}
-		class="prompt-text"
-		placeholder={m.form_prompt()}
-		aria-label={m.form_prompt()}
-	/>
-	<MarkdownInput
-		bind:element={answerInput}
-		bind:value={answer}
-		onkeydown={submitOnModEnter}
-		placeholder={m.form_answer()}
-		aria-label={m.form_answer()}
-	/>
-	<div class="buttons">
-		<button class="primary" disabled={!prompt.trim()}>
-			{m.form_add_card()} <kbd>⌘ Enter</kbd>
-		</button>
-		<button type="button" onclick={oncancel}>{m.common_cancel()}</button>
-	</div>
-</form>
+<Modal open label={m.form_follow_up_card()} wide onclose={oncancel}>
+	<form onsubmit={save}>
+		<header>
+			<h2>{m.form_follow_up_card()}</h2>
+			<p class="muted">{m.form_follow_up_hint()}</p>
+		</header>
+		<CardDraft bind:part bind:promptInput />
+		<div class="buttons">
+			<button type="button" onclick={oncancel}>{m.common_cancel()}</button>
+			<button class="default" disabled={!part.prompt.trim()}>{m.form_add_card()}</button>
+		</div>
+	</form>
+</Modal>
 
 <style>
-	form {
+	header {
 		display: grid;
-		gap: var(--space-4);
+		gap: var(--space-1);
+	}
+
+	header p {
+		font-size: var(--text-sm);
 	}
 </style>

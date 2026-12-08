@@ -278,8 +278,15 @@ input:-webkit-autofill:focus {
 /* Shared by Markdown.svelte and MarkdownInput.svelte, so editing moves nothing. */
 .markdown {
 	display: grid;
-	gap: var(--space-3);
 	overflow-wrap: anywhere;
+}
+
+.markdown > * + * {
+	margin-top: var(--space-3);
+}
+
+.markdown > p + p {
+	margin-top: 0;
 }
 
 .markdown :is(h1, h2, h3, h4, h5, h6) {

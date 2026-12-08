@@ -104,6 +104,8 @@
 					return true;
 				},
 				handleDOMEvents: {
+					// ProseMirror swallows Escape; let it reach a sheet or the page.
+					keydown: (view, event) => event.key === 'Escape',
 					pointerdown() {
 						pointing = true;
 						return false;

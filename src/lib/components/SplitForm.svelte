@@ -3,25 +3,49 @@
 	import { splitCard, type CardPart } from '#lib/actions.ts';
 	import { getChosenAnswer } from '#lib/core/project.ts';
 	import type { Card } from '#lib/core/types.ts';
-	import { submitOnModEnter } from '#lib/keys.ts';
-	import MarkdownInput from './MarkdownInput.svelte';
+	import CardDraft from './CardDraft.svelte';
+	import Modal from './Modal.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = { card: Card; ondone: () => void; oncancel: () => void };
 	let { card, ondone, oncancel }: Props = $props();
 
+	const LIST_ITEM = /^\s*([-*]|\d+\.)\s+/;
+
+	// An answer that is already a list or several paragraphs splits along them.
+	function pieces(answer: string) {
+		const lines = answer.split('\n').filter((line) => line.trim());
+		if (lines.length > 1 && lines.every((line) => LIST_ITEM.test(line))) {
+			return lines.map((line) => line.replace(LIST_ITEM, ''));
+		}
+		return answer
+			.split(/\n\s*\n/)
+			.map((piece) => piece.trim())
+			.filter(Boolean);
+	}
+
 	let parts = $state<CardPart[]>(
-		untrack(() => [
-			{ prompt: card.prompt, answer: getChosenAnswer(card)?.text ?? '' },
-			{ prompt: '', answer: '' }
-		])
+		untrack(() => {
+			const answer = getChosenAnswer(card)?.text ?? '';
+			const split = pieces(answer);
+			if (split.length > 1) return split.map((piece) => ({ prompt: card.prompt, answer: piece }));
+			return [
+				{ prompt: card.prompt, answer },
+				{ prompt: '', answer: '' }
+			];
+		})
 	);
 	let prompts = $state<HTMLElement[]>([]);
-	let answers = $state<HTMLElement[]>([]);
+	let focusOn = $state(untrack(() => (parts[1].prompt ? 0 : 1)));
 
 	const filled = $derived(parts.filter((part) => part.prompt.trim()));
 
-	$effect(() => prompts[1]?.focus());
+	$effect(() => prompts[focusOn]?.focus());
+
+	function add() {
+		parts.push({ prompt: '', answer: '' });
+		focusOn = parts.length - 1;
+	}
 
 	async function save(event: SubmitEvent) {
 		event.preventDefault();
@@ -35,57 +59,54 @@
 	}
 </script>
 
-<form onsubmit={save}>
-	<h2>{m.form_split_into_cards()}</h2>
-	{#each parts as part, i (i)}
-		<fieldset>
-			<legend class="muted">{m.form_card_number({ number: i + 1 })}</legend>
-			<MarkdownInput
-				bind:element={prompts[i]}
-				bind:value={part.prompt}
-				singleLine
-				onenter={() => answers[i]?.focus()}
-				onkeydown={submitOnModEnter}
-				class="prompt-text"
-				placeholder={m.form_prompt()}
-				aria-label={m.form_prompt_number({ number: i + 1 })}
-			/>
-			<MarkdownInput
-				bind:element={answers[i]}
-				bind:value={part.answer}
-				onkeydown={submitOnModEnter}
-				placeholder={m.form_answer()}
-				aria-label={m.form_answer_number({ number: i + 1 })}
-			/>
-		</fieldset>
-	{/each}
-	<div class="buttons">
-		<button type="button" onclick={() => parts.push({ prompt: '', answer: '' })}>
-			{m.form_add_card()}
-		</button>
-	</div>
-	<div class="buttons">
-		<button class="primary" disabled={filled.length < 2}>
-			{m.form_split()} <kbd>⌘ Enter</kbd>
-		</button>
-		<button type="button" onclick={oncancel}>{m.common_cancel()}</button>
-	</div>
-</form>
+<Modal open label={m.form_split_into_cards()} wide onclose={oncancel}>
+	<form onsubmit={save}>
+		<header>
+			<h2>{m.form_split_into_cards()}</h2>
+			<p class="muted">{m.form_split_hint()}</p>
+		</header>
+		<div class="drafts">
+			{#each parts, i (i)}
+				<CardDraft
+					bind:part={parts[i]}
+					bind:promptInput={prompts[i]}
+					number={i + 1}
+					onremove={parts.length > 2 ? () => parts.splice(i, 1) : undefined}
+				/>
+			{/each}
+			<div>
+				<button type="button" class="quiet add" onclick={add}>{m.form_add_card()}</button>
+			</div>
+		</div>
+		<div class="buttons">
+			<button type="button" onclick={oncancel}>{m.common_cancel()}</button>
+			<button class="default" disabled={filled.length < 2}>
+				{m.form_split_count({ count: Math.max(filled.length, 2) })}
+			</button>
+		</div>
+	</form>
+</Modal>
 
 <style>
-	form {
+	header {
 		display: grid;
-		gap: var(--space-6);
+		gap: var(--space-1);
 	}
 
-	fieldset {
-		display: grid;
-		gap: var(--space-2);
+	header p {
+		font-size: var(--text-sm);
 	}
 
-	fieldset,
-	legend {
-		border: none;
-		padding: 0;
+	.drafts {
+		display: grid;
+		gap: var(--space-4);
+		max-height: 60vh;
+		margin-inline: calc(-1 * var(--space-1));
+		padding: var(--space-1);
+		overflow-y: auto;
+	}
+
+	.add {
+		padding-inline: var(--space-3);
 	}
 </style>

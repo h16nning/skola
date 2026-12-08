@@ -307,38 +307,38 @@
 		/>
 	</div>
 
-	{#if form || notice || !desktop}
+	{#if form === 'extend'}
+		<ExtendForm
+			cardId={id}
+			ondone={() => closeForm(m.card_follow_up_added())}
+			oncancel={() => closeForm()}
+		/>
+	{:else if form === 'split'}
+		<SplitForm
+			card={$card}
+			ondone={() => closeForm(m.card_split_done())}
+			oncancel={() => closeForm()}
+		/>
+	{/if}
+
+	{#if notice || !desktop}
 		<section class="actions">
-			{#if form === 'extend'}
-				<ExtendForm
-					cardId={id}
-					ondone={() => closeForm(m.card_follow_up_added())}
-					oncancel={() => closeForm()}
-				/>
-			{:else if form === 'split'}
-				<SplitForm
-					card={$card}
-					ondone={() => closeForm(m.card_split_done())}
-					oncancel={() => closeForm()}
-				/>
-			{:else}
-				{#if notice}
-					<p class="muted">{notice}</p>
-				{/if}
-				<!-- The desktop app has these in the Card menu and on right-click instead. -->
-				{#if !desktop}
-					<div class="buttons">
-						<button onclick={() => (form = 'extend')}>{m.card_extend()} <kbd>e</kbd></button>
-						{#if !$card.retired}
-							<button onclick={() => (form = 'split')}>{m.card_split()} <kbd>s</kbd></button>
-							{#if canSkip}<button onclick={skip}>{m.card_skip_today()} <kbd>-</kbd></button>{/if}
-							<button onclick={retire}>{m.card_retire()} <kbd>x</kbd></button>
-						{:else}
-							<button onclick={unretire}>{m.card_unretire()} <kbd>x</kbd></button>
-						{/if}
-						<button onclick={showInfo}>{m.card_info_button()} <kbd>i</kbd></button>
-					</div>
-				{/if}
+			{#if notice}
+				<p class="muted">{notice}</p>
+			{/if}
+			<!-- The desktop app has these in the Card menu and on right-click instead. -->
+			{#if !desktop}
+				<div class="buttons">
+					<button onclick={() => (form = 'extend')}>{m.card_extend()} <kbd>e</kbd></button>
+					{#if !$card.retired}
+						<button onclick={() => (form = 'split')}>{m.card_split()} <kbd>s</kbd></button>
+						{#if canSkip}<button onclick={skip}>{m.card_skip_today()} <kbd>-</kbd></button>{/if}
+						<button onclick={retire}>{m.card_retire()} <kbd>x</kbd></button>
+					{:else}
+						<button onclick={unretire}>{m.card_unretire()} <kbd>x</kbd></button>
+					{/if}
+					<button onclick={showInfo}>{m.card_info_button()} <kbd>i</kbd></button>
+				</div>
 			{/if}
 		</section>
 	{/if}
