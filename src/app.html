@@ -42,15 +42,25 @@
 			// iOS lays the keyboard over the page and keeps 100dvh, then scrolls the whole
 			// window up to bring the field into view. While the keyboard is up, the page
 			// instead fits the area above it, and a page with nothing to scroll stays put.
+			// --visible-top and --visible-bottom say how much of the window is out of view
+			// above and below, so a sheet can center itself in what is left.
 			const viewport = window.visualViewport;
 			if (viewport && navigator.maxTouchPoints > 0) {
 				const fit = () => {
 					const root = document.documentElement;
 					const keyboard = viewport.scale < 1.01 && innerHeight - viewport.height > 100;
-					if (keyboard) root.style.setProperty('--page-height', `${viewport.height}px`);
-					else root.style.removeProperty('--page-height');
 					if (keyboard && document.body.offsetHeight <= Math.ceil(viewport.height) + 1) {
 						scrollTo(0, 0);
+					}
+					const top = Math.max(0, viewport.offsetTop);
+					const bottom = Math.max(0, innerHeight - viewport.height - top);
+					for (const [name, value] of [
+						['--page-height', viewport.height],
+						['--visible-top', top],
+						['--visible-bottom', bottom]
+					]) {
+						if (keyboard) root.style.setProperty(name, `${value}px`);
+						else root.style.removeProperty(name);
 					}
 				};
 				viewport.addEventListener('resize', fit);

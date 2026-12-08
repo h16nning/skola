@@ -63,10 +63,14 @@
 </dialog>
 
 <style>
+	/* Centered in the part of the window in view, which the phone keyboard shortens. */
 	dialog {
+		inset-block: var(--visible-top, 0px) var(--visible-bottom, 0px);
 		width: min(26rem, calc(100% - 2 * var(--space-6)));
 		height: fit-content;
-		max-height: calc(100% - 2 * var(--space-6));
+		max-height: calc(
+			100% - var(--visible-top, 0px) - var(--visible-bottom, 0px) - 2 * var(--space-6)
+		);
 		margin: auto;
 		overflow: visible;
 		padding: var(--space-6);
