@@ -27,12 +27,14 @@ self.addEventListener('fetch', (event) => {
 	const { request } = event;
 	if (request.method !== 'GET') return;
 
-	if (request.mode === 'navigate') {
-		event.respondWith(fetch(request).catch(() => fromCache(SHELL)));
+	const url = new URL(request.url);
+
+	// Cache first
+	if (request.mode === 'navigate' && !url.pathname.startsWith('/api/')) {
+		event.respondWith(fromCache(SHELL).catch(() => fetch(request)));
 		return;
 	}
 
-	const url = new URL(request.url);
 	if (url.origin === self.location.origin && PRECACHE.includes(url.pathname)) {
 		event.respondWith(fromCache(url.pathname).catch(() => fetch(request)));
 	}
