@@ -140,9 +140,6 @@ export const EFFORT = {
 	hard: { thinkingMs: 10_000, pauseMs: 6_000, deleted: 4 }
 } as const;
 
-// A recall that took long to start, stalled or was rewritten is Hard. a quick, fluent one
-// is Easy. Reading the prompt is not thinking, so its time is taken off the first key.
-// Without typing to go by, as with a spoken answer, a recall is Good.
 export function gradeFor(prompt: string, recalled: boolean, effort?: Effort): Grade {
 	if (!recalled) return Rating.Again;
 	if (!effort) return Rating.Good;

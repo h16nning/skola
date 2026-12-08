@@ -17,7 +17,6 @@ type CardCreatedEvent = CardBaseEvent & {
 	parentId: string | null;
 };
 
-// How the answer was typed, from the card coming up to its reveal; see gradeFor.
 export type Effort = {
 	firstKeyMs: number;
 	longestPauseMs: number;
