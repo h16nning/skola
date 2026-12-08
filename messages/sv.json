@@ -172,8 +172,6 @@
 	"card_reviews_missed": "{reps}, {lapses} missade",
 	"card_last_reviewed": "Senast repeterat",
 	"card_created": "Skapat",
-	"card_info_window_title": "Kortinfo",
-	"card_info_title": "Info om {prompt}",
 	"cards_all_cards": "Alla kort",
 	"cards_tag_count": "{count} taggar",
 	"cards_reverse_order": "Omvänd ordning",

@@ -14,6 +14,7 @@
 	import { sidebar, SIDEBAR_WIDTH, toggleSidebar, wideScreen } from '#lib/cards-view.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import { checkManually, startAutoUpdate } from '#lib/updater.svelte.ts';
+	import CardInfoSheet from '#lib/components/CardInfoSheet.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import ContextMenu from '#lib/components/ContextMenu.svelte';
 	import BottomTabBar from '#lib/components/shell/BottomTabBar.svelte';
@@ -208,6 +209,7 @@
 	style:--sidebar-width={`${sidebar.width ?? SIDEBAR_WIDTH.default}px`}
 >
 	<ConfirmDialog />
+	<CardInfoSheet />
 	{#if !desktop}<ContextMenu />{/if}
 	<DragLabel />
 	{#if withSidebar}

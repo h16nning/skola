@@ -172,8 +172,6 @@
 	"card_reviews_missed": "{reps}, {lapses} glemt",
 	"card_last_reviewed": "Sist repetert",
 	"card_created": "Opprettet",
-	"card_info_window_title": "Kortinfo",
-	"card_info_title": "Info om {prompt}",
 	"cards_all_cards": "Alle kort",
 	"cards_tag_count": "{count} merkelapper",
 	"cards_reverse_order": "Snu rekkefølgen",

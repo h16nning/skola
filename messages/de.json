@@ -172,8 +172,6 @@
 	"card_reviews_missed": "{reps}, {lapses} verpasst",
 	"card_last_reviewed": "Zuletzt gelernt",
 	"card_created": "Erstellt",
-	"card_info_window_title": "Karteninfo",
-	"card_info_title": "{prompt} Info",
 	"cards_all_cards": "Alle Karten",
 	"cards_tag_count": "{count} Tags",
 	"cards_reverse_order": "Reihenfolge umkehren",

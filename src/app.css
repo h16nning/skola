@@ -289,6 +289,29 @@ input:-webkit-autofill:focus {
 	margin-top: 0;
 }
 
+/* Rows in one rounded box, as in a Mac form; the separator starts at the text. */
+.group {
+	display: grid;
+	min-width: 0;
+	border-radius: var(--radius-md);
+	background: color-mix(in srgb, var(--color-text) 4%, var(--color-background));
+	box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--color-text) 12%, transparent);
+}
+
+.group > * {
+	position: relative;
+	padding-inline: var(--space-3);
+}
+
+.group > * + *::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: var(--space-3);
+	right: 0;
+	border-top: 0.5px solid color-mix(in srgb, var(--color-text) 14%, transparent);
+}
+
 .markdown :is(h1, h2, h3, h4, h5, h6) {
 	font-size: 1em;
 	font-weight: var(--weight-semibold);

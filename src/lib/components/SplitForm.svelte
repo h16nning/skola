@@ -4,7 +4,7 @@
 	import { getChosenAnswer } from '#lib/core/project.ts';
 	import type { Card } from '#lib/core/types.ts';
 	import CardDraft from './CardDraft.svelte';
-	import Modal from './Modal.svelte';
+	import Sheet from './Sheet.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = { card: Card; ondone: () => void; oncancel: () => void };
@@ -47,8 +47,7 @@
 		focusOn = parts.length - 1;
 	}
 
-	async function save(event: SubmitEvent) {
-		event.preventDefault();
+	async function save() {
 		if (filled.length < 2) return;
 		const trimmed = filled.map((part) => ({
 			prompt: part.prompt.trim(),
@@ -59,53 +58,33 @@
 	}
 </script>
 
-<Modal open label={m.form_split_into_cards()} wide onclose={oncancel}>
-	<form onsubmit={save}>
-		<header>
-			<h2>{m.form_split_into_cards()}</h2>
-			<p class="muted">{m.form_split_hint()}</p>
-		</header>
-		<div class="drafts">
-			{#each parts, i (i)}
-				<CardDraft
-					bind:part={parts[i]}
-					bind:promptInput={prompts[i]}
-					number={i + 1}
-					onremove={parts.length > 2 ? () => parts.splice(i, 1) : undefined}
-				/>
-			{/each}
-			<div>
-				<button type="button" class="quiet add" onclick={add}>{m.form_add_card()}</button>
-			</div>
-		</div>
-		<div class="buttons">
-			<button type="button" onclick={oncancel}>{m.common_cancel()}</button>
-			<button class="default" disabled={filled.length < 2}>
-				{m.form_split_count({ count: Math.max(filled.length, 2) })}
-			</button>
-		</div>
-	</form>
-</Modal>
+<Sheet
+	title={m.form_split_into_cards()}
+	hint={m.form_split_hint()}
+	wide
+	onclose={oncancel}
+	onsubmit={save}
+>
+	{#each parts, i (i)}
+		<CardDraft
+			bind:part={parts[i]}
+			bind:promptInput={prompts[i]}
+			number={i + 1}
+			onremove={parts.length > 2 ? () => parts.splice(i, 1) : undefined}
+		/>
+	{/each}
+	<div>
+		<button type="button" class="quiet add" onclick={add}>{m.form_add_card()}</button>
+	</div>
+	{#snippet actions()}
+		<button type="button" onclick={oncancel}>{m.common_cancel()}</button>
+		<button class="default" disabled={filled.length < 2}>
+			{m.form_split_count({ count: Math.max(filled.length, 2) })}
+		</button>
+	{/snippet}
+</Sheet>
 
 <style>
-	header {
-		display: grid;
-		gap: var(--space-1);
-	}
-
-	header p {
-		font-size: var(--text-sm);
-	}
-
-	.drafts {
-		display: grid;
-		gap: var(--space-4);
-		max-height: 60vh;
-		margin-inline: calc(-1 * var(--space-1));
-		padding: var(--space-1);
-		overflow-y: auto;
-	}
-
 	.add {
 		padding-inline: var(--space-3);
 	}

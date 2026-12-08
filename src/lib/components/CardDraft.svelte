@@ -31,7 +31,7 @@
 			singleLine
 			onenter={() => answerInput?.focus()}
 			onkeydown={submitOnModEnter}
-			class="row prompt"
+			class="prompt"
 			placeholder={m.form_prompt()}
 			aria-label={number ? m.form_prompt_number({ number }) : m.form_prompt()}
 		/>
@@ -40,7 +40,6 @@
 			bind:value={part.answer}
 			rows={1}
 			onkeydown={submitOnModEnter}
-			class="row"
 			placeholder={m.form_answer()}
 			aria-label={number ? m.form_answer_number({ number }) : m.form_answer()}
 		/>
@@ -68,26 +67,6 @@
 
 	.header .quiet {
 		padding: 0;
-	}
-
-	.group {
-		display: grid;
-		border-radius: var(--radius-md);
-		background: color-mix(in srgb, var(--color-text) 4%, var(--color-background));
-		box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--color-text) 12%, transparent);
-	}
-
-	.group :global(.row) {
-		padding-inline: var(--space-3);
-	}
-
-	.group :global(.row + .row)::before {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: var(--space-3);
-		right: 0;
-		border-top: 0.5px solid color-mix(in srgb, var(--color-text) 14%, transparent);
 	}
 
 	.group :global(.prompt) {

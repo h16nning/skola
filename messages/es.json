@@ -172,8 +172,6 @@
 	"card_reviews_missed": "{reps}, {lapses} fallados",
 	"card_last_reviewed": "Último repaso",
 	"card_created": "Creada",
-	"card_info_window_title": "Información de la tarjeta",
-	"card_info_title": "Info de {prompt}",
 	"cards_all_cards": "Todas las tarjetas",
 	"cards_tag_count": "{count} etiquetas",
 	"cards_reverse_order": "Invertir orden",

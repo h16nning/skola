@@ -21,8 +21,8 @@
 	import TagInput from '#lib/components/TagInput.svelte';
 	import { cardHistory, childrenOf, getCard } from '#lib/db/queries.ts';
 	import KeyStar from '#lib/components/KeyStar.svelte';
-	import CardInfo from '#lib/components/CardInfo.svelte';
-	import { desktop, openCardInfo } from '#lib/desktop.ts';
+	import { desktop } from '#lib/desktop.ts';
+	import { showCardInfo } from '#lib/card-info.svelte.ts';
 	import { dueLabel, formatDate } from '#lib/format.ts';
 	import { isDueToday } from '#lib/core/project.ts';
 	import { isModEnter, isRetireKey, isTyping } from '#lib/keys.ts';
@@ -153,13 +153,7 @@
 	};
 	const canSkip = $derived(!!$card && isDueToday($card));
 
-	// The numbers behind the schedule stay off the card: the desktop app shows them in a
-	// Get Info window of their own (⌘I), elsewhere they open over the page.
-	let infoDialog = $state<HTMLDialogElement>();
-	function showInfo() {
-		if (desktop) void openCardInfo(id);
-		else infoDialog?.showModal();
-	}
+	const showInfo = () => showCardInfo(id);
 
 	// The same keys as in review: e to extend, s to split, - to skip, x to retire (or unretire);
 	// i for the card's info, and k to mark it as a key card or unmark it.
@@ -398,21 +392,6 @@
 			</ol>
 		</section>
 	{/if}
-
-	{#if !desktop}
-		<!-- Closes with Esc, Done or a tap outside it. -->
-		<dialog
-			class="info-dialog"
-			bind:this={infoDialog}
-			aria-label={m.card_info_dialog()}
-			onclick={(event) => event.target === infoDialog && infoDialog.close()}
-		>
-			<CardInfo card={$card} />
-			<form method="dialog">
-				<button>{m.common_done()}</button>
-			</form>
-		</dialog>
-	{/if}
 {/if}
 
 <style>
@@ -558,39 +537,4 @@
 	}
 
 	/* A sheet at the bottom of a phone; a small panel in the middle of a wider screen. */
-	.info-dialog {
-		display: none;
-		gap: var(--space-6);
-		width: 100%;
-		max-width: 100%;
-		margin: auto auto 0;
-		padding: var(--space-6) var(--space-6) max(var(--space-6), env(safe-area-inset-bottom));
-		border: none;
-		border-radius: var(--radius-md) var(--radius-md) 0 0;
-		background: var(--color-surface);
-		color: var(--color-text);
-		box-shadow: 0 4px 24px rgb(0 0 0 / 0.2);
-	}
-
-	.info-dialog[open] {
-		display: grid;
-	}
-
-	.info-dialog::backdrop {
-		background: rgb(0 0 0 / 0.3);
-	}
-
-	.info-dialog form {
-		display: flex;
-		justify-content: flex-end;
-		margin: 0;
-	}
-
-	@media (min-width: 40rem) {
-		.info-dialog {
-			width: 22rem;
-			margin: auto;
-			border-radius: var(--radius-md);
-		}
-	}
 </style>

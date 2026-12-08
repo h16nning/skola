@@ -1,5 +1,6 @@
 import { m } from '#lib/paraglide/messages.js';
-import { desktop, openCardInfo } from '#lib/desktop.ts';
+import { showCardInfo } from '#lib/card-info.svelte.ts';
+import { desktop } from '#lib/desktop.ts';
 import type { MenuItem } from '#lib/menu.ts';
 import { isDueToday } from '#lib/core/project.ts';
 import type { Card } from '#lib/core/types.ts';
@@ -48,7 +49,7 @@ export type CardMenuActions = {
 	retire?: () => void;
 	// Shares Retire's item, which then reads Unretire.
 	unretire?: () => void;
-	// Opens the card's Get Info window.
+	// Shows the card's info sheet.
 	info?: () => void;
 };
 
@@ -105,7 +106,7 @@ async function setItems(items: Record<keyof CardMenuActions, boolean>) {
 }
 
 // The same items as a right-click menu, with the Card menu's shortcuts beside them.
-// Get Info opens the card's own window, so it needs no action from the page.
+// Get Info needs no action from the page.
 export function cardMenuItems(
 	card: Pick<Card, 'id' | 'retired' | 'dueAt' | 'tags' | 'key'>,
 	actions: Required<Omit<CardMenuActions, 'info'>>
@@ -151,16 +152,11 @@ export function cardMenuItems(
 						onSelect: actions.retire
 					}
 				]),
-		// Its own window, which only the desktop app has.
-		...(desktop
-			? [
-					{
-						label: m.lib_menu_get_info(),
-						shortcut: 'CmdOrCtrl+I',
-						separatorBefore: true,
-						onSelect: () => void openCardInfo(card.id)
-					}
-				]
-			: [])
+		{
+			label: m.lib_menu_get_info(),
+			shortcut: 'CmdOrCtrl+I',
+			separatorBefore: true,
+			onSelect: () => showCardInfo(card.id)
+		}
 	];
 }

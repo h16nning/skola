@@ -332,34 +332,6 @@ fn open_settings(app: AppHandle) -> Result<(), String> {
     show_settings(&app).map_err(|error| error.to_string())
 }
 
-// A card's Get Info window: one per card, brought to the front if it is already open.
-// The page sets its title to the card's prompt.
-fn show_card_info<R: Runtime>(app: &AppHandle<R>, id: &str) -> tauri::Result<()> {
-    // Window labels take only letters, digits and - / : _.
-    let id: String = id
-        .chars()
-        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
-        .collect();
-    let label = format!("info-{id}");
-    if let Some(window) = app.get_webview_window(&label) {
-        window.show()?;
-        return window.set_focus();
-    }
-    WebviewWindowBuilder::new(app, label, WebviewUrl::App(format!("info/{id}").into()))
-        .title("Card Info")
-        .inner_size(320.0, 260.0)
-        .resizable(false)
-        .maximizable(false)
-        .visible(false)
-        .build()?
-        .set_focus()
-}
-
-#[tauri::command]
-fn open_card_info(app: AppHandle, id: String) -> Result<(), String> {
-    show_card_info(&app, &id).map_err(|error| error.to_string())
-}
-
 #[tauri::command]
 fn set_card_menu(
     menu: tauri::State<CardMenu>,
@@ -398,7 +370,6 @@ pub fn run() {
         .menu(menu)
         .invoke_handler(tauri::generate_handler![
             open_settings,
-            open_card_info,
             set_card_menu,
             set_tag_menu,
             haptic_tap,

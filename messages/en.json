@@ -172,8 +172,6 @@
 	"card_reviews_missed": "{reps}, {lapses} missed",
 	"card_last_reviewed": "Last reviewed",
 	"card_created": "Created",
-	"card_info_window_title": "Card Info",
-	"card_info_title": "{prompt} Info",
 	"cards_all_cards": "All cards",
 	"cards_tag_count": "{count} tags",
 	"cards_reverse_order": "Reverse Order",
