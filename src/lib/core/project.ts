@@ -63,7 +63,7 @@ export function applyEvent(
 				card.answerId === null && event.answer !== '' && !hasVoice(event.answer);
 			const next: Card = {
 				...card,
-				...schedule(card, event.recalled, event.at),
+				...schedule(card, event.recalled, event.at, event.effort),
 				answers: [
 					...card.answers,
 					{ id: event.id, text: event.answer, at: event.at, recalled: event.recalled }

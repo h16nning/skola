@@ -1,7 +1,7 @@
 import { matchesTags } from '../tags';
 import { focusInterval, schedule } from './scheduler';
 import { atStartOfStudyDay } from './time';
-import type { Card, Exam } from './types';
+import type { Card, Effort, Exam } from './types';
 
 // In the last weeks before an exam its cards aim for FOCUS_RETENTION. Before then they keep
 // their usual schedule, but a card that would otherwise wait past the exam comes back by the
@@ -48,8 +48,8 @@ export function focusDue(
 const DAY = 24 * 60 * 60 * 1000;
 
 // Days until the card would come back if recalled now, as the review's Got it button shows.
-export function recalledInterval(card: Card, exams: readonly Exam[], now: number) {
-	const next = { ...card, ...schedule(card, true, now), lastReviewedAt: now };
+export function recalledInterval(card: Card, exams: readonly Exam[], now: number, effort?: Effort) {
+	const next = { ...card, ...schedule(card, true, now, effort), lastReviewedAt: now };
 	// Rounded because a day can be 23 or 25 hours long around DST changes.
 	return Math.round((focusDue(next, exams) - atStartOfStudyDay(now)) / DAY);
 }

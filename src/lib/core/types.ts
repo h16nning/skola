@@ -17,10 +17,19 @@ type CardCreatedEvent = CardBaseEvent & {
 	parentId: string | null;
 };
 
+// How the answer was typed, from the card coming up to its reveal; see gradeFor.
+export type Effort = {
+	firstKeyMs: number;
+	longestPauseMs: number;
+	typed: number;
+	deleted: number;
+};
+
 type CardReviewedEvent = CardBaseEvent & {
 	type: 'card_reviewed';
 	answer: string;
 	recalled: boolean;
+	effort?: Effort;
 };
 
 type AnswerChosenEvent = CardBaseEvent & {

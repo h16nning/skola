@@ -17,6 +17,7 @@ import {
 	EXAMS_ID,
 	SETTINGS_ID,
 	SUGGESTIONS_ID,
+	type Effort,
 	type Exam,
 	type SyncedSettings,
 	type TagGuess
@@ -66,9 +67,22 @@ export async function createCard({ prompt, answer = null, tags = [], parentId = 
 	return cardId;
 }
 
-export async function reviewCard(cardId: string, answer: string, recalled: boolean) {
+export async function reviewCard(
+	cardId: string,
+	answer: string,
+	recalled: boolean,
+	effort?: Effort
+) {
 	const id = newId();
-	await writeEvent({ id, cardId, at: now(), type: 'card_reviewed', answer, recalled });
+	await writeEvent({
+		id,
+		cardId,
+		at: now(),
+		type: 'card_reviewed',
+		answer,
+		recalled,
+		...(effort && { effort })
+	});
 	return id;
 }
 

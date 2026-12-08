@@ -1,5 +1,12 @@
-import { fsrs, generatorParameters, Rating, State, type Card as FsrsCard } from 'ts-fsrs';
-import type { Card, SyncedSettings } from './types';
+import {
+	fsrs,
+	generatorParameters,
+	Rating,
+	State,
+	type Card as FsrsCard,
+	type Grade
+} from 'ts-fsrs';
+import type { Card, Effort, SyncedSettings } from './types';
 import { atStartOfStudyDay } from './time';
 
 // The learner's settings, synced with the cards (see SETTINGS_ID). This window keeps the
@@ -127,14 +134,43 @@ export type Schedule = Pick<
 	'intervalDays' | 'dueAt' | 'stability' | 'difficulty' | 'reps' | 'lapses' | 'state'
 >;
 
+const READING_MS_PER_CHAR = 50;
+export const EFFORT = {
+	easy: { thinkingMs: 2_000, pauseMs: 2_000, deleted: 1 },
+	hard: { thinkingMs: 10_000, pauseMs: 6_000, deleted: 4 }
+} as const;
+
+// A recall that took long to start, stalled or was rewritten is Hard. a quick, fluent one
+// is Easy. Reading the prompt is not thinking, so its time is taken off the first key.
+// Without typing to go by, as with a spoken answer, a recall is Good.
+export function gradeFor(prompt: string, recalled: boolean, effort?: Effort): Grade {
+	if (!recalled) return Rating.Again;
+	if (!effort) return Rating.Good;
+	const thinkingMs = effort.firstKeyMs - prompt.length * READING_MS_PER_CHAR;
+	const { easy, hard } = EFFORT;
+	if (
+		thinkingMs > hard.thinkingMs ||
+		effort.longestPauseMs > hard.pauseMs ||
+		(effort.deleted >= hard.deleted && effort.deleted * 3 >= effort.typed)
+	)
+		return Rating.Hard;
+	if (
+		thinkingMs < easy.thinkingMs &&
+		effort.longestPauseMs < easy.pauseMs &&
+		effort.deleted <= easy.deleted
+	)
+		return Rating.Easy;
+	return Rating.Good;
+}
+
 // FSRS updates the card's memory; the interval is the number of days until recall is
 // expected to drop to the target retention set in settings. A missed card drops back to interval 0 and
 // stays due today until it is recalled.
-export function schedule(card: Card, recalled: boolean, now: number): Schedule {
+export function schedule(card: Card, recalled: boolean, now: number, effort?: Effort): Schedule {
 	const { card: next } = scheduler.next(
 		toFsrs(card),
 		new Date(now),
-		recalled ? Rating.Good : Rating.Again
+		gradeFor(card.prompt, recalled, effort)
 	);
 	const memory = {
 		stability: next.stability,

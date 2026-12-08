@@ -3,10 +3,12 @@ import {
 	availableAt,
 	configureScheduler,
 	DEFAULT_SCHEDULER_SETTINGS,
+	gradeFor,
 	NEW_CARD_MEMORY,
 	normalizeSchedulerSettings,
 	schedule
 } from './scheduler';
+import { Rating } from 'ts-fsrs';
 import type { Card } from './types';
 
 const now = new Date(2026, 10, 10, 12).getTime();
@@ -85,5 +87,40 @@ describe('scheduler settings', () => {
 			maximumInterval: 1
 		});
 		expect(normalizeSchedulerSettings({})).toEqual(DEFAULT_SCHEDULER_SETTINGS);
+	});
+});
+
+describe('gradeFor', () => {
+	const fluent = { firstKeyMs: 1_500, longestPauseMs: 1_000, typed: 20, deleted: 0 };
+
+	it('grades a miss Again and an untyped recall Good', () => {
+		expect(gradeFor('Q?', false, fluent)).toBe(Rating.Again);
+		expect(gradeFor('Q?', true)).toBe(Rating.Good);
+	});
+
+	it('grades a quick, fluent recall Easy', () => {
+		expect(gradeFor('Q?', true, fluent)).toBe(Rating.Easy);
+	});
+
+	it('grades a slow start, a long pause or a rewrite Hard', () => {
+		expect(gradeFor('Q?', true, { ...fluent, firstKeyMs: 20_000 })).toBe(Rating.Hard);
+		expect(gradeFor('Q?', true, { ...fluent, longestPauseMs: 12_000 })).toBe(Rating.Hard);
+		expect(gradeFor('Q?', true, { ...fluent, deleted: 10 })).toBe(Rating.Hard);
+	});
+
+	it('takes the time to read the prompt off the first key', () => {
+		const long = 'x'.repeat(300);
+		expect(gradeFor(long, true, { ...fluent, firstKeyMs: 20_000 })).toBe(Rating.Good);
+	});
+
+	it('puts an easy recall away longer than a hard one', () => {
+		const at = now + 2 * 24 * 60 * minute;
+		const seen = card({
+			...schedule(card(NEW_CARD_MEMORY), true, now),
+			lastReviewedAt: now
+		});
+		const easy = schedule(seen, true, at, fluent).intervalDays;
+		const hard = schedule(seen, true, at, { ...fluent, firstKeyMs: 20_000 }).intervalDays;
+		expect(easy).toBeGreaterThan(hard);
 	});
 });

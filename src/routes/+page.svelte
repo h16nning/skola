@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { liveQuery } from 'dexie';
+	import { untrack } from 'svelte';
 	import {
 		chooseAnswer,
 		editAnswer,
@@ -24,7 +25,8 @@
 	import RoundStatus from '#lib/components/review/RoundStatus.svelte';
 	import WrittenIn from '#lib/components/review/WrittenIn.svelte';
 	import { getChosenAnswer, isStruggling, lastMistake } from '#lib/core/project.ts';
-	import type { Card } from '#lib/core/types.ts';
+	import type { Card, Effort } from '#lib/core/types.ts';
+	import { trackEffort, type EffortTracker } from '#lib/effort.ts';
 	import { availableAt, COOLDOWN_MINUTES as cooldown } from '#lib/core/scheduler.ts';
 	import { recalledInterval } from '#lib/core/exams.ts';
 	import { allExams, getCard, pinnedTags, todaysQueue } from '#lib/db/queries.ts';
@@ -68,15 +70,19 @@
 		retired: boolean;
 		skipped?: Promise<string>;
 		revealed?: boolean;
+		effort?: Effort;
 	};
 	let finished = $state.raw<Finished[]>([]);
+	// Null once the measure is no longer fair: the answer was seen or the window left.
+	let tracker: EffortTracker | null | undefined;
+	let effort = $state.raw<Effort>();
 	let undoing = $state(false);
 
 	const card = $derived(queue?.find((c) => c.id === currentId));
 	// How long each grade would put the card away, shown on its button.
 	const gotItIn = $derived(
 		card && step === 'compare'
-			? formatInterval(recalledInterval(card, $exams ?? [], Date.now()))
+			? formatInterval(recalledInterval(card, $exams ?? [], Date.now(), effort))
 			: ''
 	);
 	const chosen = $derived(card && getChosenAnswer(card));
@@ -135,6 +141,21 @@
 	});
 
 	$effect(() => {
+		if (step === 'recall' && focused && card?.id)
+			untrack(() => {
+				if (tracker === undefined) tracker = trackEffort();
+			});
+	});
+
+	$effect(() => {
+		const leave = () => {
+			if (document.hidden) tracker = null;
+		};
+		document.addEventListener('visibilitychange', leave);
+		return () => document.removeEventListener('visibilitychange', leave);
+	});
+
+	$effect(() => {
 		if (needsNote) noteInput?.focus();
 	});
 
@@ -181,13 +202,15 @@
 		noted = '';
 		form = null;
 		notice = '';
+		tracker = undefined;
+		effort = undefined;
 	}
 
 	// A missed card goes to the back of the queue and comes up again once it has cooled down.
 	async function next({ retired = false, undoable = true } = {}) {
 		if (!queue || !card || needsNote) return;
 		const [id, saved, savedMistake, requeue] = [card.id, savedAnswerId, savedNote, missed];
-		const done = { id, typed, saved, retired };
+		const done = { id, typed, saved, retired, effort };
 		queue = queue.filter((c) => c.id !== id);
 		reviewed += 1;
 		if (requeue && saved) {
@@ -225,12 +248,16 @@
 			if (card && step === 'compare') {
 				// A recording is made again rather than shown as its reference.
 				answer = withoutVoice(answer);
+				tracker = null;
+				effort = undefined;
 				step = 'recall';
 				return;
 			}
 			if (card && step === 'graded') {
-				const [cardId, saved, typedAnswer] = [card.id, savedAnswerId, answer];
+				const [cardId, saved, typedAnswer, measured] = [card.id, savedAnswerId, answer, effort];
 				reset();
+				tracker = null;
+				effort = measured;
 				answer = typedAnswer;
 				step = 'compare';
 				if (saved) await undoReview(cardId, await saved);
@@ -248,6 +275,8 @@
 			reviewed = Math.max(0, reviewed - 1);
 			currentId = last.id;
 			reset();
+			tracker = null;
+			effort = last.effort;
 			answer = last.typed;
 			if (last.saved || last.revealed) step = 'compare';
 		} finally {
@@ -257,6 +286,8 @@
 
 	function reveal() {
 		haptics.tick();
+		effort = tracker?.result();
+		tracker = null;
 		step = 'compare';
 	}
 
@@ -270,7 +301,7 @@
 	function grade(recalled: boolean) {
 		if (!card || step !== 'compare' || (recalled && !typed)) return;
 		const cardId = card.id;
-		savedAnswerId = reviewCard(cardId, typed, recalled);
+		savedAnswerId = reviewCard(cardId, typed, recalled, effort);
 		// The miss may be the one that shows the card is struggling.
 		if (!recalled) void savedAnswerId.then(() => refresh(cardId));
 		missed = !recalled;
@@ -301,7 +332,7 @@
 	function useMine() {
 		if (!card || !canUseMine) return;
 		const cardId = card.id;
-		const saved = reviewCard(cardId, typed, true);
+		const saved = reviewCard(cardId, typed, true, effort);
 		savedAnswerId = saved;
 		haptics.success();
 		void saved.then((id) => chooseAnswer(cardId, id));
@@ -520,6 +551,7 @@
 	{#if step === 'recall'}
 		<form
 			id="recall"
+			onbeforeinput={(event) => tracker?.input(event)}
 			onsubmit={(event) => {
 				event.preventDefault();
 				reveal();
