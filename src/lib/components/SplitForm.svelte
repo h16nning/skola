@@ -62,6 +62,7 @@
 	title={m.form_split_into_cards()}
 	hint={m.form_split_hint()}
 	wide
+	scroll
 	onclose={oncancel}
 	onsubmit={save}
 >

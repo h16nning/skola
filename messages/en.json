@@ -795,7 +795,6 @@
 		}
 	],
 	"tagfield_review": "Review",
-	"tagfield_review_label": "Review tag suggestion",
 	"tagfield_not_these": "Not these",
 	"common_add": "Add",
 	"tagfield_add_heading": "Add {tag}",
@@ -838,8 +837,6 @@
 			}
 		}
 	],
-	"tags_remove_label": "Remove tags",
-	"tags_add_label": "Add tags",
 	"tags_remove_heading": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

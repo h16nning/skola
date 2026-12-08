@@ -3,7 +3,7 @@
 	import { liveQuery } from 'dexie';
 	import { addTagsToCards, removeTagsFromCards } from '#lib/actions.ts';
 	import { cardsView } from '#lib/cards-view.svelte.ts';
-	import Modal from '#lib/components/Modal.svelte';
+	import Sheet from '#lib/components/Sheet.svelte';
 	import TagInput from '#lib/components/TagInput.svelte';
 	import { getCards } from '#lib/db/queries.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -11,7 +11,7 @@
 	// Adds tags to the cards in `cardsView.tagging`, keeping the tags they already have,
 	// or takes the tags picked here off them.
 	let tags = $state<string[]>([]);
-	let form = $state<HTMLFormElement>();
+	let body = $state<HTMLElement>();
 
 	const ids = $derived(cardsView.tagging?.ids ?? []);
 	const mode = $derived(cardsView.tagging?.mode ?? 'add');
@@ -35,7 +35,7 @@
 	$effect(() => {
 		if (!cardsView.tagging) return;
 		tags = [];
-		void tick().then(() => form?.querySelector('input')?.focus());
+		void tick().then(() => body?.querySelector('input')?.focus());
 	});
 
 	function close() {
@@ -46,13 +46,12 @@
 		tags = tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag];
 	}
 
-	function onsubmit(event: SubmitEvent) {
-		event.preventDefault();
+	function onsubmit() {
 		if (mode === 'remove') {
 			if (tags.length) void removeTagsFromCards(ids, tags);
 		} else {
 			// A tag still being typed counts too.
-			const typed = form?.querySelector('input')?.value.trim();
+			const typed = body?.querySelector('input')?.value.trim();
 			const all = typed ? [...tags, typed] : tags;
 			if (all.length) void addTagsToCards(ids, all);
 		}
@@ -60,16 +59,20 @@
 	}
 </script>
 
-<Modal
+<Sheet
 	open={!!cardsView.tagging}
-	label={mode === 'remove' ? m.tags_remove_label() : m.tags_add_label()}
+	title={mode === 'remove'
+		? m.tags_remove_heading({ count: ids.length })
+		: m.tags_add_heading({ count: ids.length })}
+	hint={mode === 'remove' && !present.length ? m.tags_no_tags({ count: ids.length }) : undefined}
+	scroll={mode === 'remove'}
 	onclose={close}
+	{onsubmit}
 >
-	<form {onsubmit} bind:this={form}>
+	<div class="fields" bind:this={body}>
 		{#if mode === 'remove'}
-			<h2>{m.tags_remove_heading({ count: ids.length })}</h2>
 			{#if present.length}
-				<ul class="choices">
+				<ul class="inset-group choices">
 					{#each present as [tag, count] (tag)}
 						<li>
 							<label>
@@ -86,48 +89,38 @@
 						</li>
 					{/each}
 				</ul>
-			{:else}
-				<p class="muted">{m.tags_no_tags({ count: ids.length })}</p>
 			{/if}
 		{:else}
-			<h2>{m.tags_add_heading({ count: ids.length })}</h2>
 			<TagInput
 				label={m.tags_add_field_label()}
 				bind:value={tags}
-				onenter={() => form?.requestSubmit()}
+				onenter={onsubmit}
 				placeholder={m.tags_add_placeholder()}
 			/>
 		{/if}
-		<div class="buttons">
-			<button type="button" onclick={close}>{m.common_cancel()}</button>
-			<button type="submit" class="default" disabled={mode === 'remove' && !tags.length}>
-				{mode === 'remove' ? m.common_remove() : m.common_add()}
-			</button>
-		</div>
-	</form>
-</Modal>
+	</div>
+	{#snippet actions()}
+		<button type="button" onclick={close}>{m.common_cancel()}</button>
+		<button type="submit" class="default" disabled={mode === 'remove' && !tags.length}>
+			{mode === 'remove' ? m.common_remove() : m.common_add()}
+		</button>
+	{/snippet}
+</Sheet>
 
 <style>
-	/* A list of checkboxes in a well, scrolling once there are many tags. */
+	.fields {
+		display: contents;
+	}
+
 	.choices {
-		max-height: 16rem;
-		overflow-y: auto;
-		padding: var(--space-1);
 		list-style: none;
-		background: var(--color-surface);
-		border-radius: var(--radius-md);
 	}
 
 	.choices label {
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
-		padding: var(--space-1) var(--space-2);
-		border-radius: var(--radius-sm);
-	}
-
-	.choices label:hover {
-		background: color-mix(in srgb, var(--color-surface) 90%, var(--color-text) 10%);
+		padding-block: var(--space-2);
 	}
 
 	.choices input {

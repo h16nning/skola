@@ -15,7 +15,7 @@
 	import { formatBytes, formatDateTime } from '#lib/format.ts';
 	import type { Device, Usage } from '#lib/account.ts';
 	import CloudHero from '#lib/components/CloudHero.svelte';
-	import Modal from '#lib/components/Modal.svelte';
+	import Sheet from '#lib/components/Sheet.svelte';
 	import ProgressBar from '#lib/components/ProgressBar.svelte';
 	import SettingsRow from '#lib/components/SettingsRow.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -185,41 +185,43 @@
 		onsignin={() => account(() => signIn(link))}
 	/>
 
-	<Modal open={serverOpen} label={m.sync_own_server()} onclose={() => (serverOpen = false)}>
-		<form
-			onsubmit={async (event) => {
-				event.preventDefault();
-				if (changed) await run(true);
-				else await run(false);
-				serverOpen = false;
-			}}
-		>
-			<h2>{m.sync_own_server()}</h2>
-			<input
-				class="text-field"
-				type="url"
-				bind:value={url}
-				placeholder="https://…"
-				aria-label={m.sync_own_server()}
-				autocomplete="off"
-				autocapitalize="off"
-			/>
-			<input
-				class="text-field"
-				type="password"
-				bind:value={token}
-				placeholder={m.sync_token_placeholder()}
-				aria-label={m.sync_token()}
-				autocomplete="off"
-			/>
-			<span class="buttons">
-				<button type="button" onclick={() => (serverOpen = false)}>{m.common_cancel()}</button>
-				<button class="default" disabled={syncing || !url.trim() || !token.trim()}>
-					{syncing ? m.sync_syncing() : m.sync_save_and_sync()}
-				</button>
-			</span>
-		</form>
-	</Modal>
+	<Sheet
+		open={serverOpen}
+		title={m.sync_own_server()}
+		onclose={() => (serverOpen = false)}
+		onsubmit={async () => {
+			await run(changed);
+			serverOpen = false;
+		}}
+	>
+		<div class="inset-group">
+			<label>
+				<input
+					type="url"
+					bind:value={url}
+					placeholder="https://…"
+					aria-label={m.sync_own_server()}
+					autocomplete="off"
+					autocapitalize="off"
+				/>
+			</label>
+			<label>
+				<input
+					type="password"
+					bind:value={token}
+					placeholder={m.sync_token_placeholder()}
+					aria-label={m.sync_token()}
+					autocomplete="off"
+				/>
+			</label>
+		</div>
+		{#snippet actions()}
+			<button type="button" onclick={() => (serverOpen = false)}>{m.common_cancel()}</button>
+			<button class="default" disabled={syncing || !url.trim() || !token.trim()}>
+				{syncing ? m.sync_syncing() : m.sync_save_and_sync()}
+			</button>
+		{/snippet}
+	</Sheet>
 {/if}
 
 <section class="group" class:centered={!email}>
@@ -263,9 +265,5 @@
 
 	.centered :global(.control) {
 		justify-items: center;
-	}
-
-	:global(dialog) .text-field {
-		width: 100%;
 	}
 </style>

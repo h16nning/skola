@@ -795,7 +795,6 @@
 		}
 	],
 	"tagfield_review": "Se over",
-	"tagfield_review_label": "Se over forslag til merkelapp",
 	"tagfield_not_these": "Ikke disse",
 	"common_add": "Legg til",
 	"tagfield_add_heading": "Legg til {tag}",
@@ -838,8 +837,6 @@
 			}
 		}
 	],
-	"tags_remove_label": "Fjern merkelapper",
-	"tags_add_label": "Legg til merkelapper",
 	"tags_remove_heading": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

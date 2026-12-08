@@ -6,7 +6,7 @@
 	import type { Exam } from '#lib/core/types.ts';
 	import { allExams } from '#lib/db/queries.ts';
 	import { examCountdown, formatDate } from '#lib/format.ts';
-	import SettingsRow from '#lib/components/SettingsRow.svelte';
+	import Sheet from '#lib/components/Sheet.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const exams = liveQuery(() => allExams());
@@ -15,7 +15,7 @@
 	let selected = $state<string>();
 	let draft = $state<Exam>(blank());
 	let editing = $state(false);
-	let sheet = $state<HTMLDialogElement>();
+	let sheetOpen = $state(false);
 
 	const valid = $derived(!!draft.name.trim() && /^\d{4}-\d{2}-\d{2}$/.test(draft.date));
 	const isOver = (exam: Exam) => examDay(exam) < atStartOfStudyDay(Date.now());
@@ -23,7 +23,7 @@
 	function openSheet(exam?: Exam) {
 		editing = !!exam;
 		draft = exam ? { ...exam } : blank();
-		sheet?.showModal();
+		sheetOpen = true;
 	}
 
 	// An exam is a tag with a date, so the tag is the name as a tag: "Klausur WS26/27"
@@ -46,7 +46,12 @@
 		if (!editing) exam.tag = tagFor(exam.name);
 		await saveExam(exam);
 		selected = exam.tag;
-		sheet?.close();
+		closeSheet();
+	}
+
+	function closeSheet() {
+		sheetOpen = false;
+		draft = blank();
 	}
 
 	async function remove() {
@@ -103,31 +108,27 @@
 	<small class="muted hint">{m.exams_hint({ weeks: EXAM_RAMP_DAYS / 7 })}</small>
 </section>
 
-<dialog bind:this={sheet} onclose={() => (draft = blank())}>
-	<form
-		method="dialog"
-		onsubmit={(event) => {
-			event.preventDefault();
-			if (valid) void save();
-		}}
-	>
-		<h2>{editing ? m.exams_edit_title() : m.exams_new_title()}</h2>
-		<SettingsRow label={m.common_name()}>
-			<input
-				class="text-field"
-				bind:value={draft.name}
-				placeholder={m.prefs_exam_name_placeholder()}
-			/>
-		</SettingsRow>
-		<SettingsRow label={m.prefs_date()}>
-			<input class="text-field" type="date" bind:value={draft.date} />
-		</SettingsRow>
-		<span class="buttons actions">
-			<button type="button" onclick={() => sheet?.close()}>{m.common_cancel()}</button>
-			<button type="submit" class="primary" disabled={!valid}>{m.common_save()}</button>
-		</span>
-	</form>
-</dialog>
+<Sheet
+	open={sheetOpen}
+	title={editing ? m.exams_edit_title() : m.exams_new_title()}
+	onclose={closeSheet}
+	onsubmit={() => valid && void save()}
+>
+	<div class="inset-group">
+		<label>
+			<span>{m.common_name()}</span>
+			<input bind:value={draft.name} placeholder={m.prefs_exam_name_placeholder()} />
+		</label>
+		<label>
+			<span>{m.prefs_date()}</span>
+			<input type="date" bind:value={draft.date} />
+		</label>
+	</div>
+	{#snippet actions()}
+		<button type="button" onclick={closeSheet}>{m.common_cancel()}</button>
+		<button class="default" disabled={!valid}>{m.common_save()}</button>
+	{/snippet}
+</Sheet>
 
 <style>
 	.list {
@@ -180,36 +181,5 @@
 
 	.hint {
 		max-width: 28rem;
-	}
-
-	dialog {
-		margin: auto;
-		width: min(32rem, calc(100vw - 2rem));
-		--settings-label: 5rem;
-		padding: var(--space-4);
-		border: 0;
-		border-radius: 12px;
-		background: var(--color-background);
-		color: var(--color-text);
-		box-shadow: 0 20px 60px rgb(0 0 0 / 0.3);
-	}
-
-	dialog::backdrop {
-		background: rgb(0 0 0 / 0.25);
-	}
-
-	form {
-		display: grid;
-		gap: var(--space-3);
-	}
-
-	form h2 {
-		margin: 0;
-	}
-
-	.actions {
-		justify-self: end;
-		display: flex;
-		gap: var(--space-2);
 	}
 </style>

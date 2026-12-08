@@ -795,7 +795,6 @@
 		}
 	],
 	"tagfield_review": "Revisar",
-	"tagfield_review_label": "Revisar sugerencia de etiqueta",
 	"tagfield_not_these": "Estas no",
 	"common_add": "Añadir",
 	"tagfield_add_heading": "Añadir {tag}",
@@ -838,8 +837,6 @@
 			}
 		}
 	],
-	"tags_remove_label": "Quitar etiquetas",
-	"tags_add_label": "Añadir etiquetas",
 	"tags_remove_heading": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

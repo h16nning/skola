@@ -795,7 +795,6 @@
 		}
 	],
 	"tagfield_review": "Prüfen",
-	"tagfield_review_label": "Tag-Vorschlag prüfen",
 	"tagfield_not_these": "Nicht diese",
 	"common_add": "Hinzufügen",
 	"tagfield_add_heading": "{tag} hinzufügen",
@@ -838,8 +837,6 @@
 			}
 		}
 	],
-	"tags_remove_label": "Tags entfernen",
-	"tags_add_label": "Tags hinzufügen",
 	"tags_remove_heading": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

@@ -312,6 +312,28 @@ input:-webkit-autofill:focus {
 	border-top: 0.5px solid color-mix(in srgb, var(--color-text) 14%, transparent);
 }
 
+.inset-group > label {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	min-height: 2.5rem;
+}
+
+.inset-group > label > input {
+	flex: 1;
+	min-width: 0;
+	padding: var(--space-2) 0;
+	border: none;
+	background: none;
+	color: inherit;
+	font: inherit;
+	outline: none;
+}
+
+.inset-group > label > span + input {
+	text-align: right;
+}
+
 .markdown :is(h1, h2, h3, h4, h5, h6) {
 	font-size: 1em;
 	font-weight: var(--weight-semibold);

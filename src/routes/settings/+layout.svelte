@@ -116,7 +116,7 @@
 	}
 
 	/* Buttons sit in the control column, under the fields they act on. */
-	.pane :global(.buttons) {
+	.pane :global(.buttons:not(dialog *)) {
 		justify-self: start;
 	}
 

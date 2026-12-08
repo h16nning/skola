@@ -3,7 +3,7 @@
 	import { SvelteSet } from 'svelte/reactivity';
 	import { addTagsToCards, dismissTagSuggestion } from '#lib/actions.ts';
 	import CardSummary from '#lib/components/CardSummary.svelte';
-	import Modal from '#lib/components/Modal.svelte';
+	import Sheet from '#lib/components/Sheet.svelte';
 	import { openTagSuggestions } from '#lib/db/queries.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -64,14 +64,15 @@
 		</div>
 	</section>
 
-	<Modal
+	<Sheet
 		open={reviewing}
 		wide
-		label={m.tagfield_review_label()}
+		scroll
+		title={m.tagfield_add_heading({ tag: group.tag })}
 		onclose={() => (reviewing = false)}
+		onsubmit={() => add(picked.map((card) => card.id))}
 	>
-		<h2>{m.tagfield_add_heading({ tag: group.tag })}</h2>
-		<ul class="choices">
+		<ul class="inset-group choices">
 			{#each group.cards as card (card.id)}
 				<li>
 					<label>
@@ -85,18 +86,13 @@
 				</li>
 			{/each}
 		</ul>
-		<div class="buttons">
+		{#snippet actions()}
 			<button type="button" onclick={() => (reviewing = false)}>{m.common_cancel()}</button>
-			<button
-				type="button"
-				class="default"
-				disabled={!picked.length}
-				onclick={() => add(picked.map((card) => card.id))}
-			>
+			<button class="default" disabled={!picked.length}>
 				{m.tagfield_add_to_cards({ count: picked.length })}
 			</button>
-		</div>
-	</Modal>
+		{/snippet}
+	</Sheet>
 {/if}
 
 <style>
@@ -145,25 +141,14 @@
 	}
 
 	.choices {
-		max-height: min(24rem, 60vh);
-		overflow-y: auto;
-		margin: var(--space-3) 0;
-		padding: var(--space-1);
 		list-style: none;
-		background: var(--color-surface);
-		border-radius: var(--radius-md);
 	}
 
 	.choices label {
 		display: flex;
 		align-items: center;
 		gap: var(--space-3);
-		padding: var(--space-2);
-		border-radius: var(--radius-sm);
-	}
-
-	.choices li + li label {
-		border-top: 1px solid color-mix(in srgb, var(--color-muted) 15%, transparent);
+		padding-block: var(--space-2);
 	}
 
 	.choices input {
