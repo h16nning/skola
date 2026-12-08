@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Menu from '#lib/components/Menu.svelte';
 	import VoiceButton from '#lib/components/review/VoiceButton.svelte';
-	import { COOLDOWN_MINUTES as cooldown } from '#lib/core/scheduler.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	// The bar at the bottom of the card: what can be done at each step, with its key.
@@ -13,6 +12,7 @@
 		noteReady: boolean;
 		// How long Got it would put the card away.
 		gotItIn: string;
+		missIn: number;
 		ongrade: (recalled: boolean) => void;
 		onusemine: () => void;
 		onreword: () => void;
@@ -30,6 +30,7 @@
 		canUseMine,
 		noteReady,
 		gotItIn,
+		missIn,
 		ongrade,
 		onusemine,
 		onreword,
@@ -67,7 +68,7 @@
 		/>
 		<button class="grade" onclick={() => ongrade(false)}>
 			{m.review_missed()}
-			<span class="interval">{m.review_interval_minutes({ count: cooldown })}</span>
+			<span class="interval">{m.review_interval_minutes({ count: missIn })}</span>
 			<kbd>n</kbd>
 		</button>
 		<button class="primary grade" disabled={!hasAnswer} onclick={() => ongrade(true)}>

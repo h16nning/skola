@@ -4,6 +4,7 @@ import {
 	configureScheduler,
 	DEFAULT_SCHEDULER_SETTINGS,
 	gradeFor,
+	missedCooldown,
 	NEW_CARD_MEMORY,
 	normalizeSchedulerSettings,
 	schedule
@@ -37,19 +38,47 @@ const card = (changes: Partial<Card>): Card => ({
 });
 
 describe('availableAt', () => {
+	const miss = (at: number) => ({ id: `a${at}`, text: 'x', at, recalled: false });
+
 	it('holds a new card back for the cooldown', () => {
-		expect(availableAt(card({}), 5)).toBe(now + 5 * minute);
+		expect(availableAt(card({}))).toBe(now + 5 * minute);
 	});
 
 	it('holds a missed card back from when it was missed', () => {
 		const missedAt = now + 30 * minute;
-		expect(availableAt(card({ lastReviewedAt: missedAt, dueAt: missedAt }), 5)).toBe(
-			missedAt + 5 * minute
-		);
+		const missed = card({ lastReviewedAt: missedAt, dueAt: missedAt, answers: [miss(missedAt)] });
+		expect(availableAt(missed)).toBe(missedAt + 5 * minute);
+	});
+
+	it('waits longer after each miss that day', () => {
+		const times = [now, now + 10 * minute, now + 30 * minute, now + 80 * minute];
+		const after = (n: number) => {
+			const at = times[n - 1];
+			return availableAt(
+				card({ lastReviewedAt: at, dueAt: at, answers: times.slice(0, n).map(miss) })
+			);
+		};
+		expect(after(2)).toBe(times[1] + 15 * minute);
+		expect(after(3)).toBe(times[2] + 45 * minute);
+		expect(after(4)).toBe(times[3] + 45 * minute);
+	});
+
+	it('starts again from the shortest wait on a new day', () => {
+		const yesterday = now - 24 * 60 * minute;
+		const missed = card({
+			lastReviewedAt: now,
+			dueAt: now,
+			answers: [miss(yesterday), miss(yesterday + minute), miss(now)]
+		});
+		expect(availableAt(missed)).toBe(now + 5 * minute);
+	});
+
+	it('shows how long a miss now would wait', () => {
+		expect(missedCooldown(card({ answers: [miss(now)] }), now + minute)).toBe(15);
 	});
 
 	it('leaves scheduled cards at their due time', () => {
-		expect(availableAt(card({ intervalDays: 3, lastReviewedAt: now - minute }), 5)).toBe(now);
+		expect(availableAt(card({ intervalDays: 3, lastReviewedAt: now - minute }))).toBe(now);
 	});
 });
 

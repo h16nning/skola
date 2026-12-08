@@ -27,7 +27,8 @@
 	import { getChosenAnswer, isStruggling, lastMistake } from '#lib/core/project.ts';
 	import type { Card, Effort } from '#lib/core/types.ts';
 	import { trackEffort, type EffortTracker } from '#lib/effort.ts';
-	import { availableAt, COOLDOWN_MINUTES as cooldown } from '#lib/core/scheduler.ts';
+	import { availableAt, missedCooldown } from '#lib/core/scheduler.ts';
+	import { interleave, related } from '#lib/core/queue.ts';
 	import { recalledInterval } from '#lib/core/exams.ts';
 	import { allExams, getCard, pinnedTags, todaysQueue } from '#lib/db/queries.ts';
 	import { haptics } from '#lib/haptics.ts';
@@ -85,6 +86,7 @@
 			? formatInterval(recalledInterval(card, $exams ?? [], Date.now(), effort))
 			: ''
 	);
+	const missIn = $derived(card ? missedCooldown(card, now) : 0);
 	const chosen = $derived(card && getChosenAnswer(card));
 	const needsNote = $derived(step === 'graded' && missed && !noted);
 	// A card missed on several days is offered for rewording instead of more practice.
@@ -102,9 +104,7 @@
 			!hasVoice(typed) &&
 			typed !== chosen.text.trim()
 	);
-	const nextAt = $derived(
-		queue?.length ? Math.min(...queue.map((c) => availableAt(c, cooldown))) : null
-	);
+	const nextAt = $derived(queue?.length ? Math.min(...queue.map((c) => availableAt(c))) : null);
 	const total = $derived(reviewed + (queue?.length ?? 0));
 
 	// In focus the title bar holds Close and the count.
@@ -171,7 +171,7 @@
 	let autostart = false;
 
 	async function load(tags = $pinned ?? []) {
-		queue = await todaysQueue(tags);
+		queue = interleave(await todaysQueue(tags));
 		reviewed = 0;
 		finished = [];
 		focused = autostart && queue.length > 0;
@@ -186,9 +186,13 @@
 		await savePinnedTags(tags);
 	}
 
+	let previous: Card | undefined;
+
 	function pick() {
 		now = Date.now();
-		currentId = queue?.find((c) => availableAt(c, cooldown) <= now)?.id ?? null;
+		const ready = queue?.filter((c) => availableAt(c) <= now) ?? [];
+		const apart = ready.find((c) => !previous || (c.id !== previous.id && !related(c, previous)));
+		currentId = (apart ?? ready[0])?.id ?? null;
 		reset();
 	}
 
@@ -209,6 +213,7 @@
 	// A missed card goes to the back of the queue and comes up again once it has cooled down.
 	async function next({ retired = false, undoable = true } = {}) {
 		if (!queue || !card || needsNote) return;
+		previous = card;
 		const [id, saved, savedMistake, requeue] = [card.id, savedAnswerId, savedNote, missed];
 		const done = { id, typed, saved, retired, effort };
 		queue = queue.filter((c) => c.id !== id);
@@ -371,8 +376,7 @@
 		// currentId is still set while next() waits to put a missed card back.
 		else if (!card && !currentId && queue?.length) {
 			now = Date.now();
-			currentId = [...queue].sort((a, b) => availableAt(a, cooldown) - availableAt(b, cooldown))[0]
-				.id;
+			currentId = [...queue].sort((a, b) => availableAt(a) - availableAt(b))[0].id;
 			reset();
 		}
 	}
@@ -381,6 +385,7 @@
 	function skip() {
 		if (!queue || !card || step === 'graded') return;
 		haptics.tick();
+		previous = card;
 		const id = card.id;
 		const done = { id, typed, saved: null, retired: false, revealed: step === 'compare' };
 		queue = queue.filter((c) => c.id !== id);
@@ -618,6 +623,7 @@
 		{canUseMine}
 		noteReady={!!note.trim()}
 		{gotItIn}
+		{missIn}
 		ongrade={grade}
 		onusemine={useMine}
 		onvoice={revealVoice}

@@ -190,11 +190,22 @@ export function retrievability(card: Card, now: number) {
 	return scheduler.get_retrievability(toFsrs(card), new Date(now), false);
 }
 
-// New and missed cards wait a few minutes after they were last seen.
-// How long a new or missed card waits before it comes up again the same day.
-export const COOLDOWN_MINUTES = 5;
+// How long a new or missed card waits before it comes up again the same day. Each miss
+// that day waits longer: a few minutes adds little to memory.
+export const COOLDOWN_MINUTES = [5, 15, 45];
 
-export function availableAt(card: Card, cooldownMinutes: number) {
+const missesOn = (card: Card, at: number) =>
+	card.answers.filter(
+		(answer) => !answer.recalled && atStartOfStudyDay(answer.at) === atStartOfStudyDay(at)
+	).length;
+
+const cooldownAfter = (misses: number) =>
+	COOLDOWN_MINUTES[Math.min(Math.max(misses, 1), COOLDOWN_MINUTES.length) - 1];
+
+export function availableAt(card: Card) {
 	if (card.intervalDays > 0) return card.dueAt;
-	return Math.max(card.dueAt, (card.lastReviewedAt ?? card.createdAt) + cooldownMinutes * 60_000);
+	const since = card.lastReviewedAt ?? card.createdAt;
+	return Math.max(card.dueAt, since + cooldownAfter(missesOn(card, since)) * 60_000);
 }
+
+export const missedCooldown = (card: Card, now: number) => cooldownAfter(missesOn(card, now) + 1);
