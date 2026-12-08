@@ -16,6 +16,7 @@
 	import MarkdownInput from '#lib/components/MarkdownInput.svelte';
 	import SplitForm from '#lib/components/SplitForm.svelte';
 	import AnswerComparison from '#lib/components/review/AnswerComparison.svelte';
+	import Prompt from '#lib/components/review/Prompt.svelte';
 	import BetterCardHint from '#lib/components/review/BetterCardHint.svelte';
 	import ReviewActions from '#lib/components/review/ReviewActions.svelte';
 	import ReviewPrompt from '#lib/components/review/ReviewPrompt.svelte';
@@ -29,6 +30,7 @@
 	import { allExams, getCard, pinnedTags, todaysQueue } from '#lib/db/queries.ts';
 	import { haptics } from '#lib/haptics.ts';
 	import { isBig } from '#lib/hints.ts';
+	import { prompts } from '#lib/prompts.svelte.ts';
 	import { cardMenu } from '#lib/card-menu.svelte.ts';
 	import { formatInterval } from '#lib/format.ts';
 	import { isModEnter, isTyping, submitOnModEnter } from '#lib/keys.ts';
@@ -85,7 +87,7 @@
 	const reference = $derived(chosen?.text ?? '');
 	// A miss is when to offer a better card: one that keeps slipping, or one asking for too much.
 	const tooBig = $derived(step === 'graded' && missed && !!reference && isBig(reference));
-	const suggest = $derived(struggling || tooBig);
+	const suggest = $derived(prompts.on && (struggling || tooBig));
 
 	const canUseMine = $derived(
 		step === 'compare' &&
@@ -571,17 +573,9 @@
 			</form>
 		{/if}
 		{#if suggest}
-			<BetterCardHint
-				{card}
-				{reference}
-				{struggling}
-				{needsNote}
-				onreword={editPrompt}
-				onsplit={split}
-				onretire={retire}
-			/>
+			<BetterCardHint {card} {reference} {struggling} />
 		{:else if notice && !needsNote}
-			<p class="muted">{notice}</p>
+			<Prompt tone="success" text={notice} />
 		{/if}
 	{/if}
 

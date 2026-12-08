@@ -8,6 +8,8 @@
 	import { haptics } from '#lib/haptics.ts';
 	import { getChosenAnswer } from '#lib/core/project.ts';
 	import { pinnedTags, searchCards } from '#lib/db/queries.ts';
+	import Prompt from '#lib/components/review/Prompt.svelte';
+	import { prompts } from '#lib/prompts.svelte.ts';
 	import { hintVectors, writingHint, type Hint } from '#lib/hints.ts';
 	import { isModEnter } from '#lib/keys.ts';
 	import { readCard } from '#lib/model.ts';
@@ -124,16 +126,15 @@
 		aria-label={m.capture_answer()}
 	/>
 
-	{#if hint}
-		<div class="hint muted" aria-live="polite">
-			<p>{hint.text}</p>
-			{#if hint.card}
-				{@const close = getChosenAnswer(hint.card)?.text}
-				<p class="snippet">
-					{toPlainText(hint.card.prompt)}{close ? ` — ${toPlainText(close)}` : ''}
-				</p>
-			{/if}
-		</div>
+	{#if hint && prompts.on}
+		<Prompt
+			tone="warning"
+			cardId={hint.card?.id}
+			text={hint.text}
+			detail={hint.card
+				? `${toPlainText(hint.card.prompt)} — ${toPlainText(getChosenAnswer(hint.card)?.text ?? '')}`
+				: undefined}
+		/>
 	{/if}
 
 	<div class="field">
@@ -183,12 +184,6 @@
 	form {
 		display: grid;
 		gap: var(--space-4);
-	}
-
-	.hint {
-		display: grid;
-		gap: var(--space-1);
-		font-size: var(--text-sm);
 	}
 
 	.tags {

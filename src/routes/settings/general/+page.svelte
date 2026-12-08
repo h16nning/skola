@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { developer, setDeveloper } from '#lib/developer.svelte.ts';
+	import { prompts, setPrompts } from '#lib/prompts.svelte.ts';
 	import { profile, setName } from '#lib/profile.svelte.ts';
 	import SettingsRow from '#lib/components/SettingsRow.svelte';
 	import {
@@ -33,6 +34,19 @@
 				</option>
 			{/each}
 		</select>
+	</SettingsRow>
+</section>
+
+<section class="group">
+	<SettingsRow label={m.general_prompts()} hint={m.general_prompts_hint()}>
+		<span class="check">
+			<input
+				type="checkbox"
+				checked={prompts.on}
+				onchange={(event) => setPrompts(event.currentTarget.checked)}
+			/>
+			{m.general_prompts_show()}
+		</span>
 	</SettingsRow>
 </section>
 

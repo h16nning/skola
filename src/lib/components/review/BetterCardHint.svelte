@@ -6,21 +6,12 @@
 	import { hasVoice, toPlainText } from '#lib/markdown.ts';
 	import { diagnose, type Cause } from '#lib/model.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import Prompt from './Prompt.svelte';
 	import { closestTo } from '#lib/similarity.ts';
 
-	// After a miss: a card that keeps slipping, or one asking for too much, is offered for
-	// rewording, splitting or (when it keeps slipping) retiring.
-	type Props = {
-		card: Card;
-		reference: string;
-		struggling: boolean;
-		// While the mistake note is still to write, the buttons show no keys.
-		needsNote: boolean;
-		onreword: () => void;
-		onsplit: () => void;
-		onretire: () => void;
-	};
-	let { card, reference, struggling, needsNote, onreword, onsplit, onretire }: Props = $props();
+	// After a miss: says why a card keeps slipping, or that it asks for too much.
+	type Props = { card: Card; reference: string; struggling: boolean };
+	let { card, reference, struggling }: Props = $props();
 
 	// Why a struggling card keeps slipping, judged from the answers it was missed with and the
 	// card it is closest to, which is often the one it gets mixed up with.
@@ -65,59 +56,24 @@
 	});
 </script>
 
-<section class="struggling">
-	<p class="muted">
-		{#if !struggling}
-			{m.prompt_too_much()}
-		{:else}
-			{m.prompt_missed_days({ count: card.missDays })}
-			{#if cause === 'confused' && confusedWith}
-				{m.prompt_confused_intro()}
-			{:else if cause === 'ambiguous'}
-				{m.prompt_ambiguous()}
-			{:else if cause === 'tooBig'}
-				{m.prompt_too_big()}
-			{:else if cause === 'notUnderstood'}
-				{m.prompt_not_understood()}
-			{:else}
-				{m.prompt_keeps_slipping()}
-			{/if}
-		{/if}
-	</p>
-	{#if struggling && cause === 'confused' && confusedWith}
-		{@const otherAnswer = getChosenAnswer(confusedWith)?.text}
-		<p class="snippet muted">
-			{toPlainText(confusedWith.prompt)}{otherAnswer ? ` — ${toPlainText(otherAnswer)}` : ''}
-		</p>
-	{/if}
-	<div class="buttons">
-		<button class="quiet" onclick={onreword}>
-			{m.prompt_reword()}
-			{#if !needsNote}<kbd>r</kbd>{/if}
-		</button>
-		<button class="quiet" onclick={onsplit}>
-			{m.prompt_split()}
-			{#if !needsNote}<kbd>s</kbd>{/if}
-		</button>
-		{#if struggling}
-			<button class="quiet" onclick={onretire}>
-				{m.prompt_retire()}
-				{#if !needsNote}<kbd>x</kbd>{/if}
-			</button>
-		{/if}
-	</div>
-</section>
-
-<style>
-	.struggling {
-		display: grid;
-		gap: var(--space-2);
-	}
-
-	.snippet {
-		font-size: var(--text-sm);
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-</style>
+<Prompt
+	cardId={struggling && cause === 'confused' ? confusedWith?.id : undefined}
+	detail={struggling && cause === 'confused' && confusedWith
+		? `${toPlainText(confusedWith.prompt)} — ${toPlainText(getChosenAnswer(confusedWith)?.text ?? '')}`
+		: undefined}
+	tone={struggling ? 'error' : 'warning'}
+	text={!struggling
+		? m.prompt_too_much()
+		: [
+				m.prompt_missed_days({ count: card.missDays }),
+				cause === 'confused' && confusedWith
+					? m.prompt_confused_intro()
+					: cause === 'ambiguous'
+						? m.prompt_ambiguous()
+						: cause === 'tooBig'
+							? m.prompt_too_big()
+							: cause === 'notUnderstood'
+								? m.prompt_not_understood()
+								: m.prompt_keeps_slipping()
+			].join(' ')}
+/>
