@@ -79,6 +79,25 @@
 		aria-label={m.form_search_cards()}
 	/>
 	<kbd>⌘ F</kbd>
+	{#if cardsView.query}
+		<button
+			type="button"
+			class="clear"
+			tabindex="-1"
+			aria-label={m.form_clear_search()}
+			onpointerdown={(event) => event.preventDefault()}
+			onclick={() => {
+				cardsView.query = '';
+				oninput();
+				input?.focus();
+			}}
+		>
+			<svg viewBox="0 0 14 14" aria-hidden="true">
+				<circle cx="7" cy="7" r="7" />
+				<path d="M4.75 4.75l4.5 4.5M9.25 4.75l-4.5 4.5" />
+			</svg>
+		</button>
+	{/if}
 	{#if !desktop}
 		<!-- In a browser, the field's own suggestions stand in for the native menu. -->
 		<datalist id={listId}>
@@ -115,7 +134,37 @@
 	}
 
 	.search input:not(:placeholder-shown) {
-		padding-right: var(--space-2);
+		padding-right: calc(var(--space-2) + 14px + var(--space-2));
+	}
+
+	/* As AppKit draws it: a filled grey circle with the × cut out of it. */
+	.clear {
+		all: unset;
+		position: absolute;
+		right: var(--space-2);
+		top: 50%;
+		display: grid;
+		translate: 0 -50%;
+		cursor: default;
+	}
+
+	.clear svg {
+		width: 14px;
+		height: 14px;
+	}
+
+	.clear circle {
+		fill: color-mix(in srgb, var(--color-muted) 70%, transparent);
+	}
+
+	.clear path {
+		stroke: var(--color-surface);
+		stroke-width: 1.5;
+		stroke-linecap: round;
+	}
+
+	.clear:active circle {
+		fill: var(--color-text);
 	}
 
 	.wide {
