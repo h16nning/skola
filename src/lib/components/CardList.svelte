@@ -202,7 +202,10 @@
 		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 			event.preventDefault();
 			const step = event.key === 'ArrowDown' ? 1 : -1;
-			const next = index === -1 ? 0 : Math.min(ordered.length - 1, Math.max(0, index + step));
+			const last = ordered.length - 1;
+			let next = index === -1 ? 0 : Math.min(last, Math.max(0, index + step));
+			// ⌘ goes to either end, as in the Finder.
+			if (event.metaKey || event.ctrlKey) next = step > 0 ? last : 0;
 			const id = ordered[next].id;
 			// ⇧ keeps what is picked, so after a search ⇧↓ adds the top hit.
 			const anchorShown = cardsView.anchorId !== null && shown.has(cardsView.anchorId);
