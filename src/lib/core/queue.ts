@@ -2,7 +2,6 @@ import type { Card } from './types';
 
 export const SESSION_GAP_MS = 30 * 60_000;
 
-// Written in one sitting, or split or extended from one another.
 export function related(a: Card, b: Card) {
 	return (
 		Math.abs(a.createdAt - b.createdAt) < SESSION_GAP_MS ||

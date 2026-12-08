@@ -190,8 +190,7 @@ export function retrievability(card: Card, now: number) {
 	return scheduler.get_retrievability(toFsrs(card), new Date(now), false);
 }
 
-// How long a new or missed card waits before it comes up again the same day. Each miss
-// that day waits longer: a few minutes adds little to memory.
+// How long a new or missed card waits before it comes up again the same day.
 export const COOLDOWN_MINUTES = [5, 15, 45];
 
 const missesOn = (card: Card, at: number) =>
