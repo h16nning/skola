@@ -42,6 +42,27 @@
 	"start_nothing_due": "Nothing due today.",
 	"start_resume": "Resume",
 	"start_all": "Start all",
+	"comeback_today": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Welcome back. {count} card today.",
+				"countPlural=*": "Welcome back. {count} cards today."
+			}
+		}
+	],
+	"comeback_days": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "The rest comes tomorrow.",
+				"daysPlural=*": "Caught up in {days} days."
+			}
+		}
+	],
+	"comeback_keep_going": "Keep going",
 	"settings_title": "Settings",
 	"settings_sync": "Sync",
 	"settings_review": "Review",

@@ -2,6 +2,7 @@
 	import { liveQuery } from 'dexie';
 	import Forecast from '#lib/components/stats/Forecast.svelte';
 	import { startOverview, upcomingForecast, type TagOverview } from '#lib/db/queries.ts';
+	import { daysToCatchUp } from '#lib/core/comeback.ts';
 	import { examCountdown } from '#lib/format.ts';
 	import { greeting, profile } from '#lib/profile.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -9,10 +10,12 @@
 	type Props = {
 		left: number;
 		reviewed: number;
+		// Cards left for later days in a comeback; the backlog itself stays out of sight.
+		behind: number;
 		pinned: string[];
 		onstart: (tags: string[]) => void;
 	};
-	let { left, reviewed, pinned, onstart }: Props = $props();
+	let { left, reviewed, behind, pinned, onstart }: Props = $props();
 
 	const overview = liveQuery(() => startOverview());
 	const forecast = liveQuery(() => upcomingForecast());
@@ -29,6 +32,11 @@
 		<h1>{title}</h1>
 		{#if reviewed}
 			<p>{m.start_left({ count: left })}</p>
+		{:else if behind}
+			<p>
+				{m.comeback_today({ count: left })}
+				{m.comeback_days({ days: daysToCatchUp(behind) })}
+			</p>
 		{:else if all?.due}
 			<p>
 				{all.fresh

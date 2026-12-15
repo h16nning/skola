@@ -42,6 +42,27 @@
 	"start_nothing_due": "Nada pendiente para hoy.",
 	"start_resume": "Continuar",
 	"start_all": "Empezar todas",
+	"comeback_today": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Hola de nuevo. Hoy, {count} tarjeta.",
+				"countPlural=*": "Hola de nuevo. Hoy, {count} tarjetas."
+			}
+		}
+	],
+	"comeback_days": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "El resto, mañana.",
+				"daysPlural=*": "Al día en {days} días."
+			}
+		}
+	],
+	"comeback_keep_going": "Seguir",
 	"settings_title": "Ajustes",
 	"settings_sync": "Sincronización",
 	"settings_review": "Repaso",

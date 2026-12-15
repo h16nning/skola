@@ -1,4 +1,5 @@
 import Dexie from 'dexie';
+import { CATCH_UP_PER_DAY, comebackRound, isBehind, needsComeback } from '../core/comeback';
 import { examDay, upcomingExams } from '../core/exams';
 import { getChosenAnswer, isStruggling } from '../core/project';
 import { suggestionGroups } from '../core/suggestions';
@@ -25,8 +26,37 @@ export function todaysQueue(tags: string[] = []) {
 	return (tags.length ? due.filter((card) => matchesTags(card.tags, tags)) : due).toArray();
 }
 
+// Settled on the study day's first load, so a comeback lasts the whole day and a normal day
+// never turns into one as cards are reviewed. Each "keep going" adds a day's worth.
+export type DayPlan = { day: number; comeback: boolean; extra: number };
+
+export async function dayPlan(now = Date.now()): Promise<DayPlan> {
+	const day = atStartOfStudyDay(now);
+	const saved = await getMeta<DayPlan>('dayPlan');
+	if (saved?.day === day) return saved;
+	const overdue = await db.cards
+		.where('[retired+dueAt]')
+		.between([0, Dexie.minKey], [0, day])
+		.toArray();
+	return { day, comeback: needsComeback(overdue, now), extra: 0 };
+}
+
+// Today's queue, cut down by comebackRound in comeback; `behind` is what waits for later days.
+export async function todaysRound(tags: string[] = [], now = Date.now()) {
+	const [due, plan] = await Promise.all([todaysQueue(tags), dayPlan(now)]);
+	if (!plan.comeback) return { cards: due, behind: 0 };
+	return comebackRound(due, await roomToday(plan), now);
+}
+
+// How many cards behind today still takes on.
+async function roomToday(plan: DayPlan) {
+	const reviewed = await db.cards.where('lastReviewedAt').aboveOrEqual(plan.day).count();
+	return CATCH_UP_PER_DAY + plan.extra - reviewed;
+}
+
 // What the start view shows: the cards due today and how many of those are new, over
 // every tag, per top-level tag and per exam still ahead (which stand in for their tags).
+// In comeback, what a round started there would hold; see todaysRound.
 export type TagOverview = { tag: string; due: number; fresh: number; total: number };
 export type ExamOverview = TagOverview & { exam: Exam };
 
@@ -35,7 +65,11 @@ export async function startOverview(): Promise<{
 	tags: TagOverview[];
 	exams: ExamOverview[];
 }> {
-	const endOfToday = atStartOfStudyDay(Date.now(), 1);
+	const now = Date.now();
+	const endOfToday = atStartOfStudyDay(now, 1);
+	const plan = await dayPlan(now);
+	const room = plan.comeback ? Math.max(0, await roomToday(plan)) : 0;
+	const behind = new Map<TagOverview, number>();
 	const ahead = upcomingExams(await storedExams());
 	const examTags = new Set(ahead.map((exam) => exam.tag));
 	const all: TagOverview = { tag: '', due: 0, fresh: 0, total: 0 };
@@ -47,29 +81,32 @@ export async function startOverview(): Promise<{
 		fresh: 0,
 		total: 0
 	}));
-	const count = (entry: TagOverview, due: boolean, fresh: boolean) => {
+	const count = (entry: TagOverview, due: boolean, fresh: boolean, late: boolean) => {
 		entry.total++;
-		if (due) entry.due++;
+		if (late) behind.set(entry, (behind.get(entry) ?? 0) + 1);
+		else if (due) entry.due++;
 		if (fresh) entry.fresh++;
 	};
 	await db.cards
 		.where('retired')
 		.equals(0)
 		.each((card) => {
-			const due = card.dueAt < endOfToday;
-			const fresh = due && card.reps === 0;
+			const fresh = card.dueAt < endOfToday && card.reps === 0 && !plan.comeback;
+			const due = card.dueAt < endOfToday && (card.reps > 0 || fresh);
+			const late = plan.comeback && isBehind(card, now);
 			const roots = new Set(card.tags.map((t) => t.split('/')[0]));
 			for (const root of roots) {
 				if (examTags.has(root)) continue;
 				const entry = byTag.get(root) ?? { tag: root, due: 0, fresh: 0, total: 0 };
-				count(entry, due, fresh);
+				count(entry, due, fresh, late);
 				byTag.set(root, entry);
 			}
 			for (const entry of byExam) {
-				if (matchesTags(card.tags, [entry.tag])) count(entry, due, fresh);
+				if (matchesTags(card.tags, [entry.tag])) count(entry, due, fresh, late);
 			}
-			count(all, due, fresh);
+			count(all, due, fresh, late);
 		});
+	for (const [entry, late] of behind) entry.due += Math.min(room, late);
 	const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 	const tags = [...byTag.values()].sort(
 		(a, b) => b.fresh - a.fresh || b.due - a.due || collator.compare(a.tag, b.tag)

@@ -1,6 +1,6 @@
 import { m } from '#lib/paraglide/messages.js';
 import { db } from './db/schema';
-import { pinnedTags, unusedImages, type ExportFile } from './db/queries';
+import { dayPlan, pinnedTags, unusedImages, type DayPlan, type ExportFile } from './db/queries';
 import {
 	applyStoredSettings,
 	rebuildCard,
@@ -12,6 +12,7 @@ import {
 	writeExam,
 	writeSettings
 } from './db/write';
+import { CATCH_UP_PER_DAY } from './core/comeback';
 import { normalizeSchedulerSettings } from './core/scheduler';
 import {
 	EXAMS_ID,
@@ -308,6 +309,16 @@ export function dismissTagSuggestion(tag: string, cardIds: string[]) {
 
 export function savePinnedTags(tags: string[]) {
 	return setMeta('pinnedTags', parseTags(tags.join(' ')));
+}
+
+export async function keepDayPlan() {
+	const [saved, plan] = await Promise.all([getMeta<DayPlan>('dayPlan'), dayPlan()]);
+	if (saved?.day !== plan.day) await setMeta('dayPlan', plan);
+}
+
+export async function catchUpMore() {
+	const plan = await dayPlan();
+	await setMeta('dayPlan', { ...plan, extra: plan.extra + CATCH_UP_PER_DAY });
 }
 
 // Images no card refers to any more, removed by themselves when the app starts. Only those

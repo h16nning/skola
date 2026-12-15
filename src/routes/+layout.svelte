@@ -7,7 +7,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
-	import { pinnedTags, todaysQueue } from '#lib/db/queries.ts';
+	import { pinnedTags, todaysRound } from '#lib/db/queries.ts';
 	import { startAutoTag } from '#lib/autotag.ts';
 	import { applyStoredSettings, removeUnusedImages, startAutoSync, syncNow } from '#lib/actions.ts';
 	import { blockPageMenu, desktop, sideWindow, windowKeys } from '#lib/desktop.ts';
@@ -32,7 +32,9 @@
 	let { children }: LayoutProps = $props();
 
 	// A side window shows no count, so it skips reading the queue.
-	const due = liveQuery(async () => (sideWindow ? [] : todaysQueue(await pinnedTags())));
+	const due = liveQuery(async () =>
+		sideWindow ? [] : (await todaysRound(await pinnedTags())).cards
+	);
 	let online = $state(navigator.onLine);
 	let syncing = $state(false);
 	let scroller = $state<HTMLElement>();

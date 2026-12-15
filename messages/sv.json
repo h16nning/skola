@@ -42,6 +42,27 @@
 	"start_nothing_due": "Inget att repetera i dag.",
 	"start_resume": "Fortsätt",
 	"start_all": "Starta alla",
+	"comeback_today": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Välkommen tillbaka. {count} kort i dag.",
+				"countPlural=*": "Välkommen tillbaka. {count} kort i dag."
+			}
+		}
+	],
+	"comeback_days": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "Resten kommer i morgon.",
+				"daysPlural=*": "I fas om {days} dagar."
+			}
+		}
+	],
+	"comeback_keep_going": "Fortsätt",
 	"settings_title": "Inställningar",
 	"settings_sync": "Synk",
 	"settings_review": "Repetition",

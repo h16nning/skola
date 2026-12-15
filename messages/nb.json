@@ -42,6 +42,27 @@
 	"start_nothing_due": "Ingenting forfaller i dag.",
 	"start_resume": "Fortsett",
 	"start_all": "Start alle",
+	"comeback_today": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Velkommen tilbake. {count} kort i dag.",
+				"countPlural=*": "Velkommen tilbake. {count} kort i dag."
+			}
+		}
+	],
+	"comeback_days": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "Resten kommer i morgen.",
+				"daysPlural=*": "À jour igjen om {days} dager."
+			}
+		}
+	],
+	"comeback_keep_going": "Fortsett",
 	"settings_title": "Innstillinger",
 	"settings_sync": "Synkronisering",
 	"settings_review": "Repetisjon",

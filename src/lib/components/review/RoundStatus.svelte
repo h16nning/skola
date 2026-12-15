@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { daysToCatchUp } from '#lib/core/comeback.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	// What shows off the card: a round ready to start or resume, a break while missed cards
@@ -10,16 +11,31 @@
 		// Cards left in the round, and how many are already reviewed.
 		left: number;
 		reviewed: number;
+		// Cards left for later days in a comeback.
+		behind: number;
 		tags: string[];
 		waitMinutes: number;
 		canUndo: boolean;
 		oncarryon: () => void;
+		// Takes on another day's worth of the cards behind.
+		oncatchup: () => void;
 		onundo: () => void;
 		// Back to every tag, when a round was limited to some.
 		onclear: () => void;
 	};
-	let { state, left, reviewed, tags, waitMinutes, canUndo, oncarryon, onundo, onclear }: Props =
-		$props();
+	let {
+		state,
+		left,
+		reviewed,
+		behind,
+		tags,
+		waitMinutes,
+		canUndo,
+		oncarryon,
+		oncatchup,
+		onundo,
+		onclear
+	}: Props = $props();
 
 	const tagNames = $derived(tags.join(', '));
 </script>
@@ -57,8 +73,9 @@
 		<h1>
 			{tags.length ? m.review_done_in_tags_title({ tags: tagNames }) : m.review_done_title()}
 		</h1>
-		<p>{m.review_done_hint()}</p>
+		<p>{behind ? m.comeback_days({ days: daysToCatchUp(behind) }) : m.review_done_hint()}</p>
 		<div class="buttons">
+			{#if behind}<button onclick={oncatchup}>{m.comeback_keep_going()}</button>{/if}
 			{#if tags.length}<button onclick={onclear}>{m.review_all_tags()}</button>{/if}
 			<button onclick={() => goto(resolve('/capture'))}>{m.review_new_card()}</button>
 			{#if canUndo}<button onclick={onundo}>{m.common_undo()} <kbd>⌘ Z</kbd></button>{/if}

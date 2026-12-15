@@ -42,6 +42,27 @@
 	"start_nothing_due": "Heute ist nichts fällig.",
 	"start_resume": "Fortsetzen",
 	"start_all": "Alle lernen",
+	"comeback_today": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Willkommen zurück. Heute {count} Karte.",
+				"countPlural=*": "Willkommen zurück. Heute {count} Karten."
+			}
+		}
+	],
+	"comeback_days": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "Der Rest kommt morgen.",
+				"daysPlural=*": "In {days} Tagen bist du wieder auf Stand."
+			}
+		}
+	],
+	"comeback_keep_going": "Weitermachen",
 	"settings_title": "Einstellungen",
 	"settings_sync": "Sync",
 	"settings_review": "Lernen",

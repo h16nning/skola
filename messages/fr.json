@@ -42,6 +42,27 @@
 	"start_nothing_due": "Rien à réviser aujourd’hui.",
 	"start_resume": "Reprendre",
 	"start_all": "Tout commencer",
+	"comeback_today": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Bon retour. {count} carte aujourd’hui.",
+				"countPlural=*": "Bon retour. {count} cartes aujourd’hui."
+			}
+		}
+	],
+	"comeback_days": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "Le reste demain.",
+				"daysPlural=*": "À jour dans {days} jours."
+			}
+		}
+	],
+	"comeback_keep_going": "Continuer",
 	"settings_title": "Réglages",
 	"settings_sync": "Synchronisation",
 	"settings_review": "Révision",

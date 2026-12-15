@@ -2,9 +2,11 @@
 	import { liveQuery } from 'dexie';
 	import { untrack } from 'svelte';
 	import {
+		catchUpMore,
 		chooseAnswer,
 		editAnswer,
 		editCard,
+		keepDayPlan,
 		noteMistake,
 		retireCard,
 		reviewCard,
@@ -30,7 +32,7 @@
 	import { availableAt, missedCooldown } from '#lib/core/scheduler.ts';
 	import { interleave, related } from '#lib/core/queue.ts';
 	import { recalledInterval } from '#lib/core/exams.ts';
-	import { allExams, getCard, pinnedTags, todaysQueue } from '#lib/db/queries.ts';
+	import { allExams, getCard, pinnedTags, todaysRound } from '#lib/db/queries.ts';
 	import { haptics } from '#lib/haptics.ts';
 	import { isBig } from '#lib/hints.ts';
 	import { prompts } from '#lib/prompts.svelte.ts';
@@ -47,6 +49,8 @@
 	let queue = $state<Card[] | null>(null);
 	let currentId = $state<string | null>(null);
 	let reviewed = $state(0);
+	// Cards left for later days in a comeback; see todaysRound.
+	let behind = $state(0);
 	// A round opens on its start view; starting it goes into focus, with only the card in view.
 	let focused = $state(false);
 	let now = $state(Date.now());
@@ -130,7 +134,7 @@
 
 	// Once the queue is empty, cards that come due (synced in, captured, a new day)
 	// start a new round by themselves, so there is nothing to check by hand.
-	const due = liveQuery(async () => (await todaysQueue(await pinnedTags())).length);
+	const due = liveQuery(async () => (await todaysRound(await pinnedTags())).cards.length);
 
 	$effect(() => {
 		if ($due && queue?.length === 0 && !undoing) void load();
@@ -171,12 +175,21 @@
 	let autostart = false;
 
 	async function load(tags = $pinned ?? []) {
-		queue = interleave(await todaysQueue(tags));
+		await keepDayPlan();
+		const round = await todaysRound(tags);
+		queue = interleave(round.cards);
+		behind = round.behind;
 		reviewed = 0;
 		finished = [];
 		focused = autostart && queue.length > 0;
 		autostart = false;
 		pick();
+	}
+
+	// The cards it adds come due, so the effect above starts their round.
+	async function catchUp() {
+		autostart = true;
+		await catchUpMore();
 	}
 
 	async function startWith(tags: string[]) {
@@ -518,16 +531,18 @@
 	<p class="muted">{m.home_loading()}</p>
 {:else if !card || !focused}
 	{#if queue.length && !focused}
-		<StartView left={queue.length} {reviewed} pinned={$pinned ?? []} onstart={startWith} />
+		<StartView left={queue.length} {reviewed} {behind} pinned={$pinned ?? []} onstart={startWith} />
 	{:else}
 		<RoundStatus
 			state={queue.length && !focused ? 'ready' : queue.length ? 'break' : 'done'}
 			left={queue.length}
 			{reviewed}
+			{behind}
 			tags={$pinned ?? []}
 			{waitMinutes}
 			{canUndo}
 			oncarryon={carryOn}
+			oncatchup={catchUp}
 			onundo={undo}
 			onclear={() => savePinnedTags([])}
 		/>
