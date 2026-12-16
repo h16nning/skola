@@ -284,6 +284,8 @@ input:-webkit-autofill:focus {
 /* Shared by Markdown.svelte and MarkdownInput.svelte, so editing moves nothing. */
 .markdown {
 	display: grid;
+	/* An editor taller than its text would otherwise spread its lines apart. */
+	align-content: start;
 	overflow-wrap: anywhere;
 }
 
